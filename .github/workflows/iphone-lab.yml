@@ -1,0 +1,155 @@
+# Abre Trasluz en un iPhone simulado y lo muestra en el navegador del portátil.
+#
+# Lo lanza iphone-lab (iphone.cmd abrir <app>). Solo arranca a mano: gasta minutos de Mac.
+# Compila sin firmar para el simulador; no sube nada a Apple.
+# El visor pide la contraseña del secreto IPHONE_LAB_TOKEN, distinta en cada sesión.
+name: iphone-lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      modelo:
+        description: "Modelo de iPhone"
+        default: "iPhone 13"
+      minutos:
+        description: "Minutos que se queda abierto (5 a 60)"
+        default: "15"
+      ref:
+        description: "Commit o rama a mostrar (vacío: lo último de main)"
+        default: ""
+      idioma:
+        description: "Idioma del iPhone (es-ES, en-GB...)"
+        default: "es-ES"
+      aspecto:
+        description: "light u oscuro (dark)"
+        default: "light"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-lab
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 110
+    env:
+      MODELO: ${{ inputs.modelo }}
+      MINUTOS: ${{ inputs.minutos }}
+      IDIOMA: ${{ inputs.idioma }}
+      ASPECTO: ${{ inputs.aspecto }}
+    steps:
+      - name: Comprobar los datos de entrada
+        env:
+          TOKEN: ${{ secrets.IPHONE_LAB_TOKEN }}
+        run: |
+          [ -n "$TOKEN" ] || { echo "::error::falta el secreto IPHONE_LAB_TOKEN"; exit 1; }
+          [[ "$IDIOMA" =~ ^[a-z]{2}-[A-Z]{2}$ ]] || { echo "::error::idioma debe ser como es-ES"; exit 1; }
+          [[ "$ASPECTO" == light || "$ASPECTO" == dark ]] || { echo "::error::aspecto debe ser light o dark"; exit 1; }
+          [[ "$MINUTOS" =~ ^[0-9]+$ ]] && [ "$MINUTOS" -ge 5 ] && [ "$MINUTOS" -le 60 ] || { echo "::error::minutos debe estar entre 5 y 60"; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      # La clave sale del código de la app, sin .github: cambiar este fichero no obliga a recompilar.
+      - name: Identificar el código
+        id: codigo
+        run: |
+          echo "commit=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "huella=$(git ls-tree HEAD | grep -v '\.github$' | shasum -a 256 | cut -c1-40)" >> "$GITHUB_OUTPUT"
+          echo "Mostrando el commit $(git rev-parse HEAD): $(git log -1 --format=%s)" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Si este commit ya se compiló, se reutiliza y la sesión abre mucho antes.
+      - name: Buscar una compilación guardada
+        id: guardada
+        uses: actions/cache/restore@v4
+        with:
+          path: lab-app
+          key: iphone-lab-${{ steps.codigo.outputs.huella }}
+
+      - name: Preparar el proyecto de iOS
+        if: steps.guardada.outputs.cache-hit != 'true'
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Compilar para el simulador
+        if: steps.guardada.outputs.cache-hit != 'true'
+        run: |
+          xcodebuild build -project Trasluz.xcodeproj -scheme Trasluz \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
+            -quiet
+          mkdir -p "$GITHUB_WORKSPACE/lab-app"
+          cp -R "$RUNNER_TEMP"/dd/Build/Products/*-iphonesimulator/Trasluz.app "$GITHUB_WORKSPACE/lab-app/"
+
+      - name: Guardar la compilación
+        if: steps.guardada.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: lab-app
+          key: iphone-lab-${{ steps.codigo.outputs.huella }}
+
+      - name: Encender el iPhone y abrir la app
+        run: |
+          UDID=$(xcrun simctl create lab "$MODELO") || {
+            echo "::error::no existe el modelo $MODELO. Disponibles:"
+            xcrun simctl list devicetypes | grep iPhone
+            exit 1
+          }
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          # Idioma y región antes de encender, para que todo el iPhone salga así.
+          PREFS="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Preferences"
+          mkdir -p "$PREFS"
+          defaults write "$PREFS/.GlobalPreferences.plist" AppleLanguages -array "$IDIOMA"
+          defaults write "$PREFS/.GlobalPreferences.plist" AppleLocale -string "${IDIOMA/-/_}"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance "$ASPECTO"
+          echo "iPhone simulado: $MODELO, $(xcrun simctl list devices booted | grep -B3 "$UDID" | grep -- '-- iOS' | tail -1 | tr -d '-' | xargs), $IDIOMA, $ASPECTO" >> "$GITHUB_STEP_SUMMARY"
+          APP=$(find lab-app -maxdepth 1 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "::error::la compilación no dejó ninguna .app"; exit 1; }
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages "($IDIOMA)" -AppleLocale "${IDIOMA/-/_}"
+
+      - name: Abrir el visor
+        env:
+          SERVE_SIM_AUTH_TOKEN: ${{ secrets.IPHONE_LAB_TOKEN }}
+        run: |
+          command -v cloudflared >/dev/null || brew install cloudflared
+          mkdir -p enlace
+          nohup npx --yes serve-sim@0.1.50 "$UDID" --tunnel --codec mjpeg > "$RUNNER_TEMP/visor.log" 2>&1 &
+          echo "VISOR=$!" >> "$GITHUB_ENV"
+          for _ in $(seq 1 60); do
+            URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$RUNNER_TEMP/visor.log" | head -1 || true)
+            [ -n "$URL" ] && break
+            sleep 2
+          done
+          [ -n "${URL:-}" ] || { echo "::error::el visor no arrancó"; cat "$RUNNER_TEMP/visor.log"; exit 1; }
+          # Solo la dirección. La contraseña no sale de los secretos ni del portátil.
+          echo "$URL" > enlace/url.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enlace
+          path: enlace/url.txt
+          retention-days: 1
+
+      - name: Mantenerlo abierto
+        run: |
+          FIN=$(( $(date +%s) + MINUTOS * 60 ))
+          while [ "$(date +%s)" -lt "$FIN" ]; do
+            kill -0 "$VISOR" 2>/dev/null || { echo "::error::el visor se cerró"; tail -40 "$RUNNER_TEMP/visor.log"; exit 1; }
+            sleep 10
+          done

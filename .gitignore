@@ -1,0 +1,28 @@
+# El proyecto de Xcode y los Info.plist se generan con XcodeGen a partir de project.yml
+*.xcodeproj/
+Trasluz/Info.plist
+Compartir/Info.plist
+
+# Xcode y SwiftPM
+DerivedData/
+build/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcresult/
+*.xcuserstate
+
+# Flujos de Actions
+lab-app/
+enlace/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Nunca en el repo
+*.p8
+*.p12
+*.mobileprovision
+*.xcconfig.local
+.env

@@ -1,0 +1,104 @@
+# Genera el proyecto con XcodeGen, compila para el simulador y pasa todas las pruebas
+# (Nucleo, unitarias de la app y de interfaz). No firma ni sube nada a Apple.
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "Diseno/**"
+      - "**/*.md"
+      - "LICENSE"
+      - ".github/workflows/iphone-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Herramientas
+        run: |
+          xcodebuild -version
+          swift --version
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen --version
+
+      - name: Generar el proyecto
+        run: xcodegen generate --spec project.yml
+
+      - name: Crear el simulador
+        run: |
+          UDID=""
+          for MODELO in "iPhone 17" "iPhone 16" "iPhone 15" "iPhone 13"; do
+            UDID=$(xcrun simctl create trasluz-ci "$MODELO" 2>/dev/null) && break || UDID=""
+          done
+          [ -n "$UDID" ] || { echo "::error::no hay ningún modelo de iPhone conocido"; xcrun simctl list devicetypes | grep iPhone; exit 1; }
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "Simulador: $MODELO ($UDID)" >> "$GITHUB_STEP_SUMMARY"
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: Compilar
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Trasluz.xcodeproj -scheme Trasluz \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
+            > "$RUNNER_TEMP/compilar.log" 2>&1 || {
+              echo "::error::la compilación falló"
+              grep -nE "error:|error |fatal|ld: |Undefined|BUILD FAILED|The following build commands failed" -A3 "$RUNNER_TEMP/compilar.log" | tail -150
+              exit 1
+            }
+          grep -E "warning:" "$RUNNER_TEMP/compilar.log" | sort -u | head -60 || true
+          tail -3 "$RUNNER_TEMP/compilar.log"
+
+      - name: Comprobar el contenido de la app
+        run: |
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name 'Trasluz.app' | head -1)
+          [ -n "$APP" ] || { echo "::error::no hay Trasluz.app"; exit 1; }
+          for RUTA in es.lproj en.lproj en-GB.lproj PrivacyInfo.xcprivacy PlugIns/Compartir.appex PlugIns/Compartir.appex/PrivacyInfo.xcprivacy; do
+            [ -e "$APP/$RUTA" ] || { echo "::error::falta $RUTA en la app"; ls -R "$APP" | head -80; exit 1; }
+          done
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/PlugIns/Compartir.appex/Info.plist"
+
+      - name: Pasar las pruebas
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Trasluz.xcodeproj -scheme Trasluz \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/pruebas.xcresult" \
+            > "$RUNNER_TEMP/pruebas.log" 2>&1 || FALLO=1
+          grep -E "Test Case .* (passed|failed|skipped)|SONDA_VISION|Executed [0-9]+ tests|error:|XCTAssert|\*\* TEST" "$RUNNER_TEMP/pruebas.log" | tail -200 || true
+          if [ -n "${FALLO:-}" ]; then
+            echo "::error::hay pruebas que fallan"
+            tail -60 "$RUNNER_TEMP/pruebas.log"
+            exit 1
+          fi
+          # Las tres baterías tienen que haberse ejecutado de verdad.
+          for BATERIA in NucleoTests TrasluzTests TrasluzUITests; do
+            grep -q "Test Suite '$BATERIA.*passed" "$RUNNER_TEMP/pruebas.log" || { echo "::error::no se ejecutó $BATERIA"; exit 1; }
+          done
+
+      - name: Guardar los registros si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registros
+          path: |
+            ${{ runner.temp }}/compilar.log
+            ${{ runner.temp }}/pruebas.log
+            ${{ runner.temp }}/pruebas.xcresult
+          retention-days: 3
