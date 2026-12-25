@@ -93,6 +93,8 @@ final class TrasluzUITests: XCTestCase {
 
         XCTAssertTrue(elemento(app, "informe.metadatos").waitForExistence(timeout: 180))
         XCTAssertTrue(elemento(app, "informe.marca").exists)
+        XCTAssertFalse(app.buttons["envio.volver"].exists,
+                       "la comprobación debería pasar: \(elemento(app, "informe.lectura").label) · \(elemento(app, "informe.metadatos").label)")
         pulsar(app, "envio.compartir", espera: 60)
         pulsar(app, "registro.guardar")
 

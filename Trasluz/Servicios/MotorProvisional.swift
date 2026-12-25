@@ -317,15 +317,21 @@ final class MotorProvisional: Motor, @unchecked Sendable {
         if let salida {
             // Lo que se leía bajo cada zona en el original no debe leerse en la salida.
             let antes = Self.leer(carga.imagen)
-            let despues = Self.leer(salida).map { Self.normalizar($0.texto) }.filter { $0.count >= 4 }
+            let despues = Self.leer(salida)
             hayLectura = !antes.isEmpty || !despues.isEmpty
-            for zona in activas where !zona.mosaico {
-                let dentro = antes.filter { linea in
+            func dentro(_ lineas: [LineaLeida], de zona: ZonaLienzo) -> [String] {
+                lineas.filter { linea in
                     let corte = linea.rect.cg.intersection(zona.rect.cg)
                     return !corte.isNull && corte.width * corte.height > 0.6 * linea.rect.ancho * linea.rect.alto
                 }
-                let sigue = dentro.map { Self.normalizar($0.texto) }.filter { $0.count >= 4 }
-                    .contains { referencia in despues.contains { $0.contains(referencia) } }
+                .map { Self.normalizar($0.texto) }
+                .filter { $0.count >= 4 }
+            }
+            for zona in activas where !zona.mosaico {
+                // Se compara en el mismo sitio: un número tapado puede ser parte de otro que sigue a la vista.
+                let referencias = dentro(antes, de: zona)
+                let ahora = dentro(despues, de: zona)
+                let sigue = referencias.contains { referencia in ahora.contains { $0.contains(referencia) || referencia.contains($0) } }
                 if sigue, !legibles.contains(zona.campo) { legibles.append(zona.campo) }
             }
         }
