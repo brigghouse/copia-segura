@@ -66,7 +66,9 @@ final class ComprobadorTests: XCTestCase {
             let datos = try Exportador.jpeg(Compositor.componer(descuidada, ladoMaximo: 1600))
             let r = await Comprobador.comprobarJPEG(datos, esperado: esperado(cara, lado: 1600), detector: detector)
             XCTAssertFalse(r.apta, "\(tipo)")
-            XCTAssertEqual(r.cadenasSensiblesEncontradas, [preferida], "\(tipo): se vuelve a leer")
+            // Puede saltar además un campo contenido en el que se ha escapado: el CAN de la
+            // muestra, 123456, es parte del número 12345678Z.
+            XCTAssertTrue(r.cadenasSensiblesEncontradas.contains(preferida), "\(tipo): se vuelve a leer")
             XCTAssertGreaterThan(r.zonasFallidas, 0, "\(tipo): los píxeles no están tapados")
             XCTAssertEqual(r.categoriasSinTapar, [preferida], "\(tipo)")
             XCTAssertFalse(r.lecturaCorrecta)

@@ -96,9 +96,9 @@ final class SalidaTests: XCTestCase {
         for grupo in ["{GPS}", "{IPTC}", "{MakerApple}", "{ExifAux}"] { XCTAssertNil(propiedades[grupo], grupo) }
         if let orientacion = propiedades["Orientation"] as? Int { XCTAssertEqual(orientacion, 1) }
         XCTAssertEqual(LectorMetadatos.numeroDeImagenes(datos: salida), 1)
-        // Sin miniatura incrustada: ImageIO no encuentra ninguna si no se le pide crearla.
-        let fuente = try XCTUnwrap(CGImageSourceCreateWithData(salida as CFData, nil))
-        XCTAssertNil(CGImageSourceCreateThumbnailAtIndex(fuente, 0, nil))
+        // Sin miniatura incrustada ni datos al final, mirando los bytes. (ImageIO no sirve para
+        // esto: devuelve una miniatura aunque el archivo no la lleve.)
+        XCTAssertTrue(InspectorJPEG.inspeccionar(salida).soloLaImagen, "\(InspectorJPEG.inspeccionar(salida))")
         // Los textos inventados de los metadatos no aparecen en los bytes.
         for texto in ["Trasluz", "Camara de muestra", "Objetivo de muestra", "2026:12:24"] {
             XCTAssertNil(salida.range(of: Data(texto.utf8)), texto)

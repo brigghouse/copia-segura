@@ -81,7 +81,10 @@ public enum Comprobador {
               let cargada = try? Cargador.cargar(datos: datos, ladoMaximo: 20_000) else {
             return fallo(esperado)
         }
-        return await comprobar(cargada.imagen, metadatos: cargada.metadatos, esperado: esperado, detector: detector)
+        var resultado = await comprobar(cargada.imagen, metadatos: cargada.metadatos, esperado: esperado, detector: detector)
+        // Ni miniaturas incrustadas ni datos añadidos detrás de la imagen.
+        if !InspectorJPEG.inspeccionar(datos).soloLaImagen { resultado.metadatosLimpios = false }
+        return resultado
     }
 
     /// Comprueba un PDF exportado: una entrada de `esperado` por página.
