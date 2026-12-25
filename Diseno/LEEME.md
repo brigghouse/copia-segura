@@ -8,11 +8,10 @@ Material del diseñador. La especificación completa está en `equipos/copia-seg
 | `icono-oscuro.svg`, `AppIcon-1024-oscuro.png` | Variante para apariencia oscura | Ídem |
 | `icono-tintado.svg`, `AppIcon-1024-tintado.png` | Variante en grises para apariencia tintada | Ídem |
 | `generar_icono.py` | Genera los tres SVG (geometría documentada dentro) | Ídem |
-| `Fuentes/AtkinsonHyperlegibleNext-*.ttf` | Regular, Medium, SemiBold, Bold | SIL OFL 1.1, © 2020-2024 The Atkinson Hyperlegible Next Project Authors. Origen: github.com/googlefonts/atkinson-hyperlegible-next, commit 7925f50 (2025-02-21) |
-| `Fuentes/AtkinsonHyperlegibleMono-*.ttf` | Regular, Bold | SIL OFL 1.1, © 2020-2024 The Atkinson Hyperlegible Mono Project Authors. Origen: github.com/googlefonts/atkinson-hyperlegible-next-mono, commit 154d503 (2024-11-20) |
-| `Fuentes/OFL-*.txt` | Texto de la licencia, que debe viajar con las fuentes | — |
+| `Fuentes/CourierPrime-Regular.ttf`, `CourierPrime-Bold.ttf` | Tipografía de títulos, rótulos, códigos y marca de agua | SIL OFL 1.1, © 2015 The Courier Prime Project Authors. Origen: github.com/quoteunquoteapps/CourierPrime, commit 7fd585a (2019-12-05), carpeta `fonts/ttf`, sin modificar |
+| `Fuentes/OFL-CourierPrime.txt` | Texto de la licencia, que debe viajar con las fuentes | — |
 
 Regenerar los PNG: `python3 generar_icono.py . && rsvg-convert -w 1024 -h 1024 icono.svg -o x.png`
 y aplanar a RGB (Pillow: `Image.open('x.png').convert('RGB')`). El PNG no debe llevar canal alfa.
 
-Las fuentes se copian sin modificar a `Nucleo/Sources/Nucleo/Recursos/Fuentes/` (ver DISENO.md, sección 3).
+Las fuentes que usa la app están en `Trasluz/Tema/Fuentes/` (copia idéntica) y se registran con `Tipografia.registrar()` (ver DISENO.md, sección 3). Hasta el 2026-12-25 el diseño usaba Atkinson Hyperlegible; se cambió para no coincidir con otra app del estudio.
