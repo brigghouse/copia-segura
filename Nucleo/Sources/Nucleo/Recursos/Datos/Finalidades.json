@@ -1,0 +1,152 @@
+[
+ {
+  "id": "alquiler",
+  "claveNombre": "Alquiler",
+  "nombreEN": "Renting",
+  "categoriasTapadas": [
+   "firma",
+   "can",
+   "numeroSoporte",
+   "mrz",
+   "padres",
+   "lugarNacimiento",
+   "codigoBarras"
+  ],
+  "copiaCompleta": false,
+  "regiones": [
+   "ES",
+   "GB"
+  ]
+ },
+ {
+  "id": "hospedaje",
+  "claveNombre": "Hospedaje",
+  "nombreEN": "Accommodation",
+  "categoriasTapadas": [
+   "foto",
+   "firma",
+   "can",
+   "numeroSoporte",
+   "mrz",
+   "padres",
+   "domicilio",
+   "lugarNacimiento"
+  ],
+  "copiaCompleta": false,
+  "claveAviso": "Los hospedajes no están autorizados a pedirte una copia del documento (AEPD, junio de 2025). Puedes dar los datos sin enviar la imagen.",
+  "avisoEN": "Accommodation providers in Spain are not allowed to ask for a copy of your document (AEPD, June 2025). You can give the details without sending the image.",
+  "urlFuente": "https://www.aepd.es/prensa-y-comunicacion/notas-de-prensa",
+  "regiones": [
+   "ES"
+  ]
+ },
+ {
+  "id": "suministros",
+  "claveNombre": "Suministros (luz, agua, telefonía)",
+  "nombreEN": "Utilities (energy, water, phone)",
+  "categoriasTapadas": [
+   "firma",
+   "can",
+   "numeroSoporte",
+   "mrz",
+   "padres",
+   "lugarNacimiento"
+  ],
+  "copiaCompleta": false,
+  "regiones": [
+   "ES",
+   "GB"
+  ]
+ },
+ {
+  "id": "trabajo",
+  "claveNombre": "Trabajo",
+  "nombreEN": "Employment",
+  "categoriasTapadas": [
+   "firma",
+   "can",
+   "numeroSoporte",
+   "mrz",
+   "padres"
+  ],
+  "copiaCompleta": false,
+  "claveAviso": "Antes de firmar el contrato no suelen necesitar una copia.",
+  "avisoEN": "They do not usually need a copy before you sign the contract.",
+  "regiones": [
+   "ES"
+  ]
+ },
+ {
+  "id": "banco",
+  "claveNombre": "Banco",
+  "nombreEN": "Bank",
+  "categoriasTapadas": [],
+  "copiaCompleta": true,
+  "claveAviso": "Los bancos y otras entidades obligadas por la normativa de blanqueo pueden exigir la copia completa. Se añade solo la marca.",
+  "avisoEN": "Banks and other firms bound by anti-money-laundering rules may require the full copy. Only the mark is added.",
+  "regiones": [
+   "ES",
+   "GB"
+  ]
+ },
+ {
+  "id": "rightToRent",
+  "claveNombre": "Derecho a alquilar o a trabajar",
+  "nombreEN": "Right to rent or right to work",
+  "categoriasTapadas": [],
+  "copiaCompleta": true,
+  "claveAviso": "El casero debe hacer y conservar una copia clara. Una copia tapada puede no valerle.",
+  "avisoEN": "The landlord must make and keep a clear copy. A covered copy may not be accepted.",
+  "urlFuente": "https://www.gov.uk/check-tenant-right-to-rent-documents",
+  "regiones": [
+   "GB"
+  ]
+ },
+ {
+  "id": "particulares",
+  "claveNombre": "Compraventa entre particulares",
+  "nombreEN": "Private sale",
+  "categoriasTapadas": [
+   "foto",
+   "firma",
+   "numeroDocumento",
+   "numeroSoporte",
+   "can",
+   "fechaNacimiento",
+   "fechaExpedicion",
+   "fechaValidez",
+   "sexo",
+   "nacionalidad",
+   "domicilio",
+   "lugarNacimiento",
+   "padres",
+   "mrz",
+   "codigoBarras",
+   "categoriasPermiso",
+   "otro"
+  ],
+  "copiaCompleta": false,
+  "claveAviso": "No es obligatorio enviar tu documento a otro particular. Desconfía si insiste.",
+  "avisoEN": "You do not have to send your document to another private individual. Be wary if they insist.",
+  "regiones": [
+   "ES",
+   "GB"
+  ]
+ },
+ {
+  "id": "otro",
+  "claveNombre": "Otra finalidad",
+  "nombreEN": "Other purpose",
+  "categoriasTapadas": [
+   "firma",
+   "can",
+   "numeroSoporte",
+   "mrz"
+  ],
+  "copiaCompleta": false,
+  "regiones": [
+   "ES",
+   "GB"
+  ]
+ }
+]

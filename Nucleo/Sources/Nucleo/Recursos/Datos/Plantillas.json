@@ -1,0 +1,682 @@
+[
+ {
+  "tipo": "dniAnverso",
+  "version": 1,
+  "proporcion": 1.586,
+  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "campos": [
+   {
+    "id": "dni.anverso.foto",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.04,
+     "y": 0.24,
+     "ancho": 0.29,
+     "alto": 0.6
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.anverso.nombre",
+    "categoria": "nombre",
+    "rect": {
+     "x": 0.37,
+     "y": 0.2,
+     "ancho": 0.42,
+     "alto": 0.18
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.anverso.sexo",
+    "categoria": "sexo",
+    "rect": {
+     "x": 0.37,
+     "y": 0.42,
+     "ancho": 0.09,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.anverso.nacionalidad",
+    "categoria": "nacionalidad",
+    "rect": {
+     "x": 0.5,
+     "y": 0.42,
+     "ancho": 0.15,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.anverso.fechaNacimiento",
+    "categoria": "fechaNacimiento",
+    "rect": {
+     "x": 0.69,
+     "y": 0.42,
+     "ancho": 0.24,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.anverso.numeroSoporte",
+    "categoria": "numeroSoporte",
+    "rect": {
+     "x": 0.37,
+     "y": 0.54,
+     "ancho": 0.24,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.anverso.fechaValidez",
+    "categoria": "fechaValidez",
+    "rect": {
+     "x": 0.65,
+     "y": 0.54,
+     "ancho": 0.28,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.anverso.firma",
+    "categoria": "firma",
+    "rect": {
+     "x": 0.37,
+     "y": 0.66,
+     "ancho": 0.34,
+     "alto": 0.18
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.anverso.numeroDocumento",
+    "categoria": "numeroDocumento",
+    "rect": {
+     "x": 0.04,
+     "y": 0.87,
+     "ancho": 0.31,
+     "alto": 0.09
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.anverso.can",
+    "categoria": "can",
+    "rect": {
+     "x": 0.76,
+     "y": 0.87,
+     "ancho": 0.2,
+     "alto": 0.09
+    },
+    "margen": 0.01
+   }
+  ]
+ },
+ {
+  "tipo": "dniReverso",
+  "version": 1,
+  "proporcion": 1.586,
+  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "campos": [
+   {
+    "id": "dni.reverso.domicilio",
+    "categoria": "domicilio",
+    "rect": {
+     "x": 0.05,
+     "y": 0.07,
+     "ancho": 0.66,
+     "alto": 0.16
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.reverso.lugarNacimiento",
+    "categoria": "lugarNacimiento",
+    "rect": {
+     "x": 0.05,
+     "y": 0.27,
+     "ancho": 0.66,
+     "alto": 0.12
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.reverso.padres",
+    "categoria": "padres",
+    "rect": {
+     "x": 0.05,
+     "y": 0.43,
+     "ancho": 0.66,
+     "alto": 0.12
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni.reverso.mrz",
+    "categoria": "mrz",
+    "rect": {
+     "x": 0.03,
+     "y": 0.62,
+     "ancho": 0.94,
+     "alto": 0.33
+    },
+    "margen": 0.01
+   }
+  ]
+ },
+ {
+  "tipo": "tieAnverso",
+  "version": 1,
+  "proporcion": 1.586,
+  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "campos": [
+   {
+    "id": "tie.anverso.numeroDocumento",
+    "categoria": "numeroDocumento",
+    "rect": {
+     "x": 0.37,
+     "y": 0.07,
+     "ancho": 0.28,
+     "alto": 0.09
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "tie.anverso.numeroSoporte",
+    "categoria": "numeroSoporte",
+    "rect": {
+     "x": 0.69,
+     "y": 0.07,
+     "ancho": 0.27,
+     "alto": 0.09
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "tie.anverso.foto",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.04,
+     "y": 0.24,
+     "ancho": 0.29,
+     "alto": 0.6
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "tie.anverso.nombre",
+    "categoria": "nombre",
+    "rect": {
+     "x": 0.37,
+     "y": 0.2,
+     "ancho": 0.42,
+     "alto": 0.18
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "tie.anverso.fechaValidez",
+    "categoria": "fechaValidez",
+    "rect": {
+     "x": 0.37,
+     "y": 0.42,
+     "ancho": 0.28,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "tie.anverso.firma",
+    "categoria": "firma",
+    "rect": {
+     "x": 0.37,
+     "y": 0.56,
+     "ancho": 0.34,
+     "alto": 0.2
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "tie.anverso.can",
+    "categoria": "can",
+    "rect": {
+     "x": 0.76,
+     "y": 0.87,
+     "ancho": 0.2,
+     "alto": 0.09
+    },
+    "margen": 0.01
+   }
+  ]
+ },
+ {
+  "tipo": "tieReverso",
+  "version": 1,
+  "proporcion": 1.586,
+  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "campos": [
+   {
+    "id": "tie.reverso.domicilio",
+    "categoria": "domicilio",
+    "rect": {
+     "x": 0.05,
+     "y": 0.07,
+     "ancho": 0.66,
+     "alto": 0.16
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "tie.reverso.lugarNacimiento",
+    "categoria": "lugarNacimiento",
+    "rect": {
+     "x": 0.05,
+     "y": 0.27,
+     "ancho": 0.66,
+     "alto": 0.12
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "tie.reverso.padres",
+    "categoria": "padres",
+    "rect": {
+     "x": 0.05,
+     "y": 0.43,
+     "ancho": 0.66,
+     "alto": 0.12
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "tie.reverso.mrz",
+    "categoria": "mrz",
+    "rect": {
+     "x": 0.03,
+     "y": 0.62,
+     "ancho": 0.94,
+     "alto": 0.33
+    },
+    "margen": 0.01
+   }
+  ]
+ },
+ {
+  "tipo": "pasaporteES",
+  "version": 1,
+  "proporcion": 1.42,
+  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "campos": [
+   {
+    "id": "pasaporte.es.numeroDocumento",
+    "categoria": "numeroDocumento",
+    "rect": {
+     "x": 0.66,
+     "y": 0.07,
+     "ancho": 0.29,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.es.foto",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.05,
+     "y": 0.2,
+     "ancho": 0.27,
+     "alto": 0.48
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.es.nombre",
+    "categoria": "nombre",
+    "rect": {
+     "x": 0.36,
+     "y": 0.18,
+     "ancho": 0.52,
+     "alto": 0.14
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.es.nacionalidad",
+    "categoria": "nacionalidad",
+    "rect": {
+     "x": 0.36,
+     "y": 0.35,
+     "ancho": 0.26,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.es.fechaNacimiento",
+    "categoria": "fechaNacimiento",
+    "rect": {
+     "x": 0.36,
+     "y": 0.45,
+     "ancho": 0.26,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.es.lugarNacimiento",
+    "categoria": "lugarNacimiento",
+    "rect": {
+     "x": 0.66,
+     "y": 0.45,
+     "ancho": 0.29,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.es.fechaExpedicion",
+    "categoria": "fechaExpedicion",
+    "rect": {
+     "x": 0.36,
+     "y": 0.55,
+     "ancho": 0.26,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.es.fechaValidez",
+    "categoria": "fechaValidez",
+    "rect": {
+     "x": 0.66,
+     "y": 0.55,
+     "ancho": 0.29,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.es.firma",
+    "categoria": "firma",
+    "rect": {
+     "x": 0.36,
+     "y": 0.65,
+     "ancho": 0.34,
+     "alto": 0.1
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.es.mrz",
+    "categoria": "mrz",
+    "rect": {
+     "x": 0.02,
+     "y": 0.8,
+     "ancho": 0.96,
+     "alto": 0.18
+    },
+    "margen": 0.01
+   }
+  ]
+ },
+ {
+  "tipo": "pasaporteGB",
+  "version": 1,
+  "proporcion": 1.42,
+  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "campos": [
+   {
+    "id": "pasaporte.gb.numeroDocumento",
+    "categoria": "numeroDocumento",
+    "rect": {
+     "x": 0.66,
+     "y": 0.07,
+     "ancho": 0.29,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.foto",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.05,
+     "y": 0.2,
+     "ancho": 0.27,
+     "alto": 0.48
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.nombre",
+    "categoria": "nombre",
+    "rect": {
+     "x": 0.36,
+     "y": 0.18,
+     "ancho": 0.52,
+     "alto": 0.14
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.nacionalidad",
+    "categoria": "nacionalidad",
+    "rect": {
+     "x": 0.36,
+     "y": 0.35,
+     "ancho": 0.26,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.fechaNacimiento",
+    "categoria": "fechaNacimiento",
+    "rect": {
+     "x": 0.36,
+     "y": 0.45,
+     "ancho": 0.26,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.lugarNacimiento",
+    "categoria": "lugarNacimiento",
+    "rect": {
+     "x": 0.66,
+     "y": 0.45,
+     "ancho": 0.29,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.fechaExpedicion",
+    "categoria": "fechaExpedicion",
+    "rect": {
+     "x": 0.36,
+     "y": 0.55,
+     "ancho": 0.26,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.fechaValidez",
+    "categoria": "fechaValidez",
+    "rect": {
+     "x": 0.66,
+     "y": 0.55,
+     "ancho": 0.29,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.firma",
+    "categoria": "firma",
+    "rect": {
+     "x": 0.36,
+     "y": 0.65,
+     "ancho": 0.34,
+     "alto": 0.1
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.mrz",
+    "categoria": "mrz",
+    "rect": {
+     "x": 0.02,
+     "y": 0.8,
+     "ancho": 0.96,
+     "alto": 0.18
+    },
+    "margen": 0.01
+   }
+  ]
+ },
+ {
+  "tipo": "permisoGBAnverso",
+  "version": 1,
+  "proporcion": 1.586,
+  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "campos": [
+   {
+    "id": "permiso.gb.anverso.foto",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.04,
+     "y": 0.22,
+     "ancho": 0.27,
+     "alto": 0.56
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso.gb.anverso.nombre",
+    "categoria": "nombre",
+    "rect": {
+     "x": 0.34,
+     "y": 0.15,
+     "ancho": 0.48,
+     "alto": 0.13
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso.gb.anverso.fechaNacimiento",
+    "categoria": "fechaNacimiento",
+    "rect": {
+     "x": 0.34,
+     "y": 0.31,
+     "ancho": 0.48,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso.gb.anverso.fechaExpedicion",
+    "categoria": "fechaExpedicion",
+    "rect": {
+     "x": 0.34,
+     "y": 0.41,
+     "ancho": 0.21,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso.gb.anverso.fechaValidez",
+    "categoria": "fechaValidez",
+    "rect": {
+     "x": 0.58,
+     "y": 0.41,
+     "ancho": 0.24,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso.gb.anverso.numeroDocumento",
+    "categoria": "numeroDocumento",
+    "rect": {
+     "x": 0.34,
+     "y": 0.51,
+     "ancho": 0.48,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso.gb.anverso.firma",
+    "categoria": "firma",
+    "rect": {
+     "x": 0.34,
+     "y": 0.61,
+     "ancho": 0.3,
+     "alto": 0.11
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso.gb.anverso.domicilio",
+    "categoria": "domicilio",
+    "rect": {
+     "x": 0.34,
+     "y": 0.75,
+     "ancho": 0.52,
+     "alto": 0.11
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso.gb.anverso.categoriasPermiso",
+    "categoria": "categoriasPermiso",
+    "rect": {
+     "x": 0.34,
+     "y": 0.89,
+     "ancho": 0.52,
+     "alto": 0.07
+    },
+    "margen": 0.01
+   }
+  ]
+ },
+ {
+  "tipo": "permisoGBReverso",
+  "version": 1,
+  "proporcion": 1.586,
+  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "campos": [
+   {
+    "id": "permiso.gb.reverso.categoriasPermiso",
+    "categoria": "categoriasPermiso",
+    "rect": {
+     "x": 0.04,
+     "y": 0.06,
+     "ancho": 0.72,
+     "alto": 0.68
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso.gb.reverso.codigoBarras",
+    "categoria": "codigoBarras",
+    "rect": {
+     "x": 0.04,
+     "y": 0.79,
+     "ancho": 0.62,
+     "alto": 0.15
+    },
+    "margen": 0.01
+   }
+  ]
+ }
+]
