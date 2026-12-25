@@ -1,0 +1,264 @@
+# Compila la app en un Mac de GitHub, la firma para distribución y la sube a TestFlight.
+#
+# Sale de equipos/PLANTILLA-testflight.yml; lo propio de este repo son las tres variables de `env`.
+#
+# SOLO se lanza a mano: Actions → testflight → Run workflow, o
+#   gh workflow run testflight -R brigghouse/copia-segura -f version=1.0.0
+# No corre en cada push: la cuenta solo tiene 5 Mac a la vez y los comparten todos los equipos.
+#
+# Antes del primer lanzamiento tiene que existir la ficha de la app en App Store Connect (la crea
+# el coordinador) y estar registrados en Apple el identificador de la app y el de cada extensión.
+#
+# Secretos del repositorio (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID      id del equipo de Apple Developer (10 caracteres)
+#   ASC_ISSUER_ID      id del emisor de la API de App Store Connect
+#   ASC_KEY_ID         id de la clave de esa API (rol Admin: con App Manager la exportación da
+#                      «Cloud signing permission error»)
+#   ASC_KEY_P8_BASE64  el fichero .p8 de la clave, en base64
+#
+# Firma: por defecto se archiva SIN firmar y la firma de distribución la pone la exportación
+# (firma automática en la nube con la clave de la API). Es lo que ya funciona en CyberRuta: firmar
+# al archivar pide un perfil de desarrollo, y ese perfil exige al menos un iPhone registrado en el
+# equipo («Your team has no devices»; el 25-12-2026 el equipo tenía 0). Si algún día la app
+# necesita un fichero .entitlements (App Groups, iCloud, llavero compartido...), hay que registrar
+# un dispositivo y lanzar con `firmar_archivo` marcado: un archivo sin firmar pierde esos permisos.
+name: testflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión que verá el probador (tres números, p. ej. 1.0.0)"
+        required: true
+        default: "1.0.0"
+      compilacion:
+        description: "Número de compilación (vacío = número de ejecución de este flujo)"
+        required: false
+        default: ""
+      firmar_archivo:
+        description: "Firmar ya al archivar (firma automática; exige un dispositivo registrado)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+# Nunca dos subidas a la vez ni se corta una a medias.
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+env:
+  # Nombre del proyecto de XcodeGen (`name:` de project.yml); el esquema se llama igual.
+  APP: Trasluz
+  # Identificador de la app, tal como está registrado en Apple.
+  BUNDLE_ID: com.brighouse.trasluz
+  # Identificadores de las extensiones incrustadas, separados por espacios (vacío si no hay).
+  EXTENSIONES: "com.brighouse.trasluz.compartir"
+
+jobs:
+  # En Linux, sin cola: si falta un secreto o la versión está mal no se llega a pedir un Mac.
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      compilacion: ${{ steps.numeros.outputs.compilacion }}
+    steps:
+      - name: Comprobar que están los secretos
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          faltan=""
+          for nombre in APPLE_TEAM_ID ASC_ISSUER_ID ASC_KEY_ID ASC_KEY_P8_BASE64; do
+            if [ -z "${!nombre}" ]; then faltan="$faltan $nombre"; fi
+          done
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan secretos del repositorio:$faltan"
+            exit 1
+          fi
+
+      - name: Comprobar versión y número de compilación
+        id: numeros
+        env:
+          VERSION: ${{ inputs.version }}
+          COMPILACION: ${{ inputs.compilacion }}
+          EJECUCION: ${{ github.run_number }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::La versión tiene que ser tres números separados por puntos (1.0.0)"
+            exit 1
+          fi
+          compilacion="${COMPILACION:-$EJECUCION}"
+          if ! [[ "$compilacion" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::El número de compilación tiene que ser un entero positivo"
+            exit 1
+          fi
+          echo "compilacion=$compilacion" >> "$GITHUB_OUTPUT"
+          echo "Se subirá $APP $VERSION ($compilacion)" >> "$GITHUB_STEP_SUMMARY"
+
+  subir:
+    needs: comprobar
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ inputs.version }}
+      COMPILACION: ${{ needs.comprobar.outputs.compilacion }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Versiones
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Generar el proyecto con XcodeGen
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen --version
+          xcodegen generate --spec project.yml
+          test -d "$APP.xcodeproj"
+
+      - name: Guardar la clave de la API
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set +x
+          mkdir -p "$RUNNER_TEMP/claves"
+          chmod 700 "$RUNNER_TEMP/claves"
+          clave="$RUNNER_TEMP/claves/AuthKey_${ASC_KEY_ID}.p8"
+          ( umask 077; printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode > "$clave" )
+          # Se comprueba la forma, nunca se muestra el contenido.
+          if ! grep -q "BEGIN PRIVATE KEY" "$clave"; then
+            echo "::error::ASC_KEY_P8_BASE64 no contiene un fichero .p8 en base64"
+            exit 1
+          fi
+
+      - name: Archivar
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          FIRMAR_ARCHIVO: ${{ inputs.firmar_archivo }}
+        run: |
+          set -o pipefail
+          if [ "$FIRMAR_ARCHIVO" = "true" ]; then
+            firma=(
+              CODE_SIGN_STYLE=Automatic
+              -allowProvisioningUpdates
+              -authenticationKeyPath "$RUNNER_TEMP/claves/AuthKey_${ASC_KEY_ID}.p8"
+              -authenticationKeyID "$ASC_KEY_ID"
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            )
+          else
+            firma=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=)
+          fi
+          xcodebuild archive \
+            -project "$APP.xcodeproj" -scheme "$APP" -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/$APP.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$COMPILACION" \
+            "${firma[@]}" \
+            2>&1 | tee "$RUNNER_TEMP/archivar.log" \
+            | grep -E "error:|warning: unre|\*\* ARCHIVE" || true
+          grep -q "\*\* ARCHIVE SUCCEEDED \*\*" "$RUNNER_TEMP/archivar.log"
+
+      # Lo que App Store Connect rechazaría se detecta aquí, antes de gastar la subida.
+      - name: Revisar el archivo antes de subirlo
+        run: |
+          app="$RUNNER_TEMP/$APP.xcarchive/Products/Applications/$APP.app"
+          leer() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Info.plist" 2>/dev/null || true; }
+          fallos=0
+          exigir() { # nombre, valor, esperado
+            if [ "$2" != "$3" ]; then echo "::error::$1 es «$2» y debería ser «$3»"; fallos=1; fi
+          }
+          test -d "$app" || { echo "::error::no está $APP.app dentro del archivo"; exit 1; }
+          exigir "El identificador de la app" "$(leer "$app" CFBundleIdentifier)" "$BUNDLE_ID"
+          exigir "La versión" "$(leer "$app" CFBundleShortVersionString)" "$VERSION"
+          exigir "La compilación" "$(leer "$app" CFBundleVersion)" "$COMPILACION"
+          exigir "ITSAppUsesNonExemptEncryption" "$(leer "$app" ITSAppUsesNonExemptEncryption)" "false"
+          if [ -z "$(leer "$app" CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName)" ]; then
+            echo "::error::La app no lleva icono (falta AppIcon en el catálogo o ASSETCATALOG_COMPILER_APPICON_NAME)"
+            fallos=1
+          fi
+          test -f "$app/PrivacyInfo.xcprivacy" || echo "::warning::La app no lleva PrivacyInfo.xcprivacy en la raíz del paquete"
+          encontradas=""
+          for ext in "$app"/PlugIns/*.appex; do
+            [ -d "$ext" ] || continue
+            id="$(leer "$ext" CFBundleIdentifier)"
+            encontradas="$encontradas $id"
+            exigir "La versión de $id" "$(leer "$ext" CFBundleShortVersionString)" "$VERSION"
+            exigir "La compilación de $id" "$(leer "$ext" CFBundleVersion)" "$COMPILACION"
+          done
+          esperadas="$(tr -s ' ' '\n' <<<"$EXTENSIONES" | sort | xargs)"
+          encontradas="$(tr -s ' ' '\n' <<<"$encontradas" | sort | xargs)"
+          exigir "La lista de extensiones" "$encontradas" "$esperadas"
+          echo "Archivo: $BUNDLE_ID $VERSION ($COMPILACION); extensiones: ${encontradas:-ninguna}" >> "$GITHUB_STEP_SUMMARY"
+          exit "$fallos"
+
+      - name: Firmar y subir a TestFlight
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>destination</key>
+            <string>upload</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+            <key>uploadSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/$APP.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/salida" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/claves/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee "$RUNNER_TEMP/exportar.log"
+          grep -q "\*\* EXPORT SUCCEEDED \*\*" "$RUNNER_TEMP/exportar.log"
+          echo "Subida a App Store Connect: $APP $VERSION ($COMPILACION). Apple tarda unos minutos en procesarla." >> "$GITHUB_STEP_SUMMARY"
+
+      # Lo primero tras los pasos que usan la clave, pase lo que pase con ellos.
+      - name: Borrar la clave
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/claves"
+
+      # Solo texto de los registros de compilación; la clave ya no existe y nunca se escribe en ellos.
+      - name: Mostrar el final del registro si falla
+        if: failure()
+        run: |
+          for registro in archivar exportar; do
+            [ -f "$RUNNER_TEMP/$registro.log" ] || continue
+            echo "::group::$registro: errores"
+            grep -nE "error:|rror Domain|failed|FAILED" "$RUNNER_TEMP/$registro.log" | head -80 || true
+            echo "::endgroup::"
+            echo "::group::$registro: últimas líneas"
+            tail -60 "$RUNNER_TEMP/$registro.log" || true
+            echo "::endgroup::"
+          done
