@@ -20,6 +20,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # La lógica del núcleo que no depende de Apple se valida en Linux, sin esperar a un Mac.
+  nucleo-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Pruebas del núcleo en Linux
+        run: |
+          swift --version
+          swift test --package-path Nucleo 2>&1 | grep -E "error|failed|Executed [0-9]+ tests|warning: " | tail -80
+          exit ${PIPESTATUS[0]}
+
   pruebas:
     runs-on: macos-26
     timeout-minutes: 40
