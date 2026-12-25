@@ -106,6 +106,14 @@ final class SalidaTests: XCTestCase {
         XCTAssertNotNil(origen.range(of: Data("Camara de muestra".utf8)))
     }
 
+    /// Core Graphics firma los PDF con la versión de iOS y la hora: no deben salir.
+    func testElPDFNoDiceVersionNiHora() throws {
+        let pdf = try Exportador.pdf(paginas: [Sinteticas.cuadrantes(ancho: 300, alto: 200)])
+        for texto in ["Quartz", "Version", "(D:"] { XCTAssertNil(pdf.range(of: Data(texto.utf8)), texto) }
+        XCTAssertEqual(InspectorPDF.paginas(pdf).count, 1, "sigue siendo un PDF válido")
+        XCTAssertNoThrow(try Cargador.paginaPDF(pdf, pagina: 1, ladoMaximo: 1000, puntosPorPulgada: 200))
+    }
+
     /// PLAN 9: con orientación EXIF 3, 6 y 8 la zona tapada cae sobre el mismo contenido.
     func testLaOrientacionNoRompeLasZonas() throws {
         let guardada = Sinteticas.cuadrantes(ancho: 480, alto: 240)

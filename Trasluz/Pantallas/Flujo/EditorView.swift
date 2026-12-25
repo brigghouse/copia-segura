@@ -66,9 +66,9 @@ struct EditorView: View {
             if modelo.modo == .documento {
                 seccionCampos
             } else {
-                seccionFoto(origen: .cara, titulo: L("Caras"), icono: "face.dashed", conMosaico: true)
-                seccionFoto(origen: .matricula, titulo: L("Posibles matrículas"), icono: "car", conMosaico: true)
-                seccionFoto(origen: .texto, titulo: L("Texto"), icono: "textformat", conMosaico: false)
+                seccionFoto(origen: .cara, titulo: L("Caras"), icono: "face.dashed")
+                seccionFoto(origen: .matricula, titulo: L("Posibles matrículas"), icono: "car")
+                seccionFoto(origen: .texto, titulo: L("Texto"), icono: "textformat")
                 seccionManuales
                 if !modelo.analizando, modelo.zonas.isEmpty {
                     Aviso(clase: .informativo, texto: L("No he encontrado nada. Añade zonas a mano."), identificador: "editor.nada")
@@ -118,13 +118,19 @@ struct EditorView: View {
     private var seccionCampos: some View {
         VStack(alignment: .leading, spacing: 8) {
             Etiqueta(L("Campos"))
+            if !modelo.analizando {
+                Aviso(clase: .reserva, texto: modelo.clase == .otro
+                      ? L("Este documento no tiene plantilla. Solo he buscado números, líneas de lectura mecánica, caras y códigos: añade a mano la firma y lo demás.")
+                      : L("Es una propuesta: los recuadros pueden no caer en su sitio. Mira cada uno y muévelo hasta que cubra el dato."),
+                      identificador: "editor.propuesta")
+            }
             if modelo.zonas.isEmpty, !modelo.analizando {
                 Aviso(clase: .informativo, texto: L("No he encontrado nada. Añade zonas a mano."), identificador: "editor.nada")
             } else {
                 HojaView(relleno: 0) {
                     ForEach(Array(modelo.zonas.enumerated()), id: \.element.id) { indice, zona in
                         if indice > 0 { Filete() }
-                        FilaCampo(nombre: zona.campo.nombre, tapado: enlace(zona.id),
+                        FilaCampo(nombre: nombreNumerado(zona), detalle: detalle(zona), tapado: enlace(zona.id),
                                   identificador: zona.origen == .manual ? "campo.manual" : "campo.\(zona.campo.rawValue)")
                     }
                 }
@@ -133,7 +139,7 @@ struct EditorView: View {
     }
 
     @ViewBuilder
-    private func seccionFoto(origen: OrigenZonaLienzo, titulo: String, icono: String, conMosaico: Bool) -> some View {
+    private func seccionFoto(origen: OrigenZonaLienzo, titulo: String, icono: String) -> some View {
         let propias = modelo.zonas.filter { $0.origen == origen }
         if !propias.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
@@ -152,16 +158,6 @@ struct EditorView: View {
                         FilaCampo(nombre: "\(zona.campo.nombre) \(indice + 1)", tapado: enlace(zona.id),
                                   identificador: "campo.\(origen.rawValue).\(indice + 1)")
                     }
-                }
-                if conMosaico {
-                    Picker(L("Estilo del tapado"), selection: Binding(get: { propias.contains(where: \.mosaico) },
-                                                                    set: { modelo.fijarMosaico(origen: origen, mosaico: $0) })) {
-                        Text(L("Opaco")).tag(false)
-                        Text(L("Mosaico")).tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(minHeight: Tema.Medida.toque)
-                    .accessibilityIdentifier("estilo.\(origen.rawValue)")
                 }
             }
         }
@@ -233,6 +229,21 @@ struct EditorView: View {
             if modelo.grises, modelo.modo == .documento {
                 Aviso(clase: .reserva, texto: L("Un banco u otra entidad puede rechazar una copia en blanco y negro."), identificador: "marca.avisoGrises")
             }
+        }
+    }
+
+    /// «Número de soporte 2»: hay documentos que repiten el dato en dos sitios.
+    private func nombreNumerado(_ zona: ZonaLienzo) -> String {
+        let iguales = modelo.zonas.filter { $0.nombre == zona.nombre }
+        guard iguales.count > 1, let indice = iguales.firstIndex(where: { $0.id == zona.id }) else { return zona.nombre }
+        return "\(zona.nombre) \(indice + 1)"
+    }
+
+    private func detalle(_ zona: ZonaLienzo) -> String {
+        switch zona.posicion {
+        case .aproximada: return L("Posición aproximada")
+        case .encontrada: return L("Encontrado en la imagen")
+        case .aMano: return L("Colocada por ti")
         }
     }
 

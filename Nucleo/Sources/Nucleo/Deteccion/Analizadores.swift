@@ -161,14 +161,18 @@ public enum Analizadores {
     // MARK: Expresiones
 
     static let patrones: [TipoAncla: String] = [
-        .dni: #"\b\d{8}[ -]?[A-Z]\b"#,
+        // Sin límite de palabra por delante: el OCR pega el rótulo («DNI99999999R»). La
+        // letra de control evita los falsos positivos.
+        .dni: #"(?<!\d)\d{8}[ -]?[A-Z](?![A-Z0-9])"#,
         .nie: #"\b[XYZ][ -]?\d{7}[ -]?[A-Z]\b"#,
-        .soporte: #"\b[A-Z]{3}\d{6}\b"#,
+        // DNI: tres letras y seis cifras (los antiguos, con guion). Tarjetas de extranjero: E y ocho cifras.
+        .soporte: #"\b(?:[A-Z]{3}-?\d{6}|E\d{8})\b"#,
         .can: #"\b\d{6}\b"#,
         .permisoGB: #"\b[A-Z9]{5}\d{6}[A-Z9]{2}\d[A-Z]{2}\b"#,
         .pasaporteES: #"\b[A-Z]{3}\d{6}\b"#,
         .pasaporteGB: #"\b\d{9}\b"#,
-        .fecha: #"\b\d{2}[ ./-]\d{2}[ ./-]\d{4}\b"#,
+        // Numérica, o con el mes en letra y en dos idiomas como en los pasaportes («18 SEP /SEPT 99»).
+        .fecha: #"\b(?:\d{2}[ ./-]\d{2}[ ./-]\d{4}|\d{2} ?[A-Z]{3,4}\.? ?/ ?[A-Z]{3,4}\.? ?\d{2}(?:\d{2})?)\b"#,
         .matriculaES: #"\b\d{4}[ -]?[BCDFGHJKLMNPRSTVWXYZ]{3}\b"#,
         .matriculaGB: #"\b[A-Z]{2}\d{2}\s?[A-Z]{3}\b"#
     ]
@@ -210,6 +214,16 @@ public enum Analizadores {
     public static func casa(_ texto: String, _ tipo: TipoAncla) -> Bool {
         let anclas = buscar(tipo, en: [TextoDetectado(texto: texto, rect: .completo)])
         return anclas.contains { $0.texto == compacto(texto) }
+    }
+
+    /// Una fecha numérica (dd mm aaaa) como número comparable aaaammdd. `nil` si no es numérica
+    /// o si el año solo tiene dos cifras: no se adivina el siglo.
+    static func valorFecha(_ texto: String) -> Int? {
+        let cifras = texto.filter { $0.isASCII && $0.isNumber }
+        guard cifras.count == 8, !texto.contains(where: { $0.isLetter }),
+              let dia = Int(cifras.prefix(2)), let mes = Int(cifras.dropFirst(2).prefix(2)), let ano = Int(cifras.suffix(4)),
+              (1...31).contains(dia), (1...12).contains(mes) else { return nil }
+        return ano * 10_000 + mes * 100 + dia
     }
 
     /// Posibles matrículas españolas y británicas en los textos de una foto.

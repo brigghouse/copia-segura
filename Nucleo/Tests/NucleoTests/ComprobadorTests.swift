@@ -75,6 +75,34 @@ final class ComprobadorTests: XCTestCase {
         }
     }
 
+    /// Zona mal encajada: el dato está en otro sitio y la primera lectura no lo vio. Los píxeles
+    /// de la zona están en negro y no hay referencias, pero la copia no puede darse por buena.
+    func testFallaSiElDatoEstaFueraDeSuZona() async throws {
+        let (buena, detector) = try preparar(.dniAnverso)
+        var cara = buena
+        cara.referencias = []
+        cara.tipo = .dniAnverso
+        cara.zonas = buena.zonas.map { zona in
+            var z = zona
+            if z.categoria == .numeroSoporte { z.rect = RectNorm(x: 0.02, y: 0.02, ancho: 0.1, alto: 0.05) }
+            return z
+        }
+        var espera = esperado(cara, lado: 1600)
+        let datos = try Exportador.jpeg(Compositor.componer(cara, ladoMaximo: 1600))
+        let ciega = await Comprobador.comprobarJPEG(datos, esperado: espera, detector: detector)
+        XCTAssertTrue(ciega.apta, "sin saber el tipo no hay qué buscar")
+        espera.tipo = .dniAnverso
+        let r = await Comprobador.comprobarJPEG(datos, esperado: espera, detector: detector)
+        XCTAssertEqual(r.cadenasSensiblesEncontradas, [.numeroSoporte])
+        XCTAssertEqual(r.zonasFallidas, 0)
+        XCTAssertFalse(r.apta)
+        var bien = esperado(buena, lado: 1600)
+        bien.tipo = .dniAnverso
+        let correcta = await Comprobador.comprobarJPEG(
+            try Exportador.jpeg(Compositor.componer(buena, ladoMaximo: 1600)), esperado: bien, detector: detector)
+        XCTAssertTrue(correcta.apta, "\(correcta)")
+    }
+
     func testFallaSiVuelvenLosMetadatos() async throws {
         for tipo in documentos {
             let (cara, detector) = try preparar(tipo)
@@ -141,12 +169,11 @@ final class ComprobadorTests: XCTestCase {
         XCTAssertEqual(roto.avisos, [.archivoIlegible])
     }
 
-    func testModoFotoSinMarcaYConMosaico() async throws {
+    func testModoFotoSinMarca() async throws {
         let foto = GeneradorMuestras.generar(.foto)
         let cargada = try Cargador.cargar(datos: GeneradorMuestras.fotoConExif())
         XCTAssertTrue(cargada.metadatos.teniaUbicacion)
-        var zonas = Zonificador.zonasFoto(deteccion: foto.deteccion)
-        for i in zonas.indices where zonas[i].origen == .cara { zonas[i].estilo = .mosaico }
+        let zonas = Zonificador.zonasFoto(deteccion: foto.deteccion)
         let cara = Cara(imagen: cargada.imagen, zonas: zonas, marca: nil, referencias: Zonificador.referencias(zonas: zonas, deteccion: foto.deteccion))
         XCTAssertEqual(Set(cara.referencias.map { $0.texto }), [DatosMuestra.matriculaES, DatosMuestra.matriculaGB])
         let procesador = ProcesadorImagen(detector: DetectorSimulado(deteccion: foto.deteccion), temporales: carpetaTemporal())
@@ -155,8 +182,8 @@ final class ComprobadorTests: XCTestCase {
         XCTAssertTrue(r.apta, "\(r)")
         XCTAssertTrue(r.metadatosLimpios, "había ubicación y ya no")
         XCTAssertFalse(r.marcaEsperada)
-        XCTAssertEqual(r.zonasVerificadas, 2)
-        XCTAssertEqual(r.avisos, [.zonasEnMosaico])
+        XCTAssertEqual(r.zonasVerificadas, 3, "la cara también va en negro")
+        XCTAssertEqual(r.avisos, [])
         XCTAssertNil(exportacion.codigoCopia)
         await procesador.cerrar()
     }

@@ -173,13 +173,21 @@ public struct Plantilla: Codable, Hashable, Sendable {
     public var campos: [CampoPlantilla]
     /// De dónde salen las medidas.
     public var fuente: String
+    /// Modelo del documento («DNI 4.0») cuando un tipo tiene varios; `nil` si solo hay uno.
+    public var variante: String?
+    /// `true` si las posiciones se midieron sobre un espécimen publicado por un organismo.
+    /// Aun así son una propuesta: la foto, el recorte y el modelo cambian el encaje.
+    public var contrastada: Bool?
 
-    public init(tipo: TipoDocumento, version: Int, proporcion: Double, campos: [CampoPlantilla], fuente: String) {
+    public init(tipo: TipoDocumento, version: Int, proporcion: Double, campos: [CampoPlantilla], fuente: String,
+                variante: String? = nil, contrastada: Bool? = nil) {
         self.tipo = tipo
         self.version = version
         self.proporcion = proporcion
         self.campos = campos
         self.fuente = fuente
+        self.variante = variante
+        self.contrastada = contrastada
     }
 }
 
@@ -187,9 +195,10 @@ public enum OrigenZona: String, Codable, Sendable {
     case plantilla, ocr, cara, matricula, codigo, manual
 }
 
-/// Cómo se tapa una zona. El mosaico solo se ofrece para caras y matrículas (modo B).
+/// Cómo se tapa una zona. Solo hay relleno opaco: un mosaico o un desenfoque conservan
+/// información de lo que había debajo y pueden revertirse en parte.
 public enum EstiloTapado: String, Codable, Sendable {
-    case opaco, mosaico
+    case opaco
 }
 
 /// Un rectángulo que se puede tapar.
@@ -200,10 +209,13 @@ public struct Zona: Identifiable, Hashable, Sendable {
     public var origen: OrigenZona
     public var activa: Bool
     public var estilo: EstiloTapado
+    /// `true` si algo leído o detectado en la imagen confirma la posición. Una zona que solo
+    /// sale de la plantilla es una propuesta y puede no encajar.
+    public var localizada: Bool
 
     public init(
         id: UUID = UUID(), rect: RectNorm, categoria: CategoriaCampo, origen: OrigenZona,
-        activa: Bool = true, estilo: EstiloTapado = .opaco
+        activa: Bool = true, estilo: EstiloTapado = .opaco, localizada: Bool = false
     ) {
         self.id = id
         self.rect = rect
@@ -211,6 +223,7 @@ public struct Zona: Identifiable, Hashable, Sendable {
         self.origen = origen
         self.activa = activa
         self.estilo = estilo
+        self.localizada = localizada
     }
 
     /// Zona nueva dibujada por el usuario.
@@ -334,8 +347,6 @@ public enum AvisoComprobacion: String, Codable, Sendable {
     case lecturaNoDisponible
     /// La marca cubre menos celdas de las esperadas.
     case marcaEscasa
-    /// Hay zonas en mosaico: no se comprueban píxel a píxel.
-    case zonasEnMosaico
     /// No se pudo abrir el archivo exportado.
     case archivoIlegible
 }

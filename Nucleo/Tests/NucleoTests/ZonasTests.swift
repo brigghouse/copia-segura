@@ -28,14 +28,14 @@ final class ZonasTests: XCTestCase {
 
     func testCamposDeCadaPlantillaSegunElPlan() {
         let esperado: [TipoDocumento: Set<CategoriaCampo>] = [
-            .dniAnverso: [.foto, .firma, .nombre, .sexo, .nacionalidad, .fechaNacimiento, .numeroSoporte, .fechaValidez, .numeroDocumento, .can],
+            .dniAnverso: [.foto, .firma, .nombre, .sexo, .nacionalidad, .fechaNacimiento, .fechaExpedicion, .numeroSoporte, .fechaValidez, .numeroDocumento, .can],
             .dniReverso: [.domicilio, .lugarNacimiento, .padres, .mrz],
             .tieAnverso: [.foto, .firma, .nombre, .numeroDocumento, .numeroSoporte, .fechaValidez, .can],
             .tieReverso: [.domicilio, .lugarNacimiento, .padres, .mrz],
             .pasaporteES: [.foto, .firma, .nombre, .numeroDocumento, .nacionalidad, .fechaNacimiento, .lugarNacimiento, .fechaExpedicion, .fechaValidez, .mrz],
-            .pasaporteGB: [.foto, .firma, .nombre, .numeroDocumento, .nacionalidad, .fechaNacimiento, .lugarNacimiento, .fechaExpedicion, .fechaValidez, .mrz],
+            .pasaporteGB: [.foto, .sexo, .nombre, .numeroDocumento, .nacionalidad, .fechaNacimiento, .lugarNacimiento, .fechaExpedicion, .fechaValidez, .mrz],
             .permisoGBAnverso: [.foto, .nombre, .fechaNacimiento, .fechaExpedicion, .fechaValidez, .numeroDocumento, .firma, .domicilio, .categoriasPermiso],
-            .permisoGBReverso: [.categoriasPermiso, .codigoBarras]
+            .permisoGBReverso: [.categoriasPermiso, .numeroSoporte]
         ]
         for (tipo, categorias) in esperado {
             XCTAssertEqual(Set(Catalogo.plantilla(tipo)?.campos.map { $0.categoria } ?? []), categorias, "\(tipo)")
@@ -84,18 +84,18 @@ final class ZonasTests: XCTestCase {
         XCTAssertEqual(try activas(.dniAnverso, "otro"), [.firma, .can, .numeroSoporte])
         let particulares = try activas(.dniAnverso, "particulares")
         XCTAssertFalse(particulares.contains(.nombre))
-        XCTAssertEqual(particulares.count, 9)
-        XCTAssertEqual(try activas(.permisoGBReverso, "alquiler"), [.codigoBarras])
+        XCTAssertEqual(particulares.count, 10)
+        XCTAssertEqual(try activas(.permisoGBReverso, "alquiler"), [.numeroSoporte])
         // Sin finalidad no se tapa nada de entrada.
         XCTAssertTrue(Zonificador.zonasDocumento(tipo: .dniAnverso, finalidad: nil, deteccion: .vacia).allSatisfy { !$0.activa })
     }
 
     func testFusionDePlantillaYAnclas() throws {
-        let plantilla = try XCTUnwrap(Catalogo.plantilla(.dniAnverso))
+        let plantilla = try XCTUnwrap(Catalogo.modelos(.dniAnverso).first { $0.variante == "DNI 3.0" })
         let campo = try XCTUnwrap(plantilla.campos.first { $0.categoria == .numeroDocumento })
         let finalidad = try XCTUnwrap(Catalogo.finalidad(id: "particulares"))
         func zonaNumero(_ textos: [TextoDetectado]) -> [Zona] {
-            Zonificador.zonasDocumento(tipo: .dniAnverso, finalidad: finalidad, deteccion: Deteccion(textos: textos))
+            Zonificador.zonasDocumento(tipo: .dniAnverso, plantilla: plantilla, finalidad: finalidad, deteccion: Deteccion(textos: textos))
                 .filter { $0.categoria == .numeroDocumento }
         }
         // Sin ancla: queda la de plantilla con su margen.
@@ -116,6 +116,9 @@ final class ZonasTests: XCTestCase {
         XCTAssertEqual(fuera.filter { $0.origen == .ocr }.count, 1)
         XCTAssertTrue(fuera.first { $0.origen == .ocr }!.rect.contiene(lejos))
         XCTAssertEqual(fuera.first { $0.origen == .plantilla }!.rect, sola[0].rect)
+        XCTAssertFalse(sola[0].localizada)
+        XCTAssertTrue(dentro[0].localizada)
+        XCTAssertEqual(fuera.map { $0.localizada }, [false, true], "la de plantilla sigue siendo una propuesta")
     }
 
     func testMRZDetectadaCorrigeLaPlantillaYTipoOtro() throws {

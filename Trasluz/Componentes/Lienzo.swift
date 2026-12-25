@@ -140,13 +140,7 @@ struct Lienzo: View {
         let elegida = zona.id == seleccion
         ZStack {
             if zona.activa {
-                if zona.mosaico {
-                    Rectangle().fill(Color(white: 0.45))
-                    Image(systemName: "square.grid.3x3.fill").foregroundStyle(Color(white: 0.3))
-                        .font(.system(size: min(caja.width, caja.height) * 0.6))
-                } else {
-                    Rectangle().fill(Tema.Color.tachado)
-                }
+                Rectangle().fill(Tema.Color.tachado)
             } else {
                 Rectangle().strokeBorder(Color.black, style: StrokeStyle(lineWidth: 3.5, dash: [6, 4]))
                 Rectangle().strokeBorder(Color.white, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])).padding(1)
@@ -168,7 +162,7 @@ struct Lienzo: View {
         }
         .gesture(elegida ? mover(zona, marco: marco) : nil)
         .accessibilityElement()
-        .accessibilityLabel("\(zona.campo.nombre), \(zona.activa ? L("tapado") : L("a la vista"))")
+        .accessibilityLabel("\(zona.nombre), \(zona.activa ? L("tapado") : L("a la vista"))")
         .accessibilityAddTraits(elegida ? [.isButton, .isSelected] : [.isButton])
         .accessibilityAction { alAlternar(zona.id) }
         .accessibilityAction(named: Text(zona.activa ? L("Destapar") : L("Tapar"))) { alAlternar(zona.id) }

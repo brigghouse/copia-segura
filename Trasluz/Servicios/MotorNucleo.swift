@@ -187,6 +187,8 @@ final class MotorNucleo: Motor, @unchecked Sendable {
         let exportacion = Exportacion(archivos: archivos, formato: formato == .pdf ? .pdf : .jpeg, codigoCopia: nil,
                                       ladoMaximo: (TamanoSalida(rawValue: ladoMayor) ?? .normal).rawValue)
         let r = await procesador.comprobar(exportacion, caras: caras)
+        let dudosas = Set(paginas.filter { $0.clase != nil }.flatMap(\.zonas)
+            .filter { $0.activa && $0.posicion == .aproximada }.map(\.campo))
         let visibles = Set(r.cadenasSensiblesEncontradas + r.categoriasSinTapar)
         return InformeSalida(
             metadatosLimpios: r.metadatosLimpios,
@@ -195,7 +197,15 @@ final class MotorNucleo: Motor, @unchecked Sendable {
             zonasVerificadas: paginas.reduce(0) { $0 + $1.zonas.filter(\.activa).count },
             marcaPresente: r.marcaEsperada ? r.marcaCorrecta : nil,
             lecturaDisponible: r.lecturaComprobada,
+            porRevisar: ClaseCampo.allCases.filter { dudosas.contains($0) },
             apta: r.apta && caras.count == paginas.count)
+    }
+
+    func sinMetadatos(_ archivos: [URL]) -> Bool {
+        !archivos.isEmpty && archivos.allSatisfy { url in
+            guard let datos = try? Data(contentsOf: url) else { return false }
+            return LectorMetadatos.leer(datos: datos).limpio && InspectorJPEG.inspeccionar(datos).soloLaImagen
+        }
     }
 
     func guardarEnFotos(_ archivos: [URL]) async -> Bool {
@@ -254,7 +264,8 @@ final class MotorNucleo: Motor, @unchecked Sendable {
     }
 
     private func cara(_ pagina: PaginaCopia, base: Imagen) -> Cara {
-        Cara(imagen: base, zonas: pagina.zonas.map(zona), marca: pagina.marca.map(ajustes), grises: pagina.grises)
+        Cara(imagen: base, zonas: pagina.zonas.map(zona), marca: pagina.marca.map(ajustes), grises: pagina.grises,
+             tipo: pagina.clase.flatMap { TipoDocumento(rawValue: $0.rawValue) })
     }
 
     private func zonaLienzo(_ z: Zona) -> ZonaLienzo {
@@ -268,15 +279,13 @@ final class MotorNucleo: Motor, @unchecked Sendable {
         case .manual: origen = .manual
         }
         return ZonaLienzo(id: z.id, rect: Rect01(x: z.rect.x, y: z.rect.y, ancho: z.rect.ancho, alto: z.rect.alto),
-                          campo: ClaseCampo(rawValue: z.categoria.rawValue) ?? .otro, origen: origen, activa: z.activa)
+                          campo: ClaseCampo(rawValue: z.categoria.rawValue) ?? .otro, origen: origen, activa: z.activa,
+                          posicion: z.origen == .manual ? .aMano : (z.localizada ? .encontrada : .aproximada))
     }
 
     private func zona(_ z: ZonaLienzo) -> Zona {
-        // El mosaico solo vale para caras y matrículas: el texto siempre va en negro.
-        let mosaico = z.mosaico && (z.campo == .cara || z.campo == .matricula)
-        return Zona(id: z.id, rect: RectNorm(x: z.rect.x, y: z.rect.y, ancho: z.rect.ancho, alto: z.rect.alto),
-                    categoria: CategoriaCampo(rawValue: z.campo.rawValue) ?? .otro, origen: .manual, activa: z.activa,
-                    estilo: mosaico ? .mosaico : .opaco)
+        Zona(id: z.id, rect: RectNorm(x: z.rect.x, y: z.rect.y, ancho: z.rect.ancho, alto: z.rect.alto),
+                    categoria: CategoriaCampo(rawValue: z.campo.rawValue) ?? .otro, origen: .manual, activa: z.activa)
     }
 
     private static func apunte(_ e: EntradaRegistro) -> Apunte {

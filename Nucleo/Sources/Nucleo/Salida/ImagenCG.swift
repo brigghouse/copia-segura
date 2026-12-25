@@ -241,7 +241,7 @@ public enum Exportador {
             contexto.endPage()
         }
         contexto.closePDF()
-        return datos as Data
+        return Metadatos.sinFirmaDelPDF(datos as Data)
     }
 
     /// Escribe los datos en una carpeta temporal del flujo.

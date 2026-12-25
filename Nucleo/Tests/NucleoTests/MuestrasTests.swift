@@ -114,7 +114,7 @@ final class MuestrasTests: XCTestCase {
         let esquina = recta.pixel(x: Int((foto.x + 0.02) * Double(recta.ancho)), y: Int((foto.y + 0.03) * Double(recta.alto)))
         XCTAssertEqual(Int(esquina.r), 201, accuracy: 14)
         XCTAssertEqual(Int(esquina.b), 218, accuracy: 14)
-        let numero = try XCTUnwrap(plana.rect(.numeroDocumento))
+        let numero = try XCTUnwrap(plana.campos.first { $0.categoria == .numeroDocumento }).rect
         let cajaRecta = numero.cajaPixeles(ancho: recta.ancho, alto: recta.alto)
         let cajaPlana = numero.cajaPixeles(ancho: plana.imagen.ancho, alto: plana.imagen.alto)
         let tintaRecta = Pixeles.fraccionOscura(en: recta, caja: cajaRecta, umbral: 110)

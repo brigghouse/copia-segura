@@ -57,7 +57,7 @@ final class DeteccionRealTests: XCTestCase {
             throw XCTSkip("El OCR no leyó el número de la muestra: \(deteccion.textos.map { $0.texto })")
         }
         let marca = AjustesMarca(destinatario: "Inmobiliaria Prueba", finalidad: "Alquiler", intensidad: .sutil)
-        let cara = Cara(imagen: muestra.imagen, zonas: zonas, marca: marca, referencias: referencias)
+        let cara = Cara(imagen: muestra.imagen, zonas: zonas, marca: marca, referencias: referencias, tipo: tipo)
         let procesador = ProcesadorImagen(detector: DetectorVision(), temporales: carpetaTemporal())
         let buena = try await procesador.exportar([cara], formato: .jpeg, tamano: .normal)
         let r = await procesador.comprobar(buena, caras: [cara])

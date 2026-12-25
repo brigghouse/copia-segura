@@ -106,6 +106,32 @@ jobs:
             grep -q "Test Suite '$BATERIA.*passed" "$RUNNER_TEMP/pruebas.log" || { echo "::error::no se ejecutó $BATERIA"; exit 1; }
           done
 
+      # Las capturas de cada pantalla, sueltas: se miran sin abrir el .xcresult.
+      - name: Sacar las capturas
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/pruebas.xcresult" ] || exit 0
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/pruebas.xcresult" --output-path "$RUNNER_TEMP/capturas" || true
+          ls "$RUNNER_TEMP/capturas" | head -80 || true
+
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: ${{ runner.temp }}/capturas
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Guardar el resultado de las pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-pruebas
+          path: ${{ runner.temp }}/pruebas.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Guardar los registros si algo falla
         if: failure()
         uses: actions/upload-artifact@v4
@@ -114,5 +140,4 @@ jobs:
           path: |
             ${{ runner.temp }}/compilar.log
             ${{ runner.temp }}/pruebas.log
-            ${{ runner.temp }}/pruebas.xcresult
           retention-days: 3

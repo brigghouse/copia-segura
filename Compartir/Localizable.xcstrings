@@ -111,6 +111,28 @@
         }
       }
     },
+    "Aquí solo busco caras, y puede escaparse alguna. Para un documento, una matrícula o un texto, abre la app Trasluz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here I only look for faces, and I may miss some. For a document, a number plate or text, open the Trasluz app."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here I only look for faces, and I may miss some. For a document, a number plate or text, open the Trasluz app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí solo busco caras, y puede escaparse alguna. Para un documento, una matrícula o un texto, abre la app Trasluz."
+          }
+        }
+      }
+    },
     "Banco o entidad financiera": {
       "localizations": {
         "en": {
@@ -635,6 +657,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fecha de validez"
+          }
+        }
+      }
+    },
+    "Fecha sin identificar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidentified date"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidentified date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha sin identificar"
           }
         }
       }
@@ -1493,6 +1537,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posible matrícula"
+          }
+        }
+      }
+    },
+    "Quedan metadatos en el archivo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metadata remains in the file."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metadata remains in the file."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan metadatos en el archivo."
           }
         }
       }

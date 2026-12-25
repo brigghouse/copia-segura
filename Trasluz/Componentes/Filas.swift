@@ -91,6 +91,7 @@ struct FilaOpcion: View {
 /// Fila de campo del editor: muestra de estado, nombre e interruptor (DISENO 10).
 struct FilaCampo: View {
     let nombre: String
+    var detalle: String?
     @Binding var tapado: Bool
     var identificador: String
 
@@ -106,14 +107,19 @@ struct FilaCampo: View {
                 }
                 .frame(width: 28, height: 12)
                 .accessibilityHidden(true)
-                Text(nombre).tipo(.cuerpo).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(nombre).tipo(.cuerpo).fixedSize(horizontal: false, vertical: true)
+                    if let detalle {
+                        Text(detalle).tipo(.pie, Tema.Color.tinta2).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         }
         .tint(Tema.Color.acento)
         .padding(.horizontal, Tema.Medida.relleno)
         .padding(.vertical, 6)
         .frame(minHeight: 52)
-        .accessibilityLabel(nombre)
+        .accessibilityLabel(detalle.map { "\(nombre), \($0)" } ?? nombre)
         .accessibilityValue(tapado ? L("tapado") : L("a la vista"))
         .accessibilityIdentifier(identificador)
     }
@@ -142,6 +148,8 @@ struct CampoTexto: View {
             .font(.body)
             .foregroundStyle(Tema.Color.tinta)
             .focused($conFoco)
+            .submitLabel(.done)
+            .autocorrectionDisabled()
             .padding(.horizontal, 12)
             .padding(.vertical, 12)
             .frame(minHeight: 52)

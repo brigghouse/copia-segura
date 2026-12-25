@@ -73,35 +73,6 @@ final class TachadoTests: XCTestCase {
         XCTAssertEqual(MotorTachado.cajasOpacas(zonas: [zona(a), zona(.nulo), zona(inactiva, activa: false)], ancho: 120, alto: 80).count, 1)
     }
 
-    /// PLAN T3: el mosaico no conserva píxeles originales y sus bloques son gruesos.
-    func testMosaicoNoConservaPixelesOriginales() {
-        let original = Sinteticas.ruido(ancho: 240, alto: 240)
-        let rect = RectNorm(x: 0.25, y: 0.25, ancho: 0.5, alto: 0.4)
-        let caja = rect.cajaPixeles(ancho: 240, alto: 240)
-        let tapada = MotorTachado.aplicar(original, zonas: [zona(rect, estilo: .mosaico)])
-        var iguales = 0
-        var colores = Set<Int>()
-        for y in caja.y0..<caja.y1 {
-            for x in caja.x0..<caja.x1 {
-                let o = original.pixel(x: x, y: y), t = tapada.pixel(x: x, y: y)
-                if o == t { iguales += 1 }
-                colores.insert(Int(t.r) << 16 | Int(t.g) << 8 | Int(t.b))
-            }
-        }
-        XCTAssertEqual(iguales, 0, "ningún píxel de la zona conserva su valor")
-        // Como mucho 8 bloques en el lado menor: muy pocos colores distintos.
-        XCTAssertLessThanOrEqual(colores.count, 8 * 12)
-        // Cada bloque mide al menos 1/12 del lado menor.
-        let lado = caja.alto / MotorTachado.bloquesMosaico
-        XCTAssertGreaterThanOrEqual(lado, caja.alto / 12)
-        let p0 = tapada.pixel(x: caja.x0, y: caja.y0)
-        let p1 = tapada.pixel(x: caja.x0 + lado - 1, y: caja.y0 + lado - 1)
-        XCTAssertTrue(p0 == p1)
-        // Un opaco encima de un mosaico gana.
-        let ambas = MotorTachado.aplicar(original, zonas: [zona(rect), zona(rect, estilo: .mosaico)])
-        assertNegro(ambas, caja)
-    }
-
     func testDetectorSimuladoSoloLeeLoVisible() async throws {
         let rect = RectNorm(x: 0.2, y: 0.4, ancho: 0.5, alto: 0.1)
         let otro = RectNorm(x: 0.2, y: 0.7, ancho: 0.5, alto: 0.1)

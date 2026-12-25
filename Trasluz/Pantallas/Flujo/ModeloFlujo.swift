@@ -54,6 +54,9 @@ final class ModeloFlujo: Identifiable {
     private(set) var informe: InformeSalida?
     private(set) var archivos: [URL] = []
     private(set) var comprobando = false
+    /// La persona dice que ha mirado la copia final. Ninguna detección es segura: sin esto no se
+    /// puede sacar de la app una copia con zonas tapadas.
+    var revisada = false
     var errorEnvio: String?
     var formato: FormatoCopia = .jpeg
 
@@ -148,7 +151,8 @@ final class ModeloFlujo: Identifiable {
         cargando = true
         defer { cargando = false }
         let recta = await motor.enderezar(imagen, cuadro: cuadro)
-        trabajo = Entrada(imagen: recta, metadatos: entrada.metadatos, muestra: entrada.muestra, claseSugerida: entrada.claseSugerida)
+        trabajo = Entrada(imagen: recta, metadatos: entrada.metadatos, // Con otro encuadre, lo que se sabe de la muestra ya no coincide: se lee de verdad.
+                          muestra: cuadro == .completo ? entrada.muestra : nil, claseSugerida: entrada.claseSugerida)
         zonas = []
         ruta.append(.paraQuien)
     }
@@ -239,15 +243,11 @@ final class ModeloFlujo: Identifiable {
         for indice in zonas.indices where zonas[indice].origen == origen { zonas[indice].activa = activa }
     }
 
-    func fijarMosaico(origen: OrigenZonaLienzo, mosaico: Bool) {
-        anotarCambio()
-        for indice in zonas.indices where zonas[indice].origen == origen { zonas[indice].mosaico = mosaico }
-    }
-
     /// Mueve o redimensiona sin anotar (el gesto anota una vez al empezar).
     func ajustar(_ id: UUID, rect: Rect01) {
         guard let indice = zonas.firstIndex(where: { $0.id == id }) else { return }
         zonas[indice].rect = rect.acotado()
+        zonas[indice].posicion = .aMano
     }
 
     func anadirZona() {
@@ -273,6 +273,13 @@ final class ModeloFlujo: Identifiable {
 
     // MARK: Envío
 
+    /// Solo se libra la copia en la que no se esperaba tapar nada.
+    var requiereRevision: Bool {
+        if zonasActivas > 0 || !tapadoPrevio.isEmpty { return true }
+        return modo == .documento && proposito?.copiaCompleta != true
+    }
+    var puedeSalir: Bool { informe?.aprobado == true && !archivos.isEmpty && !comprobando && (revisada || !requiereRevision) }
+
     var haySegundaCara: Bool { !carasPrevias.isEmpty }
     var camposTapados: [ClaseCampo] {
         let actuales = Set(zonas.filter(\.activa).map(\.campo))
@@ -286,9 +293,12 @@ final class ModeloFlujo: Identifiable {
         if ruta.last != .envio { ruta.append(.envio) }
         defer { comprobando = false }
         let marca = conMarca ? datosMarca : nil
-        let pagina = PaginaCopia(carga: trabajo, zonas: zonas, marca: marca, grises: grises)
+        let pagina = PaginaCopia(carga: trabajo, zonas: zonas, marca: marca, grises: grises,
+                                 clase: modo == .documento ? clase : nil)
         paginaActual = pagina
         informe = nil
+        imagenFinal = nil
+        revisada = false
         archivos = []
         let lado = Prefs.ladoMayor
         if marca == nil {
@@ -326,7 +336,7 @@ final class ModeloFlujo: Identifiable {
 
     /// Guarda esta cara y vuelve al origen para añadir la otra.
     func anadirOtraCara() {
-        guard let pagina = paginaActual, informe?.aprobado == true else { return }
+        guard let pagina = paginaActual, puedeSalir else { return }
         carasPrevias.append(pagina)
         paginaActual = nil
         tapadoPrevio.formUnion(zonas.filter(\.activa).map(\.campo))
@@ -336,6 +346,7 @@ final class ModeloFlujo: Identifiable {
         imagenFinal = nil
         imagenSinMarca = nil
         informe = nil
+        revisada = false
         archivos = []
         zonas = []
         pilaDeshacer = []

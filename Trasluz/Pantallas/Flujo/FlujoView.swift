@@ -57,6 +57,7 @@ extension EnvironmentValues {
 /// Armazón común de un paso: indicador, título, contenido desplazable y franja inferior.
 struct PasoFlujo<Contenido: View, Pie: View>: View {
     @Environment(\.cancelarFlujo) private var cancelar
+    @State private var conTeclado = false
     let modelo: ModeloFlujo
     let paso: ModeloFlujo.Paso?
     let nombre: String
@@ -92,7 +93,10 @@ struct PasoFlujo<Contenido: View, Pie: View>: View {
             }
         }
         .fondoPantalla()
-        .safeAreaInset(edge: .bottom, spacing: 0) { pie() }
+        // Con el teclado abierto la franja subiría con él y taparía el campo que se escribe.
+        .safeAreaInset(edge: .bottom, spacing: 0) { if !conTeclado { pie() } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in conTeclado = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in conTeclado = false }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

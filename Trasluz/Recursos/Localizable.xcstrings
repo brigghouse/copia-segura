@@ -903,6 +903,28 @@
         }
       }
     },
+    "Colocada por ti": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placed by you"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placed by you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colocada por ti"
+          }
+        }
+      }
+    },
     "Compartir": {
       "localizations": {
         "en": {
@@ -2157,6 +2179,50 @@
         }
       }
     },
+    "En negro en el archivo final. Lo que pude leer debajo ya no se lee.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black in the final file. What I could read underneath can no longer be read."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black in the final file. What I could read underneath can no longer be read."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En negro en el archivo final. Lo que pude leer debajo ya no se lee."
+          }
+        }
+      }
+    },
+    "Encontrado en la imagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found in the image"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found in the image"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrado en la imagen"
+          }
+        }
+      }
+    },
     "Encuadre": {
       "localizations": {
         "en": {
@@ -2219,6 +2285,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envía solo lo necesario: una cara si basta con una."
+          }
+        }
+      }
+    },
+    "Es una propuesta: los recuadros pueden no caer en su sitio. Mira cada uno y muévelo hasta que cubra el dato.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a suggestion: the boxes may not land in the right place. Check each one and move it until it covers the detail."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a suggestion: the boxes may not land in the right place. Check each one and move it until it covers the detail."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es una propuesta: los recuadros pueden no caer en su sitio. Mira cada uno y muévelo hasta que cubra el dato."
           }
         }
       }
@@ -2465,24 +2553,24 @@
         }
       }
     },
-    "Estilo del tapado": {
+    "Este documento no tiene plantilla. Solo he buscado números, líneas de lectura mecánica, caras y códigos: añade a mano la firma y lo demás.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cover style"
+            "value": "This document has no template. I only looked for numbers, machine-readable lines, faces and codes: add the signature and anything else by hand."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cover style"
+            "value": "This document has no template. I only looked for numbers, machine-readable lines, faces and codes: add the signature and anything else by hand."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estilo del tapado"
+            "value": "Este documento no tiene plantilla. Solo he buscado números, líneas de lectura mecánica, caras y códigos: añade a mano la firma y lo demás."
           }
         }
       }
@@ -2615,6 +2703,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fecha de validez"
+          }
+        }
+      }
+    },
+    "Fecha sin identificar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidentified date"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidentified date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha sin identificar"
           }
         }
       }
@@ -3169,6 +3279,28 @@
         }
       }
     },
+    "La app no puede saber si queda algo a la vista. Amplía la copia y mírala entera antes de enviarla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app cannot tell whether anything is still visible. Enlarge the copy and look at all of it before you send it."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app cannot tell whether anything is still visible. Enlarge the copy and look at all of it before you send it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app no puede saber si queda algo a la vista. Amplía la copia y mírala entera antes de enviarla."
+          }
+        }
+      }
+    },
     "La comprobación ha fallado. Vuelve al editor y corrige lo que se indica abajo. Así no se puede compartir.": {
       "localizations": {
         "en": {
@@ -3187,6 +3319,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "La comprobación ha fallado. Vuelve al editor y corrige lo que se indica abajo. Así no se puede compartir."
+          }
+        }
+      }
+    },
+    "La he mirado: todo lo que quería tapar está en negro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I have checked it: everything I wanted to cover is black"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I have checked it: everything I wanted to cover is black"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La he mirado: todo lo que quería tapar está en negro"
           }
         }
       }
@@ -3231,6 +3385,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Las imágenes solo viven en memoria y en un archivo temporal que se borra al cerrar el flujo y al arrancar la app."
+          }
+        }
+      }
+    },
+    "Las posiciones de los campos son aproximadas y la lectura puede fallar. Revisa siempre la copia antes de enviarla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field positions are approximate and reading can fail. Always check the copy before you send it."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field positions are approximate and reading can fail. Always check the copy before you send it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las posiciones de los campos son aproximadas y la lectura puede fallar. Revisa siempre la copia antes de enviarla."
           }
         }
       }
@@ -3565,24 +3741,24 @@
         }
       }
     },
-    "Mosaico": {
+    "Mira la copia y márcalo arriba para poder compartirla": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mosaic"
+            "value": "Check the copy and confirm above to share it"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mosaic"
+            "value": "Check the copy and confirm above to share it"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mosaico"
+            "value": "Mira la copia y márcalo arriba para poder compartirla"
           }
         }
       }
@@ -4379,28 +4555,6 @@
         }
       }
     },
-    "Opaco": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solid"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solid"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opaco"
-          }
-        }
-      }
-    },
     "Opcional": {
       "localizations": {
         "en": {
@@ -4771,6 +4925,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posibles matrículas"
+          }
+        }
+      }
+    },
+    "Posición aproximada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approximate position"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approximate position"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición aproximada"
+          }
+        }
+      }
+    },
+    "Posición aproximada, sin confirmar. Mira que el negro cubra el dato entero.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approximate position, not confirmed. Make sure the black covers the whole detail."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approximate position, not confirmed. Make sure the black covers the whole detail."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición aproximada, sin confirmar. Mira que el negro cubra el dato entero."
           }
         }
       }
@@ -5633,24 +5831,24 @@
         }
       }
     },
-    "Todavía se lee. Vuelve al editor y amplía la zona.": {
+    "Todavía se lee en la copia. Vuelve al editor y pon la zona encima del dato.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Still readable. Go back and make the area bigger."
+            "value": "Still readable in the copy. Go back to the editor and place the area over the detail."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Still readable. Go back and make the area bigger."
+            "value": "Still readable in the copy. Go back to the editor and place the area over the detail."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todavía se lee. Vuelve al editor y amplía la zona."
+            "value": "Todavía se lee en la copia. Vuelve al editor y pon la zona encima del dato."
           }
         }
       }
@@ -5981,28 +6179,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volviendo a leer el archivo final…"
-          }
-        }
-      }
-    },
-    "Ya no se lee": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can no longer be read"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can no longer be read"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya no se lee"
           }
         }
       }

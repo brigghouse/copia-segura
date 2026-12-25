@@ -127,6 +127,11 @@ enum OrigenZonaLienzo: String, Sendable, Codable {
     case plantilla, lectura, cara, matricula, texto, codigo, manual
 }
 
+/// De dónde sale la posición de una zona. Lo que solo viene de una plantilla es una propuesta.
+enum PosicionZona: String, Sendable, Codable {
+    case aproximada, encontrada, aMano
+}
+
 /// Zona que el usuario ve y edita sobre el lienzo.
 struct ZonaLienzo: Identifiable, Hashable, Sendable {
     var id = UUID()
@@ -134,7 +139,10 @@ struct ZonaLienzo: Identifiable, Hashable, Sendable {
     var campo: ClaseCampo
     var origen: OrigenZonaLienzo
     var activa: Bool
-    var mosaico = false
+    var posicion: PosicionZona = .aMano
+
+    /// «Otro» es una zona manual o, si salió de la lectura, un dato que no se sabe de qué campo es.
+    var nombre: String { campo == .otro && origen != .manual ? L("Fecha sin identificar") : campo.nombre }
 }
 
 /// Qué metadatos traía la imagen de origen.
@@ -162,6 +170,8 @@ struct PaginaCopia: Sendable {
     var zonas: [ZonaLienzo]
     var marca: DatosMarca?
     var grises: Bool
+    /// Tipo de documento; `nil` en las fotos.
+    var clase: ClaseDocumento?
 
     var imagen: CGImage { carga.imagen }
 }
@@ -235,6 +245,8 @@ struct InformeSalida: Sendable, Equatable {
     var marcaPresente: Bool?
     /// `false` si la lectura de texto no estuvo disponible: se avisa, no se da por bueno.
     var lecturaDisponible: Bool
+    /// Campos tapados cuya posición nadie ha confirmado: salen de la plantilla.
+    var porRevisar: [ClaseCampo] = []
     /// Veredicto del comprobador del núcleo.
     var apta: Bool
 
@@ -288,6 +300,8 @@ protocol Motor: Sendable {
     // Salida
     func componer(_ pagina: PaginaCopia, ladoMayor: Int) async -> CGImage
     func exportar(paginas: [PaginaCopia], formato: FormatoCopia, ladoMayor: Int) async throws -> [URL]
+    /// Lo que se puede asegurar sin leer texto (para la extensión): ni metadatos ni datos añadidos.
+    func sinMetadatos(_ archivos: [URL]) -> Bool
     /// Vuelve a leer los archivos: todas las caras, no solo la última.
     func comprobar(archivos: [URL], paginas: [PaginaCopia], formato: FormatoCopia, ladoMayor: Int) async -> InformeSalida
     func guardarEnFotos(_ archivos: [URL]) async -> Bool

@@ -31,6 +31,23 @@ struct EnvioView: View {
                       identificador: "envio.fallo")
             }
             vistaImagen
+            if aprobado, modelo.requiereRevision {
+                VStack(alignment: .leading, spacing: 8) {
+                    Aviso(clase: .reserva, texto: L("La app no puede saber si queda algo a la vista. Amplía la copia y mírala entera antes de enviarla."),
+                          identificador: "envio.mirala")
+                    HojaView(relleno: 0) {
+                        Toggle(isOn: $modelo.revisada) {
+                            Text(L("La he mirado: todo lo que quería tapar está en negro")).tipo(.cuerpo)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .tint(Tema.Color.acento)
+                        .padding(.horizontal, Tema.Medida.relleno)
+                        .padding(.vertical, 6)
+                        .frame(minHeight: 52)
+                        .accessibilityIdentifier("envio.revisada")
+                    }
+                }
+            }
             if modelo.conMarca {
                 TalonView(codigo: modelo.codigo, grande: false)
             }
@@ -44,6 +61,7 @@ struct EnvioView: View {
                             if indice > 0 { Filete() }
                             linea
                                 .opacity(indice < lineasVisibles ? 1 : 0)
+                                .accessibilityHidden(indice >= lineasVisibles)
                                 .offset(y: indice < lineasVisibles ? 0 : 6)
                         }
                     }
@@ -85,12 +103,15 @@ struct EnvioView: View {
                     }
                     if modelo.formato == .jpeg {
                         BotonSecundario(L("Guardar en Fotos"), icono: "square.and.arrow.down") { guardarEnFotos() }
+                            .disabled(!modelo.puedeSalir)
                             .accessibilityIdentifier("envio.fotos")
                     }
                     BotonSecundario(L("Guardar en Archivos"), icono: "folder.badge.plus") { verArchivos = true }
+                        .disabled(!modelo.puedeSalir)
                         .accessibilityIdentifier("envio.archivos")
                     if modelo.modo == .documento, !modelo.haySegundaCara {
                         BotonTexto(L("Añadir otra cara"), icono: "plus") { modelo.anadirOtraCara() }
+                            .disabled(!modelo.puedeSalir)
                             .accessibilityIdentifier("envio.otraCara")
                     }
                 }
@@ -98,10 +119,14 @@ struct EnvioView: View {
         } pie: {
             FranjaInferior {
                 if aprobado {
+                    if !modelo.puedeSalir, !modelo.comprobando {
+                        Text(L("Mira la copia y márcalo arriba para poder compartirla")).tipo(.pie, Tema.Color.tinta2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     BotonPrincipal(L("Compartir"), icono: "square.and.arrow.up") {
                         if ModoPrueba.activo { verApuntar = true } else { verCompartir = true }
                     }
-                    .disabled(modelo.comprobando || modelo.archivos.isEmpty)
+                    .disabled(!modelo.puedeSalir)
                     .accessibilityIdentifier("envio.compartir")
                 } else {
                     BotonPrincipal(L("Volver al editor")) {
@@ -174,7 +199,7 @@ struct EnvioView: View {
         if !informe.camposLegibles.isEmpty {
             let nombres = informe.camposLegibles.map(\.nombre).joined(separator: ", ")
             lista.append(LineaInforme(estado: .fallo, rotulo: nombres,
-                                      valor: L("Todavía se lee. Vuelve al editor y amplía la zona."), identificador: "informe.lectura"))
+                                      valor: L("Todavía se lee en la copia. Vuelve al editor y pon la zona encima del dato."), identificador: "informe.lectura"))
         } else if informe.zonasVerificadas == 0 {
             lista.append(LineaInforme(estado: .reserva, rotulo: L("Zonas tapadas"), valor: L("No has tapado nada."), identificador: "informe.lectura"))
         } else if !informe.lecturaDisponible {
@@ -183,7 +208,11 @@ struct EnvioView: View {
         } else {
             lista.append(LineaInforme(estado: .bien,
                                       rotulo: informe.zonasVerificadas == 1 ? L("1 zona tapada") : L("%lld zonas tapadas", informe.zonasVerificadas),
-                                      valor: L("Ya no se lee"), identificador: "informe.lectura"))
+                                      valor: L("En negro en el archivo final. Lo que pude leer debajo ya no se lee."), identificador: "informe.lectura"))
+        }
+        if !informe.porRevisar.isEmpty {
+            lista.append(LineaInforme(estado: .reserva, rotulo: informe.porRevisar.map(\.nombre).joined(separator: ", "),
+                                      valor: L("Posición aproximada, sin confirmar. Mira que el negro cubra el dato entero."), identificador: "informe.revisar"))
         }
         switch informe.marcaPresente {
         case true?:
@@ -197,7 +226,7 @@ struct EnvioView: View {
     }
 
     private func revelar() {
-        let total = 3
+        let total = 4
         if sinMovimiento {
             lineasVisibles = total
         } else {

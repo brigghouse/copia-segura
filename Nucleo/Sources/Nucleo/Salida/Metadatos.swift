@@ -45,4 +45,35 @@ public enum Metadatos {
         informe.claves = claves.sorted()
         return informe
     }
+
+    /// Core Graphics escribe en todo PDF la versión de iOS (`/Producer`) y la fecha y hora
+    /// (`/CreationDate`, `/ModDate`). Se borran poniendo espacios: el archivo mide lo mismo y
+    /// su tabla de posiciones sigue siendo válida.
+    static func sinFirmaDelPDF(_ pdf: Data) -> Data {
+        var bytes = [UInt8](pdf)
+        for clave in ["/Producer", "/Creator", "/CreationDate", "/ModDate"] {
+            let aguja = Array(clave.utf8)
+            var i = 0
+            while i + aguja.count < bytes.count {
+                guard bytes[i] == aguja[0], Array(bytes[i..<(i + aguja.count)]) == aguja else { i += 1; continue }
+                var j = i + aguja.count
+                while j < bytes.count, bytes[j] == 0x20 || bytes[j] == 0x0A || bytes[j] == 0x0D { j += 1 }
+                i = j
+                guard j < bytes.count, bytes[j] == 0x28 else { continue } // «(»
+                j += 1
+                var nivel = 1
+                let inicio = j
+                while j < bytes.count, j - inicio < 512 {
+                    if bytes[j] == 0x5C { j += 2; continue } // barra de escape
+                    if bytes[j] == 0x28 { nivel += 1 }
+                    if bytes[j] == 0x29 { nivel -= 1; if nivel == 0 { break } }
+                    j += 1
+                }
+                guard nivel == 0, j < bytes.count else { continue }
+                for k in inicio..<j { bytes[k] = 0x20 }
+                i = j
+            }
+        }
+        return Data(bytes)
+    }
 }

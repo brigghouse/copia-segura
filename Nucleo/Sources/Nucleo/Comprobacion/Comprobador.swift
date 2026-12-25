@@ -14,13 +14,18 @@ public struct Cara: Equatable, Sendable {
     public var grises: Bool
     /// Textos que había bajo las zonas activas (ver `Zonificador.referencias`).
     public var referencias: [Referencia]
+    /// Tipo de documento, para buscar en la salida datos de ese tipo que hayan quedado a la
+    /// vista. `nil` en las fotos.
+    public var tipo: TipoDocumento?
 
-    public init(imagen: Imagen, zonas: [Zona] = [], marca: AjustesMarca? = nil, grises: Bool = false, referencias: [Referencia] = []) {
+    public init(imagen: Imagen, zonas: [Zona] = [], marca: AjustesMarca? = nil, grises: Bool = false,
+                referencias: [Referencia] = [], tipo: TipoDocumento? = nil) {
         self.imagen = imagen
         self.zonas = zonas
         self.marca = marca
         self.grises = grises
         self.referencias = referencias
+        self.tipo = tipo
     }
 
     public var enGrises: Bool { marca?.grises ?? grises }
@@ -51,12 +56,14 @@ public enum Comprobador {
         public var referencias: [Referencia]
         /// La misma página compuesta sin la marca, al tamaño de salida.
         public var sinMarca: Imagen?
+        public var tipo: TipoDocumento?
 
-        public init(zonas: [Zona], marca: AjustesMarca?, referencias: [Referencia], sinMarca: Imagen?) {
+        public init(zonas: [Zona], marca: AjustesMarca?, referencias: [Referencia], sinMarca: Imagen?, tipo: TipoDocumento? = nil) {
             self.zonas = zonas
             self.marca = marca
             self.referencias = referencias
             self.sinMarca = sinMarca
+            self.tipo = tipo
         }
     }
 
@@ -123,10 +130,6 @@ public enum Comprobador {
             }
         }
         for zona in esperado.zonas where zona.activa {
-            if zona.estilo == .mosaico {
-                if !avisos.contains(.zonasEnMosaico) { avisos.append(.zonasEnMosaico) }
-                continue
-            }
             let caja = zona.rect.cajaPixeles(ancho: salida.ancho, alto: salida.alto).encogida(bordeZona)
             guard !caja.vacia else {
                 // Demasiado pequeña para medirla descontando el borde: se mide entera con más margen.
@@ -148,6 +151,27 @@ public enum Comprobador {
                 // Lo que ya dice la marca (un nombre, la fecha de hoy) no es una fuga.
                 if seLee(referencia.texto, en: textoMarca) { continue }
                 if !encontradas.contains(referencia.categoria) { encontradas.append(referencia.categoria) }
+            }
+            // La marca estorba al OCR pero no a una persona: se lee también la misma página sin
+            // marca, y ahí se buscan datos que hayan quedado fuera de una zona mal encajada.
+            var limpios: [TextoDetectado]? = esperado.marca == nil ? deteccion.textos : nil
+            if esperado.marca != nil, let sinMarca = esperado.sinMarca {
+                if let otra = try? await detector.detectar(en: sinMarca, opciones: .texto), otra.lecturaDisponible {
+                    limpios = otra.textos
+                } else {
+                    lecturaComprobada = false
+                    avisos.append(.lecturaNoDisponible)
+                }
+            }
+            if let limpios {
+                let textoLimpio = limpios.map { $0.texto }.joined(separator: " ")
+                for referencia in esperado.referencias where seLee(referencia.texto, en: textoLimpio) {
+                    if !encontradas.contains(referencia.categoria) { encontradas.append(referencia.categoria) }
+                }
+                if let tipo = esperado.tipo {
+                    for categoria in Zonificador.fugas(tipo: tipo, zonas: esperado.zonas, textos: limpios)
+                    where !encontradas.contains(categoria) { encontradas.append(categoria) }
+                }
             }
         } else {
             avisos.append(.lecturaNoDisponible)
@@ -353,7 +377,8 @@ public actor ProcesadorImagen {
         let esperado = caras.map { cara in
             Comprobador.Esperado(
                 zonas: cara.zonas, marca: cara.marca, referencias: cara.referencias,
-                sinMarca: cara.marca == nil ? nil : Compositor.componer(cara, ladoMaximo: exportacion.ladoMaximo, conMarca: false))
+                sinMarca: cara.marca == nil ? nil : Compositor.componer(cara, ladoMaximo: exportacion.ladoMaximo, conMarca: false),
+                tipo: cara.tipo)
         }
         switch exportacion.formato {
         case .jpeg:

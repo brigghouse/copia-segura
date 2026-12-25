@@ -1,117 +1,283 @@
 [
  {
   "tipo": "dniAnverso",
-  "version": 1,
+  "variante": "DNI 4.0",
+  "version": 2,
   "proporcion": 1.586,
-  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "contrastada": true,
+  "fuente": "Medida sobre el espécimen publicado por la Agencia Tributaria (sede.agenciatributaria.gob.es, «Obtención de la fecha del DNI»). Imagen no incluida en el repo.",
   "campos": [
    {
-    "id": "dni.anverso.foto",
-    "categoria": "foto",
-    "rect": {
-     "x": 0.04,
-     "y": 0.24,
-     "ancho": 0.29,
-     "alto": 0.6
-    },
-    "margen": 0.01
-   },
-   {
-    "id": "dni.anverso.nombre",
-    "categoria": "nombre",
-    "rect": {
-     "x": 0.37,
-     "y": 0.2,
-     "ancho": 0.42,
-     "alto": 0.18
-    },
-    "margen": 0.01
-   },
-   {
-    "id": "dni.anverso.sexo",
-    "categoria": "sexo",
-    "rect": {
-     "x": 0.37,
-     "y": 0.42,
-     "ancho": 0.09,
-     "alto": 0.08
-    },
-    "margen": 0.01
-   },
-   {
-    "id": "dni.anverso.nacionalidad",
-    "categoria": "nacionalidad",
-    "rect": {
-     "x": 0.5,
-     "y": 0.42,
-     "ancho": 0.15,
-     "alto": 0.08
-    },
-    "margen": 0.01
-   },
-   {
-    "id": "dni.anverso.fechaNacimiento",
-    "categoria": "fechaNacimiento",
-    "rect": {
-     "x": 0.69,
-     "y": 0.42,
-     "ancho": 0.24,
-     "alto": 0.08
-    },
-    "margen": 0.01
-   },
-   {
-    "id": "dni.anverso.numeroSoporte",
-    "categoria": "numeroSoporte",
-    "rect": {
-     "x": 0.37,
-     "y": 0.54,
-     "ancho": 0.24,
-     "alto": 0.08
-    },
-    "margen": 0.01
-   },
-   {
-    "id": "dni.anverso.fechaValidez",
-    "categoria": "fechaValidez",
-    "rect": {
-     "x": 0.65,
-     "y": 0.54,
-     "ancho": 0.28,
-     "alto": 0.08
-    },
-    "margen": 0.01
-   },
-   {
-    "id": "dni.anverso.firma",
-    "categoria": "firma",
-    "rect": {
-     "x": 0.37,
-     "y": 0.66,
-     "ancho": 0.34,
-     "alto": 0.18
-    },
-    "margen": 0.01
-   },
-   {
-    "id": "dni.anverso.numeroDocumento",
+    "id": "dni4.anverso.numeroDocumento",
     "categoria": "numeroDocumento",
     "rect": {
-     "x": 0.04,
-     "y": 0.87,
-     "ancho": 0.31,
+     "x": 0.39,
+     "y": 0.165,
+     "ancho": 0.37,
      "alto": 0.09
     },
     "margen": 0.01
    },
    {
-    "id": "dni.anverso.can",
+    "id": "dni4.anverso.numeroDocumento2",
+    "categoria": "numeroDocumento",
+    "rect": {
+     "x": 0.01,
+     "y": 0.185,
+     "ancho": 0.175,
+     "alto": 0.06
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.foto",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.018,
+     "y": 0.255,
+     "ancho": 0.365,
+     "alto": 0.7
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.nombre",
+    "categoria": "nombre",
+    "rect": {
+     "x": 0.39,
+     "y": 0.265,
+     "ancho": 0.38,
+     "alto": 0.215
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.sexo",
+    "categoria": "sexo",
+    "rect": {
+     "x": 0.39,
+     "y": 0.49,
+     "ancho": 0.08,
+     "alto": 0.085
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.nacionalidad",
+    "categoria": "nacionalidad",
+    "rect": {
+     "x": 0.51,
+     "y": 0.49,
+     "ancho": 0.16,
+     "alto": 0.085
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.fechaNacimiento",
+    "categoria": "fechaNacimiento",
+    "rect": {
+     "x": 0.78,
+     "y": 0.49,
+     "ancho": 0.19,
+     "alto": 0.085
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.fechaExpedicion",
+    "categoria": "fechaExpedicion",
+    "rect": {
+     "x": 0.39,
+     "y": 0.585,
+     "ancho": 0.18,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.fechaValidez",
+    "categoria": "fechaValidez",
+    "rect": {
+     "x": 0.58,
+     "y": 0.585,
+     "ancho": 0.19,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.numeroSoporte",
+    "categoria": "numeroSoporte",
+    "rect": {
+     "x": 0.39,
+     "y": 0.67,
+     "ancho": 0.18,
+     "alto": 0.09
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.numeroSoporte2",
+    "categoria": "numeroSoporte",
+    "rect": {
+     "x": 0.765,
+     "y": 0.135,
+     "ancho": 0.115,
+     "alto": 0.095
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.firma",
+    "categoria": "firma",
+    "rect": {
+     "x": 0.42,
+     "y": 0.775,
+     "ancho": 0.33,
+     "alto": 0.135
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni4.anverso.can",
     "categoria": "can",
     "rect": {
-     "x": 0.76,
-     "y": 0.87,
+     "x": 0.775,
+     "y": 0.825,
+     "ancho": 0.185,
+     "alto": 0.085
+    },
+    "margen": 0.01
+   }
+  ]
+ },
+ {
+  "tipo": "dniAnverso",
+  "variante": "DNI 3.0",
+  "version": 2,
+  "proporcion": 1.586,
+  "contrastada": true,
+  "fuente": "Medida sobre el espécimen publicado por la Agencia Tributaria (sede.agenciatributaria.gob.es, «Obtención de la fecha del DNI»). Imagen no incluida en el repo.",
+  "campos": [
+   {
+    "id": "dni3.anverso.numeroDocumento",
+    "categoria": "numeroDocumento",
+    "rect": {
+     "x": 0.045,
+     "y": 0.88,
+     "ancho": 0.33,
+     "alto": 0.085
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.foto",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.02,
+     "y": 0.18,
+     "ancho": 0.36,
+     "alto": 0.695
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.nombre",
+    "categoria": "nombre",
+    "rect": {
+     "x": 0.39,
+     "y": 0.265,
+     "ancho": 0.38,
+     "alto": 0.225
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.sexo",
+    "categoria": "sexo",
+    "rect": {
+     "x": 0.39,
+     "y": 0.5,
+     "ancho": 0.08,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.nacionalidad",
+    "categoria": "nacionalidad",
+    "rect": {
+     "x": 0.53,
+     "y": 0.5,
+     "ancho": 0.16,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.fechaNacimiento",
+    "categoria": "fechaNacimiento",
+    "rect": {
+     "x": 0.39,
+     "y": 0.59,
      "ancho": 0.2,
+     "alto": 0.08
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.numeroSoporte",
+    "categoria": "numeroSoporte",
+    "rect": {
+     "x": 0.39,
+     "y": 0.68,
+     "ancho": 0.175,
+     "alto": 0.085
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.numeroSoporte2",
+    "categoria": "numeroSoporte",
+    "rect": {
+     "x": 0.745,
+     "y": 0.155,
+     "ancho": 0.12,
      "alto": 0.09
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.fechaValidez",
+    "categoria": "fechaValidez",
+    "rect": {
+     "x": 0.57,
+     "y": 0.68,
+     "ancho": 0.2,
+     "alto": 0.085
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.firma",
+    "categoria": "firma",
+    "rect": {
+     "x": 0.43,
+     "y": 0.78,
+     "ancho": 0.31,
+     "alto": 0.165
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "dni3.anverso.can",
+    "categoria": "can",
+    "rect": {
+     "x": 0.785,
+     "y": 0.83,
+     "ancho": 0.19,
+     "alto": 0.085
     },
     "margen": 0.01
    }
@@ -119,18 +285,19 @@
  },
  {
   "tipo": "dniReverso",
-  "version": 1,
+  "version": 2,
   "proporcion": 1.586,
-  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "contrastada": false,
+  "fuente": "MRZ: zona de 23,2 mm sobre 53,98 (OACI 9303, partes 3 y 5). Resto: medido sobre una imagen de espécimen del DNI 3.0 publicada por Mobbeel, no oficial y recortada. El reverso del DNI 4.0 no se ha podido contrastar.",
   "campos": [
    {
     "id": "dni.reverso.domicilio",
     "categoria": "domicilio",
     "rect": {
-     "x": 0.05,
-     "y": 0.07,
-     "ancho": 0.66,
-     "alto": 0.16
+     "x": 0.04,
+     "y": 0.05,
+     "ancho": 0.62,
+     "alto": 0.2
     },
     "margen": 0.01
    },
@@ -138,10 +305,10 @@
     "id": "dni.reverso.lugarNacimiento",
     "categoria": "lugarNacimiento",
     "rect": {
-     "x": 0.05,
-     "y": 0.27,
+     "x": 0.28,
+     "y": 0.31,
      "ancho": 0.66,
-     "alto": 0.12
+     "alto": 0.16
     },
     "margen": 0.01
    },
@@ -149,10 +316,10 @@
     "id": "dni.reverso.padres",
     "categoria": "padres",
     "rect": {
-     "x": 0.05,
-     "y": 0.43,
+     "x": 0.28,
+     "y": 0.49,
      "ancho": 0.66,
-     "alto": 0.12
+     "alto": 0.075
     },
     "margen": 0.01
    },
@@ -160,10 +327,10 @@
     "id": "dni.reverso.mrz",
     "categoria": "mrz",
     "rect": {
-     "x": 0.03,
-     "y": 0.62,
-     "ancho": 0.94,
-     "alto": 0.33
+     "x": 0,
+     "y": 0.57,
+     "ancho": 1,
+     "alto": 0.43
     },
     "margen": 0.01
    }
@@ -171,9 +338,10 @@
  },
  {
   "tipo": "tieAnverso",
-  "version": 1,
+  "version": 2,
   "proporcion": 1.586,
-  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "contrastada": false,
+  "fuente": "SIN CONTRASTAR: posición estimada, sin espécimen oficial a mano. Es solo una propuesta que la persona tiene que revisar.",
   "campos": [
    {
     "id": "tie.anverso.numeroDocumento",
@@ -256,18 +424,19 @@
  },
  {
   "tipo": "tieReverso",
-  "version": 1,
+  "version": 2,
   "proporcion": 1.586,
-  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "contrastada": false,
+  "fuente": "MRZ: zona de 23,2 mm sobre 53,98 (OACI 9303, partes 3 y 5). Resto: SIN CONTRASTAR: posición estimada, sin espécimen oficial a mano. Es solo una propuesta que la persona tiene que revisar.",
   "campos": [
    {
     "id": "tie.reverso.domicilio",
     "categoria": "domicilio",
     "rect": {
-     "x": 0.05,
-     "y": 0.07,
-     "ancho": 0.66,
-     "alto": 0.16
+     "x": 0.04,
+     "y": 0.05,
+     "ancho": 0.62,
+     "alto": 0.2
     },
     "margen": 0.01
    },
@@ -275,10 +444,10 @@
     "id": "tie.reverso.lugarNacimiento",
     "categoria": "lugarNacimiento",
     "rect": {
-     "x": 0.05,
-     "y": 0.27,
+     "x": 0.28,
+     "y": 0.31,
      "ancho": 0.66,
-     "alto": 0.12
+     "alto": 0.16
     },
     "margen": 0.01
    },
@@ -286,10 +455,10 @@
     "id": "tie.reverso.padres",
     "categoria": "padres",
     "rect": {
-     "x": 0.05,
-     "y": 0.43,
+     "x": 0.28,
+     "y": 0.49,
      "ancho": 0.66,
-     "alto": 0.12
+     "alto": 0.075
     },
     "margen": 0.01
    },
@@ -297,10 +466,10 @@
     "id": "tie.reverso.mrz",
     "categoria": "mrz",
     "rect": {
-     "x": 0.03,
-     "y": 0.62,
-     "ancho": 0.94,
-     "alto": 0.33
+     "x": 0,
+     "y": 0.57,
+     "ancho": 1,
+     "alto": 0.43
     },
     "margen": 0.01
    }
@@ -308,9 +477,10 @@
  },
  {
   "tipo": "pasaporteES",
-  "version": 1,
+  "version": 2,
   "proporcion": 1.42,
-  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "contrastada": false,
+  "fuente": "MRZ: zona de 23,2 mm sobre 88 (OACI 9303, partes 3 y 4). Resto: SIN CONTRASTAR: posición estimada, sin espécimen oficial a mano. Es solo una propuesta que la persona tiene que revisar.",
   "campos": [
    {
     "id": "pasaporte.es.numeroDocumento",
@@ -327,10 +497,10 @@
     "id": "pasaporte.es.foto",
     "categoria": "foto",
     "rect": {
-     "x": 0.05,
+     "x": 0.02,
      "y": 0.2,
-     "ancho": 0.27,
-     "alto": 0.48
+     "ancho": 0.31,
+     "alto": 0.52
     },
     "margen": 0.01
    },
@@ -405,9 +575,9 @@
     "categoria": "firma",
     "rect": {
      "x": 0.36,
-     "y": 0.65,
+     "y": 0.635,
      "ancho": 0.34,
-     "alto": 0.1
+     "alto": 0.09
     },
     "margen": 0.01
    },
@@ -415,10 +585,10 @@
     "id": "pasaporte.es.mrz",
     "categoria": "mrz",
     "rect": {
-     "x": 0.02,
-     "y": 0.8,
-     "ancho": 0.96,
-     "alto": 0.18
+     "x": 0,
+     "y": 0.736,
+     "ancho": 1,
+     "alto": 0.264
     },
     "margen": 0.01
    }
@@ -426,18 +596,20 @@
  },
  {
   "tipo": "pasaporteGB",
-  "version": 1,
+  "variante": "Series C y D",
+  "version": 2,
   "proporcion": 1.42,
-  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "contrastada": true,
+  "fuente": "Medida sobre el espécimen de la serie D de HM Passport Office («Basic Passport Checks», gov.uk). MRZ: OACI 9303, partes 3 y 4. La firma va en la página 3, no en esta. Imagen no incluida en el repo.",
   "campos": [
    {
     "id": "pasaporte.gb.numeroDocumento",
     "categoria": "numeroDocumento",
     "rect": {
-     "x": 0.66,
-     "y": 0.07,
-     "ancho": 0.29,
-     "alto": 0.08
+     "x": 0.64,
+     "y": 0.095,
+     "ancho": 0.17,
+     "alto": 0.088
     },
     "margen": 0.01
    },
@@ -445,10 +617,21 @@
     "id": "pasaporte.gb.foto",
     "categoria": "foto",
     "rect": {
-     "x": 0.05,
-     "y": 0.2,
-     "ancho": 0.27,
-     "alto": 0.48
+     "x": 0.02,
+     "y": 0.185,
+     "ancho": 0.285,
+     "alto": 0.53
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.foto2",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.76,
+     "y": 0.185,
+     "ancho": 0.19,
+     "alto": 0.3
     },
     "margen": 0.01
    },
@@ -456,9 +639,9 @@
     "id": "pasaporte.gb.nombre",
     "categoria": "nombre",
     "rect": {
-     "x": 0.36,
-     "y": 0.18,
-     "ancho": 0.52,
+     "x": 0.31,
+     "y": 0.19,
+     "ancho": 0.43,
      "alto": 0.14
     },
     "margen": 0.01
@@ -467,10 +650,10 @@
     "id": "pasaporte.gb.nacionalidad",
     "categoria": "nacionalidad",
     "rect": {
-     "x": 0.36,
-     "y": 0.35,
-     "ancho": 0.26,
-     "alto": 0.07
+     "x": 0.31,
+     "y": 0.335,
+     "ancho": 0.33,
+     "alto": 0.065
     },
     "margen": 0.01
    },
@@ -478,10 +661,21 @@
     "id": "pasaporte.gb.fechaNacimiento",
     "categoria": "fechaNacimiento",
     "rect": {
-     "x": 0.36,
-     "y": 0.45,
-     "ancho": 0.26,
-     "alto": 0.07
+     "x": 0.31,
+     "y": 0.402,
+     "ancho": 0.3,
+     "alto": 0.072
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "pasaporte.gb.sexo",
+    "categoria": "sexo",
+    "rect": {
+     "x": 0.31,
+     "y": 0.478,
+     "ancho": 0.07,
+     "alto": 0.066
     },
     "margen": 0.01
    },
@@ -489,10 +683,10 @@
     "id": "pasaporte.gb.lugarNacimiento",
     "categoria": "lugarNacimiento",
     "rect": {
-     "x": 0.66,
-     "y": 0.45,
-     "ancho": 0.29,
-     "alto": 0.07
+     "x": 0.385,
+     "y": 0.478,
+     "ancho": 0.36,
+     "alto": 0.066
     },
     "margen": 0.01
    },
@@ -500,10 +694,10 @@
     "id": "pasaporte.gb.fechaExpedicion",
     "categoria": "fechaExpedicion",
     "rect": {
-     "x": 0.36,
+     "x": 0.31,
      "y": 0.55,
-     "ancho": 0.26,
-     "alto": 0.07
+     "ancho": 0.18,
+     "alto": 0.066
     },
     "margen": 0.01
    },
@@ -511,21 +705,10 @@
     "id": "pasaporte.gb.fechaValidez",
     "categoria": "fechaValidez",
     "rect": {
-     "x": 0.66,
-     "y": 0.55,
-     "ancho": 0.29,
-     "alto": 0.07
-    },
-    "margen": 0.01
-   },
-   {
-    "id": "pasaporte.gb.firma",
-    "categoria": "firma",
-    "rect": {
-     "x": 0.36,
-     "y": 0.65,
-     "ancho": 0.34,
-     "alto": 0.1
+     "x": 0.31,
+     "y": 0.62,
+     "ancho": 0.25,
+     "alto": 0.076
     },
     "margen": 0.01
    },
@@ -533,10 +716,10 @@
     "id": "pasaporte.gb.mrz",
     "categoria": "mrz",
     "rect": {
-     "x": 0.02,
-     "y": 0.8,
-     "ancho": 0.96,
-     "alto": 0.18
+     "x": 0,
+     "y": 0.736,
+     "ancho": 1,
+     "alto": 0.264
     },
     "margen": 0.01
    }
@@ -544,106 +727,228 @@
  },
  {
   "tipo": "permisoGBAnverso",
-  "version": 1,
+  "variante": "Desde 2021",
+  "version": 2,
   "proporcion": 1.586,
-  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "contrastada": true,
+  "fuente": "Medida sobre el ejemplo de la DVLA (folleto INS57P, gov.uk). Imagen no incluida en el repo.",
   "campos": [
    {
-    "id": "permiso.gb.anverso.foto",
+    "id": "permiso21.gb.anverso.foto",
     "categoria": "foto",
     "rect": {
      "x": 0.04,
-     "y": 0.22,
-     "ancho": 0.27,
-     "alto": 0.56
+     "y": 0.23,
+     "ancho": 0.235,
+     "alto": 0.445
     },
     "margen": 0.01
    },
    {
-    "id": "permiso.gb.anverso.nombre",
+    "id": "permiso21.gb.anverso.foto2",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.045,
+     "y": 0.7,
+     "ancho": 0.225,
+     "alto": 0.235
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso21.gb.anverso.nombre",
     "categoria": "nombre",
     "rect": {
-     "x": 0.34,
-     "y": 0.15,
-     "ancho": 0.48,
-     "alto": 0.13
+     "x": 0.29,
+     "y": 0.16,
+     "ancho": 0.5,
+     "alto": 0.175
     },
     "margen": 0.01
    },
    {
-    "id": "permiso.gb.anverso.fechaNacimiento",
+    "id": "permiso21.gb.anverso.fechaNacimiento",
     "categoria": "fechaNacimiento",
     "rect": {
-     "x": 0.34,
-     "y": 0.31,
-     "ancho": 0.48,
-     "alto": 0.07
+     "x": 0.29,
+     "y": 0.34,
+     "ancho": 0.5,
+     "alto": 0.052
     },
     "margen": 0.01
    },
    {
-    "id": "permiso.gb.anverso.fechaExpedicion",
+    "id": "permiso21.gb.anverso.fechaExpedicion",
     "categoria": "fechaExpedicion",
     "rect": {
-     "x": 0.34,
-     "y": 0.41,
-     "ancho": 0.21,
-     "alto": 0.07
+     "x": 0.29,
+     "y": 0.395,
+     "ancho": 0.2,
+     "alto": 0.052
     },
     "margen": 0.01
    },
    {
-    "id": "permiso.gb.anverso.fechaValidez",
+    "id": "permiso21.gb.anverso.fechaValidez",
     "categoria": "fechaValidez",
     "rect": {
-     "x": 0.58,
-     "y": 0.41,
-     "ancho": 0.24,
-     "alto": 0.07
+     "x": 0.29,
+     "y": 0.45,
+     "ancho": 0.21,
+     "alto": 0.052
     },
     "margen": 0.01
    },
    {
-    "id": "permiso.gb.anverso.numeroDocumento",
+    "id": "permiso21.gb.anverso.numeroDocumento",
     "categoria": "numeroDocumento",
     "rect": {
-     "x": 0.34,
-     "y": 0.51,
-     "ancho": 0.48,
-     "alto": 0.07
+     "x": 0.29,
+     "y": 0.505,
+     "ancho": 0.4,
+     "alto": 0.055
     },
     "margen": 0.01
    },
    {
-    "id": "permiso.gb.anverso.firma",
+    "id": "permiso21.gb.anverso.firma",
     "categoria": "firma",
     "rect": {
-     "x": 0.34,
-     "y": 0.61,
-     "ancho": 0.3,
-     "alto": 0.11
+     "x": 0.33,
+     "y": 0.6,
+     "ancho": 0.4,
+     "alto": 0.12
     },
     "margen": 0.01
    },
    {
-    "id": "permiso.gb.anverso.domicilio",
+    "id": "permiso21.gb.anverso.domicilio",
     "categoria": "domicilio",
     "rect": {
-     "x": 0.34,
-     "y": 0.75,
-     "ancho": 0.52,
-     "alto": 0.11
+     "x": 0.29,
+     "y": 0.725,
+     "ancho": 0.45,
+     "alto": 0.155
     },
     "margen": 0.01
    },
    {
-    "id": "permiso.gb.anverso.categoriasPermiso",
+    "id": "permiso21.gb.anverso.categoriasPermiso",
     "categoria": "categoriasPermiso",
     "rect": {
-     "x": 0.34,
-     "y": 0.89,
-     "ancho": 0.52,
-     "alto": 0.07
+     "x": 0.29,
+     "y": 0.885,
+     "ancho": 0.56,
+     "alto": 0.065
+    },
+    "margen": 0.01
+   }
+  ]
+ },
+ {
+  "tipo": "permisoGBAnverso",
+  "variante": "2013 a 2020",
+  "version": 2,
+  "proporcion": 1.586,
+  "contrastada": true,
+  "fuente": "Medida sobre el modelo UK7 publicado por la Comisión Europea (road-safety.transport.ec.europa.eu). Imagen no incluida en el repo.",
+  "campos": [
+   {
+    "id": "permiso13.gb.anverso.foto",
+    "categoria": "foto",
+    "rect": {
+     "x": 0.05,
+     "y": 0.245,
+     "ancho": 0.25,
+     "alto": 0.475
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso13.gb.anverso.nombre",
+    "categoria": "nombre",
+    "rect": {
+     "x": 0.31,
+     "y": 0.175,
+     "ancho": 0.48,
+     "alto": 0.172
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso13.gb.anverso.fechaNacimiento",
+    "categoria": "fechaNacimiento",
+    "rect": {
+     "x": 0.31,
+     "y": 0.35,
+     "ancho": 0.48,
+     "alto": 0.056
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso13.gb.anverso.fechaExpedicion",
+    "categoria": "fechaExpedicion",
+    "rect": {
+     "x": 0.31,
+     "y": 0.41,
+     "ancho": 0.205,
+     "alto": 0.054
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso13.gb.anverso.fechaValidez",
+    "categoria": "fechaValidez",
+    "rect": {
+     "x": 0.52,
+     "y": 0.41,
+     "ancho": 0.21,
+     "alto": 0.054
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso13.gb.anverso.numeroDocumento",
+    "categoria": "numeroDocumento",
+    "rect": {
+     "x": 0.31,
+     "y": 0.466,
+     "ancho": 0.42,
+     "alto": 0.05
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso13.gb.anverso.firma",
+    "categoria": "firma",
+    "rect": {
+     "x": 0.33,
+     "y": 0.52,
+     "ancho": 0.42,
+     "alto": 0.118
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso13.gb.anverso.domicilio",
+    "categoria": "domicilio",
+    "rect": {
+     "x": 0.31,
+     "y": 0.64,
+     "ancho": 0.45,
+     "alto": 0.145
+    },
+    "margen": 0.01
+   },
+   {
+    "id": "permiso13.gb.anverso.categoriasPermiso",
+    "categoria": "categoriasPermiso",
+    "rect": {
+     "x": 0.31,
+     "y": 0.79,
+     "ancho": 0.55,
+     "alto": 0.06
     },
     "margen": 0.01
    }
@@ -651,29 +956,30 @@
  },
  {
   "tipo": "permisoGBReverso",
-  "version": 1,
+  "version": 2,
   "proporcion": 1.586,
-  "fuente": "Estimación propia de la disposición general del documento, hecha de memoria y SIN medir sobre un espécimen oficial (PLAN 13.4 sigue abierto). Los márgenes son amplios y el OCR corrige la posición.",
+  "contrastada": true,
+  "fuente": "Medida sobre el modelo UK7 de la Comisión Europea y el ejemplo de la DVLA (INS57P). No lleva código de barras: abajo a la derecha va el identificador de la tarjeta.",
   "campos": [
    {
     "id": "permiso.gb.reverso.categoriasPermiso",
     "categoria": "categoriasPermiso",
     "rect": {
-     "x": 0.04,
-     "y": 0.06,
-     "ancho": 0.72,
-     "alto": 0.68
+     "x": 0.26,
+     "y": 0.02,
+     "ancho": 0.64,
+     "alto": 0.82
     },
     "margen": 0.01
    },
    {
-    "id": "permiso.gb.reverso.codigoBarras",
-    "categoria": "codigoBarras",
+    "id": "permiso.gb.reverso.numeroSoporte",
+    "categoria": "numeroSoporte",
     "rect": {
-     "x": 0.04,
-     "y": 0.79,
-     "ancho": 0.62,
-     "alto": 0.15
+     "x": 0.7,
+     "y": 0.885,
+     "ancho": 0.28,
+     "alto": 0.11
     },
     "margen": 0.01
    }

@@ -4,7 +4,7 @@ import Foundation
 /// empaquetados con el núcleo (`Recursos/Datos`); se validan al cargarlos.
 public enum Catalogo {
     struct Datos: Sendable {
-        var plantillas: [TipoDocumento: Plantilla]
+        var plantillas: [TipoDocumento: [Plantilla]]
         var finalidades: [Finalidad]
         var error: String?
     }
@@ -14,11 +14,14 @@ public enum Catalogo {
     /// Texto del error de carga de los datos empaquetados, o `nil` si todo es válido.
     public static var errorDeCarga: String? { datos.error }
 
-    /// Plantilla de un tipo de documento. `nil` para `.otro`.
-    public static func plantilla(_ tipo: TipoDocumento) -> Plantilla? { datos.plantillas[tipo] }
+    /// Plantilla principal de un tipo de documento. `nil` para `.otro`.
+    public static func plantilla(_ tipo: TipoDocumento) -> Plantilla? { datos.plantillas[tipo]?.first }
+
+    /// Todos los modelos conocidos de un tipo (p. ej. DNI 4.0 y DNI 3.0), el principal primero.
+    public static func modelos(_ tipo: TipoDocumento) -> [Plantilla] { datos.plantillas[tipo] ?? [] }
 
     public static var plantillas: [Plantilla] {
-        TipoDocumento.allCases.compactMap { datos.plantillas[$0] }
+        TipoDocumento.allCases.compactMap { plantilla($0) }
     }
 
     /// Todas las finalidades, en el orden del plan.
@@ -46,9 +49,9 @@ public enum Catalogo {
         } catch {
             throw ErrorNucleo.datosNoValidos("Plantillas: el JSON no se puede leer (\(descripcion(error)))")
         }
-        var tipos = Set<TipoDocumento>()
+        var tipos = Set<String>()
         for plantilla in plantillas {
-            guard tipos.insert(plantilla.tipo).inserted else {
+            guard tipos.insert(plantilla.tipo.rawValue + "/" + (plantilla.variante ?? "")).inserted else {
                 throw ErrorNucleo.datosNoValidos("Plantillas: el tipo \(plantilla.tipo.rawValue) está repetido")
             }
             try validar(plantilla)
@@ -135,7 +138,7 @@ public enum Catalogo {
                 throw ErrorNucleo.datosNoValidos("Faltan los datos empaquetados del núcleo")
             }
             let plantillas = try cargarPlantillas(Data(contentsOf: urlPlantillas))
-            for plantilla in plantillas { datos.plantillas[plantilla.tipo] = plantilla }
+            for plantilla in plantillas { datos.plantillas[plantilla.tipo, default: []].append(plantilla) }
             datos.finalidades = try cargarFinalidades(Data(contentsOf: urlFinalidades))
         } catch ErrorNucleo.datosNoValidos(let texto) {
             datos.error = texto

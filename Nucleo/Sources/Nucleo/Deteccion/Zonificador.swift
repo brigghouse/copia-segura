@@ -17,29 +17,72 @@ public enum Zonificador {
     static let categoriasDeFecha: [CategoriaCampo] = [.fechaNacimiento, .fechaExpedicion, .fechaValidez]
 
     /// Zonas de un documento: plantilla del tipo, corregida con lo leído por el OCR, más las
-    /// caras y los códigos de barras. `finalidad` decide cuáles salen activas.
+    /// caras y los códigos de barras. `finalidad` decide cuáles salen activas. Si el tipo tiene
+    /// varios modelos se usa el que mejor casa con lo leído.
     public static func zonasDocumento(tipo: TipoDocumento, finalidad: Finalidad?, deteccion: Deteccion) -> [Zona] {
-        zonasDocumento(tipo: tipo, plantilla: Catalogo.plantilla(tipo), finalidad: finalidad, deteccion: deteccion)
+        zonasDocumento(
+            tipo: tipo, plantilla: modeloQueCasa(Catalogo.modelos(tipo), tipo: tipo, deteccion: deteccion),
+            finalidad: finalidad, deteccion: deteccion)
+    }
+
+    /// El modelo con más datos leídos en su sitio. Empate o nada leído: el primero.
+    static func modeloQueCasa(_ modelos: [Plantilla], tipo: TipoDocumento, deteccion: Deteccion) -> Plantilla? {
+        guard modelos.count > 1 else { return modelos.first }
+        let anclas = Analizadores.anclas(para: tipo, en: deteccion.textos)
+        let fechas = fechasPorCategoria(anclas)
+        func puntos(_ plantilla: Plantilla) -> Int {
+            anclas.enumerated().filter { i, ancla in
+                let categoria = ancla.tipo == .fecha ? fechas[i] : Analizadores.categoria(de: ancla.tipo)
+                guard let categoria else { return false }
+                return plantilla.campos.contains {
+                    $0.categoria == categoria && $0.rect.ampliado(margen: 0.02).contiene(ancla.rect.centro)
+                }
+            }.count
+        }
+        var mejor = modelos[0], maximo = puntos(modelos[0])
+        for modelo in modelos.dropFirst() {
+            let p = puntos(modelo)
+            if p > maximo { (mejor, maximo) = (modelo, p) }
+        }
+        return mejor
+    }
+
+    /// Qué es cada fecha leída, por orden cronológico: la primera es el nacimiento, la última la
+    /// validez y las de en medio la expedición. Vale para cualquier disposición del documento.
+    /// Con menos de dos fechas distintas no se puede saber. Claves: índice en `anclas`.
+    static func fechasPorCategoria(_ anclas: [Ancla]) -> [Int: CategoriaCampo] {
+        var valores: [Int: Int] = [:]
+        for (i, ancla) in anclas.enumerated() where ancla.tipo == .fecha {
+            valores[i] = Analizadores.valorFecha(ancla.texto)
+        }
+        guard let primera = valores.values.min(), let ultima = valores.values.max(), primera < ultima else { return [:] }
+        return valores.mapValues { $0 == primera ? .fechaNacimiento : ($0 == ultima ? .fechaValidez : .fechaExpedicion) }
     }
 
     public static func zonasDocumento(
         tipo: TipoDocumento, plantilla: Plantilla?, finalidad: Finalidad?, deteccion: Deteccion
     ) -> [Zona] {
         let anclas = Analizadores.anclas(para: tipo, en: deteccion.textos)
+        let campos = plantilla?.campos ?? []
+        // Las fechas de una tabla (categorías del permiso) no son fechas del titular.
+        let sueltas = anclas.map { ancla in
+            ancla.tipo != .fecha || !campos.contains { $0.categoria == .categoriasPermiso && $0.rect.contiene(ancla.rect.centro) }
+        }
+        let fechas = fechasPorCategoria(anclas).filter { sueltas[$0.key] }
         var usadas = Set<Int>()
         var carasUsadas = Set<Int>()
         var zonas: [Zona] = []
 
-        for campo in plantilla?.campos ?? [] {
+        for campo in campos {
             var rect = campo.rect
+            var localizada = false
             let alcance = campo.rect.ampliado(fraccion: 0.5)
-            for (i, ancla) in anclas.enumerated() {
-                let categoria = Analizadores.categoria(de: ancla.tipo)
+            for (i, ancla) in anclas.enumerated() where sueltas[i] {
                 let casa: Bool
                 if ancla.tipo == .fecha {
-                    casa = categoriasDeFecha.contains(campo.categoria)
+                    casa = fechas[i].map { $0 == campo.categoria } ?? categoriasDeFecha.contains(campo.categoria)
                 } else {
-                    casa = categoria == campo.categoria
+                    casa = Analizadores.categoria(de: ancla.tipo) == campo.categoria
                 }
                 guard casa else { continue }
                 // La MRZ ocupa todo el ancho: basta con que se solape con el alcance.
@@ -48,40 +91,36 @@ public enum Zonificador {
                     : alcance.contiene(ancla.rect.centro)
                 if dentro {
                     rect = rect.union(ancla.rect)
+                    localizada = true
                     usadas.insert(i)
                 }
             }
             if campo.categoria == .foto {
                 for (i, cara) in deteccion.caras.enumerated() where alcance.contiene(cara.centro) {
                     rect = rect.union(cara)
+                    localizada = true
                     carasUsadas.insert(i)
                 }
             }
+            if campo.categoria == .codigoBarras, deteccion.codigos.contains(where: { rect.contiene($0) }) { localizada = true }
             zonas.append(Zona(
                 rect: rect.ampliado(margen: campo.margen).recortado, categoria: campo.categoria,
-                origen: .plantilla, activa: finalidad?.tapa(campo.categoria) ?? false, estilo: .opaco))
+                origen: .plantilla, activa: finalidad?.tapa(campo.categoria) ?? false, localizada: localizada))
         }
 
-        // Lo reconocido fuera de toda plantilla crea zona propia.
-        for (i, ancla) in anclas.enumerated() where !usadas.contains(i) {
-            let categoria: CategoriaCampo
-            if ancla.tipo == .fecha {
-                // Una fecha suelta no se sabe de qué es: solo se propone si no hay plantilla.
-                guard plantilla == nil else { continue }
-                categoria = .otro
-            } else {
-                categoria = Analizadores.categoria(de: ancla.tipo) ?? .otro
-            }
+        // Lo reconocido fuera de toda plantilla crea zona propia: nada de lo leído se calla.
+        for (i, ancla) in anclas.enumerated() where !usadas.contains(i) && sueltas[i] {
+            let categoria = (ancla.tipo == .fecha ? fechas[i] : Analizadores.categoria(de: ancla.tipo)) ?? .otro
             zonas.append(Zona(
                 rect: ancla.rect.ampliado(margen: 0.01).recortado, categoria: categoria, origen: .ocr,
-                activa: finalidad?.tapa(categoria) ?? false, estilo: .opaco))
+                activa: finalidad?.tapa(categoria) ?? false, localizada: true))
         }
 
         // Una cara fuera del hueco de la foto (documento sin plantilla, foto secundaria).
         for (i, cara) in deteccion.caras.enumerated() where !carasUsadas.contains(i) {
             zonas.append(Zona(
                 rect: cara.recortado, categoria: .foto, origen: .cara, activa: finalidad?.tapa(.foto) ?? false,
-                estilo: .opaco))
+                localizada: true))
         }
 
         for codigo in deteccion.codigos {
@@ -90,7 +129,7 @@ public enum Zonificador {
             if zonas.contains(where: { $0.categoria == .codigoBarras && $0.rect.contiene(codigo) }) { continue }
             zonas.append(Zona(
                 rect: rect, categoria: .codigoBarras, origen: .codigo,
-                activa: finalidad?.tapa(.codigoBarras) ?? false, estilo: .opaco))
+                activa: finalidad?.tapa(.codigoBarras) ?? false, localizada: true))
         }
         return zonas
     }
@@ -111,7 +150,7 @@ public enum Zonificador {
     public static func zonasFoto(deteccion: Deteccion, matriculas regiones: [Region] = [.es, .gb]) -> [Zona] {
         var zonas: [Zona] = []
         for cara in deteccion.caras {
-            zonas.append(Zona(rect: cara.recortado, categoria: .cara, origen: .cara, activa: true, estilo: .opaco))
+            zonas.append(Zona(rect: cara.recortado, categoria: .cara, origen: .cara, activa: true, localizada: true))
         }
         let matriculas = Analizadores.matriculas(en: deteccion.textos, regiones: regiones)
         var rectsMatricula: [RectNorm] = []
@@ -119,18 +158,18 @@ public enum Zonificador {
             let rect = matricula.rect.ampliado(fraccion: 0.15).recortado
             if rectsMatricula.contains(where: { $0.contiene(matricula.rect.centro) }) { continue }
             rectsMatricula.append(rect)
-            zonas.append(Zona(rect: rect, categoria: .matricula, origen: .matricula, activa: true, estilo: .opaco))
+            zonas.append(Zona(rect: rect, categoria: .matricula, origen: .matricula, activa: true, localizada: true))
         }
         for texto in deteccion.textos {
             if rectsMatricula.contains(where: { $0.contiene(texto.rect.centro) && $0.contiene(texto.rect) }) { continue }
             zonas.append(Zona(
                 rect: texto.rect.ampliado(margen: 0.005).recortado, categoria: .texto, origen: .ocr,
-                activa: false, estilo: .opaco))
+                activa: false, localizada: true))
         }
         for codigo in deteccion.codigos {
             zonas.append(Zona(
                 rect: codigo.ampliado(margen: 0.01).recortado, categoria: .codigoBarras, origen: .codigo,
-                activa: false, estilo: .opaco))
+                activa: false, localizada: true))
         }
         return zonas
     }
@@ -155,6 +194,30 @@ public enum Zonificador {
                 let referencia = Referencia(categoria: zona.categoria, texto: texto.texto)
                 if vistas.insert(referencia).inserted { resultado.append(referencia) }
             }
+        }
+        return resultado
+    }
+
+    /// Datos que la persona quería tapar y que se siguen leyendo FUERA de las zonas, porque la
+    /// zona no cayó donde está el dato. `textos` es lo leído en la salida sin la marca de agua
+    /// (la marca lleva una fecha y estorba al OCR). Lo que cae en una zona que la persona ha
+    /// destapado es decisión suya y no cuenta.
+    public static func fugas(tipo: TipoDocumento, zonas: [Zona], textos: [TextoDetectado]) -> [CategoriaCampo] {
+        let activas = Set(zonas.filter { $0.activa }.map { $0.categoria })
+        let destapadas = zonas.filter { !$0.activa }
+        // Una fecha suelta no dice cuál es: solo cuenta si se querían tapar todas.
+        let fechas = categoriasDeFecha.filter { activas.contains($0) }
+        let todasLasFechas = !fechas.isEmpty && !destapadas.contains { categoriasDeFecha.contains($0.categoria) }
+        var resultado: [CategoriaCampo] = []
+        for ancla in Analizadores.anclas(para: tipo, en: textos) {
+            if destapadas.contains(where: { $0.rect.contiene(ancla.rect.centro) }) { continue }
+            let categoria: CategoriaCampo?
+            if ancla.tipo == .fecha {
+                categoria = todasLasFechas ? fechas[0] : nil
+            } else {
+                categoria = Analizadores.categoria(de: ancla.tipo).flatMap { activas.contains($0) ? $0 : nil }
+            }
+            if let categoria, !resultado.contains(categoria) { resultado.append(categoria) }
         }
         return resultado
     }

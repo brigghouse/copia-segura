@@ -13,6 +13,7 @@ struct TrasluzApp: App {
         // Los temporales de un flujo anterior no sobreviven a un arranque.
         inicial.motor.limpiarTemporales()
         _estado = State(initialValue: inicial)
+        Cortina.compartida.vigilar()
     }
 
     var body: some Scene {

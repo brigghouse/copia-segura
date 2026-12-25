@@ -78,6 +78,7 @@ struct AyudaView: View {
             ])
             BloqueTexto(titulo: L("Qué no hace"), puntos: [
                 L("No impide el fraude. Dificulta el uso indebido y deja constancia de para qué era la copia."),
+                L("Las posiciones de los campos son aproximadas y la lectura puede fallar. Revisa siempre la copia antes de enviarla."),
                 L("No guarda fotos ni copias, ni se conecta a internet."),
                 L("No comprueba si un documento es auténtico."),
                 L("No es una app oficial ni está avalada por ningún organismo.")

@@ -1,5 +1,6 @@
 import ImageIO
 import Nucleo
+import UIKit
 import XCTest
 @testable import Trasluz
 
@@ -121,7 +122,13 @@ final class ModeloFlujoTests: XCTestCase {
         let primero = try XCTUnwrap(modelo.informe)
         XCTAssertTrue(primero.aprobado, "\(primero)")
         XCTAssertEqual(primero.marcaPresente, true)
-        XCTAssertEqual(primero.zonasVerificadas, 3)
+        XCTAssertEqual(primero.zonasVerificadas, 4, "firma, CAN y los dos números de soporte")
+        XCTAssertEqual(primero.porRevisar, [.firma], "la firma no se puede leer: sigue sin confirmar")
+        XCTAssertFalse(modelo.puedeSalir, "sin mirar la copia no se comparte")
+        modelo.anadirOtraCara()
+        XCTAssertFalse(modelo.haySegundaCara)
+        modelo.revisada = true
+        XCTAssertTrue(modelo.puedeSalir)
         modelo.anadirOtraCara()
         XCTAssertTrue(modelo.haySegundaCara)
         let reverso = try XCTUnwrap(modelo.motor.muestras().first { $0.id == "documento.dniReverso" })
@@ -133,13 +140,71 @@ final class ModeloFlujoTests: XCTestCase {
         XCTAssertEqual(modelo.archivos.count, 2)
         let segundo = try XCTUnwrap(modelo.informe)
         XCTAssertTrue(segundo.aprobado, "\(segundo)")
-        XCTAssertEqual(segundo.zonasVerificadas, 6, "cuenta las zonas de las dos caras")
+        XCTAssertFalse(modelo.puedeSalir, "la segunda cara también hay que mirarla")
+        XCTAssertEqual(segundo.zonasVerificadas, 7, "cuenta las zonas de las dos caras")
         await modelo.cambiar(formato: .pdf)
         XCTAssertEqual(modelo.archivos.map { $0.pathExtension }, ["pdf"])
         let pdf = try XCTUnwrap(modelo.informe)
         XCTAssertTrue(pdf.aprobado, "\(pdf)")
         modelo.cerrar()
         XCTAssertTrue(Temporales.vacio())
+    }
+
+    func testMoverUnaZonaLaDaPorColocada() async throws {
+        let modelo = try await modeloEnEditor()
+        let firma = try XCTUnwrap(modelo.zonas.first { $0.campo == .firma })
+        XCTAssertEqual(firma.posicion, .aproximada)
+        XCTAssertEqual(modelo.zonas.first { $0.campo == .can }?.posicion, .encontrada)
+        modelo.ajustar(firma.id, rect: firma.rect)
+        XCTAssertEqual(modelo.zonas.first { $0.id == firma.id }?.posicion, .aMano)
+    }
+
+    func testCopiaCompletaSinZonasNoPideRevision() async throws {
+        let modelo = try await modeloEnEditor()
+        XCTAssertTrue(modelo.requiereRevision)
+        modelo.cambiar(proposito: try XCTUnwrap(modelo.propositos.first { $0.id == "banco" }))
+        XCTAssertFalse(modelo.requiereRevision)
+        modelo.anadirZona()
+        XCTAssertTrue(modelo.requiereRevision)
+    }
+
+    func testLaCortinaTapaLaAppAlDejarDeEstarActiva() {
+        let cortina = Cortina.compartida
+        cortina.vigilar()
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        XCTAssertEqual(cortina.ventana?.isHidden, false)
+        XCTAssertGreaterThan(cortina.ventana?.windowLevel.rawValue ?? 0, UIWindow.Level.alert.rawValue)
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        XCTAssertNil(cortina.ventana)
+    }
+
+    /// Memoria al preparar una foto de 48 MP como lo hace la extensión (límite de iOS: unos 120 MB).
+    /// El simulador no aplica el límite: esto mide, no garantiza lo que hará un iPhone.
+    func testMemoriaConUnaFotoDe48MP() async throws {
+        let datos = try autoreleasepool { () throws -> Data in
+            let contexto = try XCTUnwrap(CGContext(data: nil, width: 8064, height: 6048, bitsPerComponent: 8, bytesPerRow: 0,
+                                                   space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+            for i in 0..<400 {
+                contexto.setFillColor(red: Double(i % 7) / 7, green: Double(i % 11) / 11, blue: Double(i % 13) / 13, alpha: 1)
+                contexto.fill(CGRect(x: (i * 397) % 8064, y: (i * 211) % 6048, width: 600, height: 400))
+            }
+            let salida = NSMutableData()
+            let destino = try XCTUnwrap(CGImageDestinationCreateWithData(salida, "public.jpeg" as CFString, 1, nil))
+            CGImageDestinationAddImage(destino, try XCTUnwrap(contexto.makeImage()), nil)
+            XCTAssertTrue(CGImageDestinationFinalize(destino))
+            return salida as Data
+        }
+        let base = Memoria.huella()
+        let sonda = Memoria()
+        sonda.empezar()
+        let motor = MotorNucleo(ladoDeTrabajo: 2000)
+        let entrada = try await motor.cargar(datos: datos, esPDF: false)
+        let caras = await motor.caras(en: entrada)
+        _ = try await motor.exportar(paginas: [PaginaCopia(carga: entrada, zonas: caras, marca: nil, grises: false)], formato: .jpeg, ladoMayor: 2000)
+        let maximo = sonda.parar()
+        motor.limpiarTemporales()
+        print("SONDA_VISION memoria-48MP base=\(base / 1_048_576)MB maximo=\(maximo / 1_048_576)MB aumento=\((maximo - base) / 1_048_576)MB")
+        XCTAssertEqual(max(entrada.imagen.width, entrada.imagen.height), 2000)
     }
 
     /// La interfaz tiene texto propio para cada finalidad del catálogo y nombre para cada campo.
@@ -151,6 +216,41 @@ final class ModeloFlujoTests: XCTestCase {
         XCTAssertEqual(Set(CategoriaCampo.allCases.map(\.rawValue)), Set(ClaseCampo.allCases.map(\.rawValue)))
         XCTAssertEqual(Set(TipoDocumento.allCases.map(\.rawValue)), Set(ClaseDocumento.allCases.map(\.rawValue)))
         XCTAssertEqual(MotorNucleo().muestras().count, 9)
+    }
+}
+
+/// Muestrea la memoria del proceso mientras dura una operación.
+private final class Memoria: @unchecked Sendable {
+    private let cerrojo = NSLock()
+    private var maximo = 0
+    private var activa = true
+
+    static func huella() -> Int {
+        var datos = task_vm_info_data_t()
+        var cuenta = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let r = withUnsafeMutablePointer(to: &datos) { puntero in
+            puntero.withMemoryRebound(to: integer_t.self, capacity: Int(cuenta)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &cuenta)
+            }
+        }
+        return r == KERN_SUCCESS ? Int(datos.phys_footprint) : 0
+    }
+
+    func empezar() {
+        Thread.detachNewThread { [self] in
+            while cerrojo.withLock({ activa }) {
+                let ahora = Self.huella()
+                cerrojo.withLock { maximo = max(maximo, ahora) }
+                usleep(2000)
+            }
+        }
+    }
+
+    func parar() -> Int {
+        cerrojo.withLock {
+            activa = false
+            return maximo
+        }
     }
 }
 
