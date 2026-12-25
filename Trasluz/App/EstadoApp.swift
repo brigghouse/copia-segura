@@ -1,0 +1,176 @@
+import Foundation
+import LocalAuthentication
+import Observation
+import UserNotifications
+
+/// Preferencias guardadas en `UserDefaults`. Las mismas claves se usan con `@AppStorage` en Ajustes.
+enum Prefs {
+    enum Clave {
+        static let region = "region"
+        static let fuerza = "marca.fuerza"
+        static let ladoMayor = "salida.ladoMayor"
+        static let idiomaMarca = "marca.idioma"
+        static let bloqueo = "registro.bloqueo"
+        static let recientes = "destinatarios.recientes"
+        static let bienvenidaVista = "bienvenida.vista"
+        static let todas = [region, fuerza, ladoMayor, idiomaMarca, bloqueo, recientes, bienvenidaVista]
+    }
+
+    private static var almacen: UserDefaults { .standard }
+
+    /// «ES» o «GB». Sin elegir, sale de la región del sistema.
+    static var region: String {
+        if let guardada = almacen.string(forKey: Clave.region), ["ES", "GB"].contains(guardada) { return guardada }
+        return regionDelSistema
+    }
+
+    static var regionDelSistema: String {
+        Locale.current.region?.identifier == "GB" ? "GB" : "ES"
+    }
+
+    static var fuerza: FuerzaMarca {
+        FuerzaMarca(rawValue: almacen.string(forKey: Clave.fuerza) ?? "") ?? .normal
+    }
+
+    static var ladoMayor: Int {
+        let valor = almacen.integer(forKey: Clave.ladoMayor)
+        return [1600, 2000, 2600].contains(valor) ? valor : 2000
+    }
+
+    /// La preferencia vale «app», «es» o «en».
+    static var marcaEnIngles: Bool {
+        switch almacen.string(forKey: Clave.idiomaMarca) ?? "app" {
+        case "es": return false
+        case "en": return true
+        default: return Bundle.main.preferredLocalizations.first?.hasPrefix("en") ?? false
+        }
+    }
+
+    static var bloqueo: Bool { almacen.bool(forKey: Clave.bloqueo) }
+
+    static var recientes: [String] { almacen.stringArray(forKey: Clave.recientes) ?? [] }
+
+    static func recordar(destinatario: String) {
+        let limpio = destinatario.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !limpio.isEmpty else { return }
+        var lista = recientes.filter { $0.caseInsensitiveCompare(limpio) != .orderedSame }
+        lista.insert(limpio, at: 0)
+        almacen.set(Array(lista.prefix(10)), forKey: Clave.recientes)
+    }
+
+    static func borrarTodas() {
+        for clave in Clave.todas { almacen.removeObject(forKey: clave) }
+    }
+}
+
+/// Comprobación de identidad del dispositivo; tras un protocolo para poder simularla en pruebas.
+protocol Autenticador: Sendable {
+    func autenticar(motivo: String) async -> Bool
+}
+
+struct AutenticadorDelSistema: Autenticador {
+    func autenticar(motivo: String) async -> Bool {
+        let contexto = LAContext()
+        var fallo: NSError?
+        guard contexto.canEvaluatePolicy(.deviceOwnerAuthentication, error: &fallo) else {
+            // Sin código ni biometría configurados no hay con qué bloquear: se deja pasar.
+            return true
+        }
+        return (try? await contexto.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: motivo)) ?? false
+    }
+}
+
+/// Avisos locales para acordarse de pedir el borrado de una copia.
+enum Recordatorios {
+    static func programar(para apunte: Apunte) async -> Bool {
+        guard let fecha = apunte.avisoBorrado else { return true }
+        let centro = UNUserNotificationCenter.current()
+        guard (try? await centro.requestAuthorization(options: [.alert, .sound])) == true else { return false }
+        let contenido = UNMutableNotificationContent()
+        contenido.title = L("Pide que borren tu copia")
+        contenido.body = L("Entregaste una copia a %@ (%@). Ya puedes pedir que la borren.", apunte.destinatario, apunte.codigo)
+        contenido.sound = .default
+        let partes = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fecha)
+        let disparador = UNCalendarNotificationTrigger(dateMatching: partes, repeats: false)
+        let peticion = UNNotificationRequest(identifier: apunte.id.uuidString, content: contenido, trigger: disparador)
+        do {
+            try await centro.add(peticion)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    static func cancelar(_ id: UUID) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id.uuidString])
+    }
+
+    static func cancelarTodos() {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    }
+}
+
+/// Estado compartido de la app: el motor, el registro en memoria y el bloqueo.
+@MainActor
+@Observable
+final class EstadoApp {
+    let motor: any Motor
+    let autenticador: any Autenticador
+    private(set) var apuntes: [Apunte] = []
+    private(set) var registroDesbloqueado = false
+    var bienvenidaPendiente: Bool
+    /// Petición de abrir un flujo desde otra pestaña (por ejemplo, desde el registro vacío).
+    var abrirFlujoDocumento = false
+
+    init(motor: any Motor = MotorProvisional(), autenticador: any Autenticador = AutenticadorDelSistema()) {
+        self.motor = motor
+        self.autenticador = autenticador
+        self.bienvenidaPendiente = !UserDefaults.standard.bool(forKey: Prefs.Clave.bienvenidaVista)
+    }
+
+    var registroBloqueado: Bool { Prefs.bloqueo && !registroDesbloqueado }
+
+    func recargar() async {
+        apuntes = await motor.apuntes()
+    }
+
+    func terminarBienvenida() {
+        UserDefaults.standard.set(true, forKey: Prefs.Clave.bienvenidaVista)
+        bienvenidaPendiente = false
+    }
+
+    func desbloquear() async {
+        registroDesbloqueado = await autenticador.autenticar(motivo: L("Desbloquear el registro de copias"))
+    }
+
+    func bloquear() {
+        registroDesbloqueado = false
+    }
+
+    func guardar(_ apunte: Apunte) async -> Bool {
+        do {
+            try await motor.guardar(apunte)
+            await recargar()
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    func eliminar(_ apunte: Apunte) async {
+        Recordatorios.cancelar(apunte.id)
+        try? await motor.eliminar(apunte.id)
+        await recargar()
+    }
+
+    /// Deja la app como recién instalada: sin registro, sin preferencias, sin avisos, sin temporales.
+    func borrarTodo() async {
+        Recordatorios.cancelarTodos()
+        await motor.borrarTodo()
+        motor.limpiarTemporales()
+        Prefs.borrarTodas()
+        registroDesbloqueado = false
+        await recargar()
+        bienvenidaPendiente = true
+    }
+}
