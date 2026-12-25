@@ -75,6 +75,10 @@ targets:
       - path: Compartir
         excludes:
           - "**/.gitkeep"
+      # Tema, componentes y capa de servicios compartidos con la app.
+      - path: Trasluz/Tema
+      - path: Trasluz/Componentes
+      - path: Trasluz/Servicios
     dependencies:
       - package: Nucleo
         product: Nucleo
@@ -89,6 +93,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [es, en, en-GB]
+        NSPhotoLibraryAddUsageDescription: "Trasluz guarda en Fotos la copia que has preparado, solo cuando tú lo pides."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CompartirViewController

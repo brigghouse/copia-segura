@@ -23,6 +23,29 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasluz saves the copy you have prepared to Photos, only when you ask it to."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasluz saves the copy you have prepared to Photos, only when you ask it to."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasluz guarda en Fotos la copia que has preparado, solo cuando tú lo pides."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
