@@ -64,7 +64,8 @@ final class CompartirViewController: UIViewController {
 @MainActor
 @Observable
 final class ModeloCompartir {
-    private let motor = MotorProvisional()
+    // Se trabaja a 2000 px como máximo: una extensión tiene poca memoria.
+    private let motor = MotorNucleo(ladoDeTrabajo: 2000)
     private(set) var entrada: Entrada?
     private(set) var caras: [ZonaLienzo] = []
     private(set) var cargando = true
@@ -88,10 +89,8 @@ final class ModeloCompartir {
     func cargar(_ datos: Data) async {
         do {
             let leida = try await motor.cargar(datos: datos, esPDF: false)
-            // Se trabaja a 2000 px como máximo: una extensión tiene poca memoria.
-            let reducida = Entrada(imagen: MotorProvisional.escalar(leida.imagen, ladoMayor: 2000), metadatos: leida.metadatos)
-            entrada = reducida
-            caras = MotorProvisional.caras(reducida.imagen).map { ZonaLienzo(rect: $0, campo: .cara, origen: .cara, activa: true) }
+            entrada = leida
+            caras = await motor.caras(en: leida)
             cargando = false
         } catch {
             fallar()
@@ -107,8 +106,8 @@ final class ModeloCompartir {
         let marca = conMarca ? DatosMarca(destinatario: destinatario.trimmingCharacters(in: .whitespaces), finalidad: "", fecha: Date(),
                                           codigo: motor.nuevoCodigo(), fuerza: .normal, grises: false,
                                           enIngles: Bundle.main.preferredLocalizations.first?.hasPrefix("en") ?? false) : nil
-        let final = await motor.componer(entrada.imagen, zonas: taparCaras ? caras : [], marca: marca, grises: false)
-        guard let urls = try? await motor.exportar(paginas: [final], formato: .jpeg, ladoMayor: 2000) else {
+        let pagina = PaginaCopia(carga: entrada, zonas: taparCaras ? caras : [], marca: marca, grises: false)
+        guard let urls = try? await motor.exportar(paginas: [pagina], formato: .jpeg, ladoMayor: 2000) else {
             fallo = L("No he podido preparar el archivo. Comprueba que queda espacio en el iPhone y vuelve a intentarlo.")
             return []
         }

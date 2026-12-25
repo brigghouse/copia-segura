@@ -46,7 +46,8 @@ final class ModeloFlujo: Identifiable {
     let fecha = Date()
 
     // Envío
-    private(set) var carasPrevias: [CGImage] = []
+    private(set) var carasPrevias: [PaginaCopia] = []
+    private var paginaActual: PaginaCopia?
     private(set) var tapadoPrevio: Set<ClaseCampo> = []
     private(set) var imagenFinal: CGImage?
     private(set) var imagenSinMarca: CGImage?
@@ -285,25 +286,37 @@ final class ModeloFlujo: Identifiable {
         if ruta.last != .envio { ruta.append(.envio) }
         defer { comprobando = false }
         let marca = conMarca ? datosMarca : nil
-        imagenSinMarca = marca == nil ? nil : await motor.componer(trabajo.imagen, zonas: zonas, marca: nil, grises: grises)
-        let final = await motor.componer(trabajo.imagen, zonas: zonas, marca: marca, grises: grises)
-        imagenFinal = final
-        await exportar(final: final, trabajo: trabajo)
+        let pagina = PaginaCopia(carga: trabajo, zonas: zonas, marca: marca, grises: grises)
+        paginaActual = pagina
+        informe = nil
+        archivos = []
+        let lado = Prefs.ladoMayor
+        if marca == nil {
+            imagenSinMarca = nil
+        } else {
+            var limpia = pagina
+            limpia.marca = nil
+            imagenSinMarca = await motor.componer(limpia, ladoMayor: lado)
+        }
+        imagenFinal = await motor.componer(pagina, ladoMayor: lado)
+        await exportar(pagina)
     }
 
     func cambiar(formato nuevo: FormatoCopia) async {
-        guard nuevo != formato || archivos.isEmpty, let final = imagenFinal, let trabajo, !comprobando else { return }
+        guard nuevo != formato || archivos.isEmpty, let pagina = paginaActual, !comprobando else { return }
         formato = nuevo
         comprobando = true
         defer { comprobando = false }
-        await exportar(final: final, trabajo: trabajo)
+        await exportar(pagina)
     }
 
-    private func exportar(final: CGImage, trabajo: Entrada) async {
+    private func exportar(_ pagina: PaginaCopia) async {
+        let paginas = carasPrevias + [pagina]
+        let lado = Prefs.ladoMayor
         do {
-            let urls = try await motor.exportar(paginas: carasPrevias + [final], formato: formato, ladoMayor: Prefs.ladoMayor)
+            let urls = try await motor.exportar(paginas: paginas, formato: formato, ladoMayor: lado)
             archivos = urls
-            informe = await motor.comprobar(archivos: urls, carga: trabajo, zonas: zonas, conMarca: conMarca)
+            informe = await motor.comprobar(archivos: urls, paginas: paginas, formato: formato, ladoMayor: lado)
         } catch {
             archivos = []
             informe = nil
@@ -313,8 +326,9 @@ final class ModeloFlujo: Identifiable {
 
     /// Guarda esta cara y vuelve al origen para añadir la otra.
     func anadirOtraCara() {
-        guard let final = imagenFinal, informe?.aprobado == true else { return }
-        carasPrevias.append(final)
+        guard let pagina = paginaActual, informe?.aprobado == true else { return }
+        carasPrevias.append(pagina)
+        paginaActual = nil
         tapadoPrevio.formUnion(zonas.filter(\.activa).map(\.campo))
         original = nil
         trabajo = nil
@@ -344,6 +358,7 @@ final class ModeloFlujo: Identifiable {
         imagenFinal = nil
         imagenSinMarca = nil
         carasPrevias = []
+        paginaActual = nil
         zonas = []
         archivos = []
         motor.limpiarTemporales()

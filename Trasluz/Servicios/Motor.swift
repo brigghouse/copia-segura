@@ -156,6 +156,16 @@ struct Entrada: @unchecked Sendable {
     var claseSugerida: ClaseDocumento?
 }
 
+/// Una cara de la copia con todo lo que hace falta para componerla, exportarla y comprobarla.
+struct PaginaCopia: Sendable {
+    let carga: Entrada
+    var zonas: [ZonaLienzo]
+    var marca: DatosMarca?
+    var grises: Bool
+
+    var imagen: CGImage { carga.imagen }
+}
+
 struct MuestraInfo: Identifiable, Hashable, Sendable {
     let id: String
     let nombre: String
@@ -218,15 +228,17 @@ enum FormatoCopia: String, CaseIterable, Identifiable, Sendable, Codable {
 struct InformeSalida: Sendable, Equatable {
     var metadatosLimpios: Bool
     var habiaUbicacion: Bool
-    /// Campos tapados que todavía se leen. Debe estar vacío.
+    /// Campos que deberían estar tapados y todavía se leen o se ven. Debe estar vacío.
     var camposLegibles: [ClaseCampo]
     var zonasVerificadas: Int
     /// `nil` si no se pidió marca (modo foto sin marca).
     var marcaPresente: Bool?
     /// `false` si la lectura de texto no estuvo disponible: se avisa, no se da por bueno.
     var lecturaDisponible: Bool
+    /// Veredicto del comprobador del núcleo.
+    var apta: Bool
 
-    var aprobado: Bool { metadatosLimpios && camposLegibles.isEmpty && marcaPresente != false }
+    var aprobado: Bool { apta && metadatosLimpios && camposLegibles.isEmpty && marcaPresente != false }
 }
 
 /// Copia apuntada en el registro. Nunca lleva imágenes ni datos del documento.
@@ -268,13 +280,16 @@ protocol Motor: Sendable {
     func propositos(region: String) -> [Proposito]
     func zonasDocumento(en carga: Entrada, clase: ClaseDocumento) async -> [ZonaLienzo]
     func zonasFoto(en carga: Entrada) async -> [ZonaLienzo]
+    /// Solo caras (para la extensión de compartir, que no lee texto).
+    func caras(en carga: Entrada) async -> [ZonaLienzo]
     // Marca
     func nuevoCodigo() -> String
     func textoMarca(_ datos: DatosMarca) -> String
     // Salida
-    func componer(_ imagen: CGImage, zonas: [ZonaLienzo], marca: DatosMarca?, grises: Bool) async -> CGImage
-    func exportar(paginas: [CGImage], formato: FormatoCopia, ladoMayor: Int) async throws -> [URL]
-    func comprobar(archivos: [URL], carga: Entrada, zonas: [ZonaLienzo], conMarca: Bool) async -> InformeSalida
+    func componer(_ pagina: PaginaCopia, ladoMayor: Int) async -> CGImage
+    func exportar(paginas: [PaginaCopia], formato: FormatoCopia, ladoMayor: Int) async throws -> [URL]
+    /// Vuelve a leer los archivos: todas las caras, no solo la última.
+    func comprobar(archivos: [URL], paginas: [PaginaCopia], formato: FormatoCopia, ladoMayor: Int) async -> InformeSalida
     func guardarEnFotos(_ archivos: [URL]) async -> Bool
     func limpiarTemporales()
     // Registro

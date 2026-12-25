@@ -122,7 +122,7 @@ final class EstadoApp {
     /// Petición de abrir un flujo desde otra pestaña (por ejemplo, desde el registro vacío).
     var abrirFlujoDocumento = false
 
-    init(motor: any Motor = MotorProvisional(), autenticador: any Autenticador = AutenticadorDelSistema()) {
+    init(motor: any Motor = MotorNucleo(), autenticador: any Autenticador = AutenticadorDelSistema()) {
         self.motor = motor
         self.autenticador = autenticador
         self.bienvenidaPendiente = !UserDefaults.standard.bool(forKey: Prefs.Clave.bienvenidaVista)

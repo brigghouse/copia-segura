@@ -70,7 +70,7 @@ final class TrasluzUITests: XCTestCase {
         let app = lanzar()
         pulsar(app, "inicio.documento", espera: 60)
         pulsar(app, "origen.muestra")
-        pulsar(app, "muestra.dni-anverso")
+        pulsar(app, "muestra.documento.dniAnverso")
         pulsar(app, "encuadre.continuar")
 
         let destinatario = app.textFields["marca.destinatario"]
@@ -143,7 +143,7 @@ final class TrasluzUITests: XCTestCase {
         let app = lanzar()
         pulsar(app, "inicio.foto", espera: 60)
         pulsar(app, "origen.muestra")
-        pulsar(app, "muestra.foto-calle")
+        pulsar(app, "muestra.foto")
 
         let comprobar = app.buttons["editor.comprobar"]
         XCTAssertTrue(comprobar.waitForExistence(timeout: 60))

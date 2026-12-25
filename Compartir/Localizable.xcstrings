@@ -441,50 +441,6 @@
         }
       }
     },
-    "DNI de muestra (anverso)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sample ID card (front)"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sample ID card (front)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DNI de muestra (anverso)"
-          }
-        }
-      }
-    },
-    "DNI de muestra (reverso)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sample ID card (back)"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sample ID card (back)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DNI de muestra (reverso)"
-          }
-        }
-      }
-    },
     "Destapar": {
       "localizations": {
         "en": {
