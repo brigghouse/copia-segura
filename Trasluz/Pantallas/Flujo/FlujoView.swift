@@ -23,7 +23,10 @@ struct FlujoView: View {
         }
         .tint(Tema.Color.acento)
         .interactiveDismissDisabled()
-        .environment(\.cancelarFlujo, CancelarFlujo { confirmarCancelar = true })
+        .environment(\.cancelarFlujo, CancelarFlujo {
+            // Sin imagen elegida no hay nada que descartar.
+            if modelo.original == nil { terminar() } else { confirmarCancelar = true }
+        })
         .confirmationDialog(L("¿Descartar esta copia? Se borra la imagen de la app."), isPresented: $confirmarCancelar, titleVisibility: .visible) {
             Button(L("Descartar"), role: .destructive) { terminar() }
                 .accessibilityIdentifier("flujo.descartar")
