@@ -11,7 +11,7 @@ null: no debe llegar a «listo».
 import json, os, subprocess, sys, time
 from pathlib import Path
 
-U = os.environ["UDID"]; AQUI = Path(__file__).parent
+U = os.environ["UDID"]; AQUI = Path(__file__).parent; PANTALLA = {}
 
 
 def orden(*a, falla=False):
@@ -52,14 +52,22 @@ def espera(ident, seg):
         time.sleep(.7)
 
 
-def toca(ident):
+def pantalla():
+    if not PANTALLA:
+        PANTALLA.update(json.loads(orden("ax", "--refs"))["screen"])
+    return PANTALLA
+
+
+def toca(ident, siguiente=None):
     """Un «?» delante: si no está, se sigue (una bienvenida que ya se vio)."""
     quiza = ident.startswith("?"); ident = ident.lstrip("?")
-    n = espera(ident, 6 if quiza else 25)
-    if quiza and not n: return
+    fin = time.time() + 40; n = None
+    while not n and time.time() < fin:
+        n = busca(ident)
+        if not n and quiza and siguiente and busca(siguiente): return
     if not n: raise RuntimeError(f"no aparece «{ident}»")
-    m = n["frame"]; p = nodos()[0]["frame"]
-    orden("tap", str((m["x"] + m["width"] / 2) / p["width"]), str((m["y"] + m["height"] / 2) / p["height"]), falla=True)
+    m = n["frame"]; p = pantalla()
+    orden("tap", f'{(m["x"] + m["width"] / 2) / p["width"]:.4f}', f'{(m["y"] + m["height"] / 2) / p["height"]:.4f}', falla=True)
     time.sleep(1.2)
 
 
@@ -74,7 +82,8 @@ def main():
         try:
             subprocess.run(["xcrun", "simctl", "terminate", U, g["bundle"]], capture_output=True)
             subprocess.run(["bash", str(AQUI / "camara.sh"), "abrir", g["bundle"], str(archivo)], check=True, capture_output=True, text=True, timeout=150)
-            for i in g.get("antes", []): toca(i)
+            antes = g.get("antes", [])
+            for k, i in enumerate(antes): toca(i, (antes + [None])[k + 1])
             time.sleep(1); foto(sal / f"{nombre}-1-camara.png")
             n = espera(g["listo"], 25 if debe else 9)
             for i in g.get("despues", []) if n else []: toca(i)

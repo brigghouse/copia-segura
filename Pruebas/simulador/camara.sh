@@ -16,7 +16,11 @@ case "${1:-}" in
       printf '#!/bin/bash\nexec "%s" "$@" --width 1080 --height 1920\n' "$A.real" > "$A"
       chmod +x "$A"
     fi ;;
-  abrir)   xcrun simctl privacy "$UDID" grant camera "$2"
+  abrir)   # Sin esto, al reabrir la app el iPhone vuelve al inglés.
+           I="${IDIOMA:-es-ES}"
+           xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$I"
+           xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "${I/-/_}"
+           xcrun simctl privacy "$UDID" grant camera "$2"
            otra serve-sim camera "$2" -d "$UDID" --file "$3" --no-mirror ;;
   cambiar) otra serve-sim camera switch "$2" -d "$UDID" ;;
   *) sed -n 2,7p "$0"; exit 2 ;;
