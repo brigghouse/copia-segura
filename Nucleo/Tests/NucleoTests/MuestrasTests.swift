@@ -7,8 +7,8 @@ import XCTest
 final class MuestrasTests: XCTestCase {
     let documentos = TipoDocumento.allCases.filter { $0 != .otro }
 
-    func testLasNueveMuestrasSonRapidasYDeterministas() {
-        _ = GeneradorMuestras.generar(.foto) // carga las fuentes
+    func testLasMuestrasSonRapidasYDeterministas() {
+        _ = GeneradorMuestras.generar(.documento(.dniAnverso)) // primera lectura del paquete
         for muestra in Muestra.todas {
             let inicio = Date()
             let a = GeneradorMuestras.generar(muestra)
@@ -80,15 +80,16 @@ final class MuestrasTests: XCTestCase {
         }
     }
 
-    func testLaFotoDePruebaDaDosMatriculasYUnaCara() {
+    func testLaFotoDePruebaDaSuMatriculaYSuRotulo() throws {
+        try XCTSkipUnless(VerdadMuestras.hayFoto, "La foto de muestra no viaja en este paquete")
         let foto = GeneradorMuestras.generar(.foto)
         XCTAssertNil(foto.tipo)
-        XCTAssertEqual(foto.caras.count, 1)
         let zonas = Zonificador.zonasFoto(deteccion: foto.deteccion)
-        XCTAssertEqual(zonas.filter { $0.origen == .matricula && $0.activa }.count, 2)
-        XCTAssertEqual(zonas.filter { $0.origen == .cara && $0.activa }.count, 1)
-        XCTAssertEqual(zonas.filter { $0.origen == .ocr && !$0.activa }.count, 1)
-        for campo in foto.campos where campo.texto == DatosMuestra.matriculaES || campo.texto == DatosMuestra.matriculaGB {
+        let matriculas = foto.campos.filter { $0.categoria == .matricula }
+        XCTAssertFalse(matriculas.isEmpty)
+        XCTAssertEqual(zonas.filter { $0.origen == .matricula && $0.activa }.count, matriculas.count)
+        XCTAssertEqual(zonas.filter { $0.origen == .ocr && !$0.activa }.count, foto.campos.filter { $0.categoria == .texto }.count)
+        for campo in matriculas {
             XCTAssertTrue(zonas.contains { $0.origen == .matricula && $0.rect.contiene(campo.rect) })
         }
         XCTAssertEqual(GeneradorMuestras.generar(.foto, variante: .enMesa), foto, "la foto no tiene variante sobre la mesa")
@@ -109,11 +110,7 @@ final class MuestrasTests: XCTestCase {
         XCTAssertTrue(detectadas.detectadas)
         let recta = await procesador.enderezar(mesa.imagen, esquinas: detectadas.cuadrilatero)
         XCTAssertEqual(Double(recta.proporcion), 1.586, accuracy: 0.08)
-        // El contenido vuelve a su sitio: el fondo del recuadro de la foto y la tinta del número.
-        let foto = try XCTUnwrap(plana.rect(.foto))
-        let esquina = recta.pixel(x: Int((foto.x + 0.02) * Double(recta.ancho)), y: Int((foto.y + 0.03) * Double(recta.alto)))
-        XCTAssertEqual(Int(esquina.r), 201, accuracy: 14)
-        XCTAssertEqual(Int(esquina.b), 218, accuracy: 14)
+        // El contenido vuelve a su sitio: la tinta del número está donde estaba.
         let numero = try XCTUnwrap(plana.campos.first { $0.categoria == .numeroDocumento }).rect
         let cajaRecta = numero.cajaPixeles(ancho: recta.ancho, alto: recta.alto)
         let cajaPlana = numero.cajaPixeles(ancho: plana.imagen.ancho, alto: plana.imagen.alto)

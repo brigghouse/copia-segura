@@ -5,9 +5,17 @@ public enum Muestra: Hashable, Sendable, Identifiable {
     case documento(TipoDocumento)
     case foto
 
-    /// Las ocho tarjetas con plantilla y la foto de prueba.
+    /// Las ocho tarjetas con plantilla y, si viaja en el paquete, la foto de prueba.
     public static let todas: [Muestra] =
-        TipoDocumento.allCases.filter { $0 != .otro }.map { Muestra.documento($0) } + [.foto]
+        TipoDocumento.allCases.filter { $0 != .otro }.map { Muestra.documento($0) } + (VerdadMuestras.hayFoto ? [.foto] : [])
+
+    /// Nombre de su imagen en `Recursos/Muestras`, sin extensión, y clave en `Muestras.json`.
+    var recurso: String {
+        switch self {
+        case .documento(let tipo): return tipo.rawValue
+        case .foto: return "foto"
+        }
+    }
 
     public var id: String {
         switch self {
@@ -33,6 +41,30 @@ public enum Muestra: Hashable, Sendable, Identifiable {
         switch self {
         case .documento(let tipo): return tipo.nombreEN
         case .foto: return "Test photo"
+        }
+    }
+}
+
+/// Dónde está cada dato en las imágenes de muestra. El JSON sale de `Herramientas/muestras/generar.py`
+/// a la vez que las imágenes, así que siempre coinciden.
+enum VerdadMuestras {
+    private struct Campo: Decodable {
+        var categoria: CategoriaCampo
+        var x, y, ancho, alto: Double
+        var texto: String
+    }
+
+    private static let datos: [String: [Campo]] = {
+        guard let url = Bundle.module.url(forResource: "Muestras", withExtension: "json"),
+              let datos = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: [Campo]].self, from: datos)) ?? [:]
+    }()
+
+    static var hayFoto: Bool { datos["foto"] != nil }
+
+    static func campos(_ muestra: Muestra) -> [CampoVerdad] {
+        (datos[muestra.recurso] ?? []).map {
+            CampoVerdad(categoria: $0.categoria, rect: RectNorm(x: $0.x, y: $0.y, ancho: $0.ancho, alto: $0.alto), texto: $0.texto)
         }
     }
 }
@@ -65,7 +97,7 @@ public struct MuestraGenerada: Equatable, Sendable {
     /// Dónde están las esquinas de la tarjeta en la imagen (`completo` en `plana`).
     public let esquinas: Cuadrilatero
     public let tipo: TipoDocumento?
-    /// Cajas de las caras (solo en la foto: Vision no reconoce una cara dibujada).
+    /// Cajas de las caras que hay en la imagen, si alguna.
     public let caras: [RectNorm]
 
     public init(imagen: Imagen, campos: [CampoVerdad], esquinas: Cuadrilatero, tipo: TipoDocumento?, caras: [RectNorm]) {

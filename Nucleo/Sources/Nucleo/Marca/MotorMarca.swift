@@ -3,21 +3,14 @@ import CoreGraphics
 import CoreText
 import Foundation
 
-/// Fuentes que usa el núcleo para dibujar. Courier Prime la registra la app (y la extensión)
-/// para todo el proceso; si no está, se usa la del sistema y se sigue.
+/// Fuente de la marca de agua: la del sistema, en semigruesa.
 enum FuentesDibujo {
-    /// Tipografía de la marca de agua (DISENO 3).
-    static let marca = "CourierPrime-Bold"
-    /// Fuentes de iOS para las muestras: están siempre y sus medidas no cambian.
-    static let datos = "Menlo-Bold"
-    static let mrz = "Menlo-Regular"
-    static let rotulo = "Helvetica"
-    static let cabecera = "Helvetica-Bold"
-
-    static func fuente(_ nombre: String, tamano: CGFloat) -> CTFont {
-        let pedida = CTFontCreateWithName(nombre as CFString, tamano, nil)
-        if (CTFontCopyPostScriptName(pedida) as String) == nombre { return pedida }
-        return CTFontCreateUIFontForLanguage(.emphasizedSystem, tamano, nil) ?? pedida
+    static func marca(tamano: CGFloat) -> CTFont {
+        let base = CTFontCreateUIFontForLanguage(.system, tamano, nil) ?? CTFontCreateWithName("Helvetica" as CFString, tamano, nil)
+        let rasgos = [kCTFontWeightTrait: 0.3] as CFDictionary
+        let descriptor = CTFontDescriptorCreateCopyWithAttributes(
+            CTFontCopyFontDescriptor(base), [kCTFontTraitsAttribute: rasgos] as CFDictionary)
+        return CTFontCreateWithFontDescriptor(descriptor, tamano, nil)
     }
 
     /// Una línea de texto lista para dibujar con el color de relleno del contexto.
@@ -55,7 +48,7 @@ public enum MotorMarca {
         var salida = imagen
         let w = CGFloat(imagen.ancho), h = CGFloat(imagen.alto)
         let tamano = max(CGFloat(Double(imagen.ladoMenor) * fraccionLetra), 6)
-        let fuente = FuentesDibujo.fuente(FuentesDibujo.marca, tamano: tamano)
+        let fuente = FuentesDibujo.marca(tamano: tamano)
         let linea = FuentesDibujo.linea(texto, fuente: fuente)
         let anchoLinea = CGFloat(CTLineGetTypographicBounds(linea, nil, nil, nil))
         guard anchoLinea > 1 else { return imagen }

@@ -1,0 +1,652 @@
+{
+ "dniAnverso": [
+  {
+   "categoria": "numeroDocumento",
+   "x": 0.3925,
+   "y": 0.19125,
+   "ancho": 0.12294,
+   "alto": 0.0564,
+   "texto": "12345678Z"
+  },
+  {
+   "categoria": "numeroDocumento",
+   "x": 0.0125,
+   "y": 0.20525,
+   "ancho": 0.08663,
+   "alto": 0.03975,
+   "texto": "12345678Z"
+  },
+  {
+   "categoria": "foto",
+   "x": 0.018,
+   "y": 0.255,
+   "ancho": 0.365,
+   "alto": 0.7,
+   "texto": ""
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.3925,
+   "y": 0.29125,
+   "ancho": 0.22545,
+   "alto": 0.0564,
+   "texto": "EJEMPLO PRUEBA"
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.3925,
+   "y": 0.34765,
+   "ancho": 0.08593,
+   "alto": 0.0564,
+   "texto": "MARTA"
+  },
+  {
+   "categoria": "sexo",
+   "x": 0.3925,
+   "y": 0.51625,
+   "ancho": 0.01485,
+   "alto": 0.0564,
+   "texto": "F"
+  },
+  {
+   "categoria": "nacionalidad",
+   "x": 0.5125,
+   "y": 0.51625,
+   "ancho": 0.04862,
+   "alto": 0.0564,
+   "texto": "ESP"
+  },
+  {
+   "categoria": "fechaNacimiento",
+   "x": 0.7825,
+   "y": 0.51625,
+   "ancho": 0.1216,
+   "alto": 0.0564,
+   "texto": "01 01 1990"
+  },
+  {
+   "categoria": "fechaExpedicion",
+   "x": 0.3925,
+   "y": 0.61125,
+   "ancho": 0.11591,
+   "alto": 0.05375,
+   "texto": "02 02 2020"
+  },
+  {
+   "categoria": "fechaValidez",
+   "x": 0.5825,
+   "y": 0.61125,
+   "ancho": 0.11591,
+   "alto": 0.05375,
+   "texto": "03 03 2030"
+  },
+  {
+   "categoria": "numeroSoporte",
+   "x": 0.3925,
+   "y": 0.69625,
+   "ancho": 0.13369,
+   "alto": 0.0564,
+   "texto": "AAA000000"
+  },
+  {
+   "categoria": "numeroSoporte",
+   "x": 0.7675,
+   "y": 0.16125,
+   "ancho": 0.10998,
+   "alto": 0.04641,
+   "texto": "AAA000000"
+  },
+  {
+   "categoria": "firma",
+   "x": 0.42,
+   "y": 0.775,
+   "ancho": 0.33,
+   "alto": 0.135,
+   "texto": ""
+  },
+  {
+   "categoria": "can",
+   "x": 0.7775,
+   "y": 0.85125,
+   "ancho": 0.08107,
+   "alto": 0.0564,
+   "texto": "123456"
+  }
+ ],
+ "dniReverso": [
+  {
+   "categoria": "domicilio",
+   "x": 0.0425,
+   "y": 0.10125,
+   "ancho": 0.24705,
+   "alto": 0.0564,
+   "texto": "CALLE INVENTADA 1"
+  },
+  {
+   "categoria": "domicilio",
+   "x": 0.0425,
+   "y": 0.15765,
+   "ancho": 0.18768,
+   "alto": 0.0564,
+   "texto": "00000 NINGUNA"
+  },
+  {
+   "categoria": "lugarNacimiento",
+   "x": 0.2825,
+   "y": 0.33625,
+   "ancho": 0.19979,
+   "alto": 0.0564,
+   "texto": "NINGUNA PARTE"
+  },
+  {
+   "categoria": "padres",
+   "x": 0.2825,
+   "y": 0.51531,
+   "ancho": 0.13368,
+   "alto": 0.04969,
+   "texto": "ALEX Y CRIS"
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.61636,
+   "ancho": 0.92987,
+   "alto": 0.09075,
+   "texto": "IDESPAAA000000012345678Z<<<<<<"
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.73962,
+   "ancho": 0.92987,
+   "alto": 0.09075,
+   "texto": "9001011F3001019ESP<<<<<<<<<<<5"
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.86289,
+   "ancho": 0.92987,
+   "alto": 0.09075,
+   "texto": "EJEMPLO<PRUEBA<<MARTA<<<<<<<<<"
+  }
+ ],
+ "tieAnverso": [
+  {
+   "categoria": "numeroDocumento",
+   "x": 0.3725,
+   "y": 0.10125,
+   "ancho": 0.12563,
+   "alto": 0.0564,
+   "texto": "X1234567L"
+  },
+  {
+   "categoria": "numeroSoporte",
+   "x": 0.6925,
+   "y": 0.10125,
+   "ancho": 0.13369,
+   "alto": 0.0564,
+   "texto": "AAA000000"
+  },
+  {
+   "categoria": "foto",
+   "x": 0.04,
+   "y": 0.24,
+   "ancho": 0.29,
+   "alto": 0.6,
+   "texto": ""
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.3725,
+   "y": 0.22625,
+   "ancho": 0.22545,
+   "alto": 0.0564,
+   "texto": "EJEMPLO PRUEBA"
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.3725,
+   "y": 0.28265,
+   "ancho": 0.08593,
+   "alto": 0.0564,
+   "texto": "MARTA"
+  },
+  {
+   "categoria": "fechaValidez",
+   "x": 0.3725,
+   "y": 0.44625,
+   "ancho": 0.11591,
+   "alto": 0.05375,
+   "texto": "03 03 2030"
+  },
+  {
+   "categoria": "firma",
+   "x": 0.37,
+   "y": 0.56,
+   "ancho": 0.34,
+   "alto": 0.2,
+   "texto": ""
+  },
+  {
+   "categoria": "can",
+   "x": 0.7625,
+   "y": 0.89625,
+   "ancho": 0.08107,
+   "alto": 0.0564,
+   "texto": "123456"
+  }
+ ],
+ "tieReverso": [
+  {
+   "categoria": "domicilio",
+   "x": 0.0425,
+   "y": 0.10125,
+   "ancho": 0.24705,
+   "alto": 0.0564,
+   "texto": "CALLE INVENTADA 1"
+  },
+  {
+   "categoria": "domicilio",
+   "x": 0.0425,
+   "y": 0.15765,
+   "ancho": 0.18768,
+   "alto": 0.0564,
+   "texto": "00000 NINGUNA"
+  },
+  {
+   "categoria": "lugarNacimiento",
+   "x": 0.2825,
+   "y": 0.33625,
+   "ancho": 0.19979,
+   "alto": 0.0564,
+   "texto": "NINGUNA PARTE"
+  },
+  {
+   "categoria": "padres",
+   "x": 0.2825,
+   "y": 0.51531,
+   "ancho": 0.13368,
+   "alto": 0.04969,
+   "texto": "ALEX Y CRIS"
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.61636,
+   "ancho": 0.92987,
+   "alto": 0.09075,
+   "texto": "IRESPAAA0000000X1234567L<<<<<<"
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.73962,
+   "ancho": 0.92987,
+   "alto": 0.09075,
+   "texto": "9001011F3001019ESP<<<<<<<<<<<0"
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.86289,
+   "ancho": 0.92987,
+   "alto": 0.09075,
+   "texto": "EJEMPLO<PRUEBA<<MARTA<<<<<<<<<"
+  }
+ ],
+ "pasaporteES": [
+  {
+   "categoria": "numeroDocumento",
+   "x": 0.6625,
+   "y": 0.10031,
+   "ancho": 0.12852,
+   "alto": 0.04969,
+   "texto": "PAA000000"
+  },
+  {
+   "categoria": "foto",
+   "x": 0.02,
+   "y": 0.2,
+   "ancho": 0.31,
+   "alto": 0.52,
+   "texto": ""
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.3625,
+   "y": 0.20625,
+   "ancho": 0.25183,
+   "alto": 0.0564,
+   "texto": "EJEMPLO PRUEBA"
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.3625,
+   "y": 0.26265,
+   "ancho": 0.09599,
+   "alto": 0.0564,
+   "texto": "MARTA"
+  },
+  {
+   "categoria": "nacionalidad",
+   "x": 0.3625,
+   "y": 0.37362,
+   "ancho": 0.04467,
+   "alto": 0.04637,
+   "texto": "ESP"
+  },
+  {
+   "categoria": "fechaNacimiento",
+   "x": 0.3625,
+   "y": 0.47363,
+   "ancho": 0.1117,
+   "alto": 0.04637,
+   "texto": "01 01 1990"
+  },
+  {
+   "categoria": "lugarNacimiento",
+   "x": 0.6625,
+   "y": 0.47363,
+   "ancho": 0.18353,
+   "alto": 0.04637,
+   "texto": "NINGUNA PARTE"
+  },
+  {
+   "categoria": "fechaExpedicion",
+   "x": 0.3625,
+   "y": 0.57363,
+   "ancho": 0.1117,
+   "alto": 0.04638,
+   "texto": "02 02 2020"
+  },
+  {
+   "categoria": "fechaValidez",
+   "x": 0.6625,
+   "y": 0.57363,
+   "ancho": 0.1117,
+   "alto": 0.04638,
+   "texto": "03 03 2030"
+  },
+  {
+   "categoria": "firma",
+   "x": 0.36,
+   "y": 0.635,
+   "ancho": 0.34,
+   "alto": 0.09,
+   "texto": ""
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.78354,
+   "ancho": 0.92979,
+   "alto": 0.0554,
+   "texto": "P<ESPEJEMPLO<PRUEBA<<MARTA<<<<<<<<<<<<<<<<<<"
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.89706,
+   "ancho": 0.92979,
+   "alto": 0.0554,
+   "texto": "PAA0000005ESP9001011F3001019<<<<<<<<<<<<<<<6"
+  }
+ ],
+ "pasaporteGB": [
+  {
+   "categoria": "numeroDocumento",
+   "x": 0.6425,
+   "y": 0.12125,
+   "ancho": 0.13583,
+   "alto": 0.0564,
+   "texto": "123456789"
+  },
+  {
+   "categoria": "foto",
+   "x": 0.02,
+   "y": 0.185,
+   "ancho": 0.285,
+   "alto": 0.53,
+   "texto": ""
+  },
+  {
+   "categoria": "foto",
+   "x": 0.76,
+   "y": 0.185,
+   "ancho": 0.19,
+   "alto": 0.3,
+   "texto": ""
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.3125,
+   "y": 0.21625,
+   "ancho": 0.1131,
+   "alto": 0.0564,
+   "texto": "SAMPLE"
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.3125,
+   "y": 0.27265,
+   "ancho": 0.07238,
+   "alto": 0.0564,
+   "texto": "ALEX"
+  },
+  {
+   "categoria": "nacionalidad",
+   "x": 0.3125,
+   "y": 0.35694,
+   "ancho": 0.04605,
+   "alto": 0.04306,
+   "texto": "GBR"
+  },
+  {
+   "categoria": "fechaNacimiento",
+   "x": 0.3125,
+   "y": 0.4263,
+   "ancho": 0.11487,
+   "alto": 0.0477,
+   "texto": "01.01.1990"
+  },
+  {
+   "categoria": "sexo",
+   "x": 0.3125,
+   "y": 0.50028,
+   "ancho": 0.01286,
+   "alto": 0.04373,
+   "texto": "F"
+  },
+  {
+   "categoria": "lugarNacimiento",
+   "x": 0.3875,
+   "y": 0.50028,
+   "ancho": 0.10985,
+   "alto": 0.04373,
+   "texto": "NOWHERE"
+  },
+  {
+   "categoria": "fechaExpedicion",
+   "x": 0.3125,
+   "y": 0.57227,
+   "ancho": 0.10529,
+   "alto": 0.04373,
+   "texto": "02.02.2020"
+  },
+  {
+   "categoria": "fechaValidez",
+   "x": 0.3125,
+   "y": 0.64565,
+   "ancho": 0.12124,
+   "alto": 0.05035,
+   "texto": "03.03.2030"
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.78354,
+   "ancho": 0.92979,
+   "alto": 0.0554,
+   "texto": "P<GBRSAMPLE<<ALEX<<<<<<<<<<<<<<<<<<<<<<<<<<<"
+  },
+  {
+   "categoria": "mrz",
+   "x": 0.035,
+   "y": 0.89706,
+   "ancho": 0.92979,
+   "alto": 0.0554,
+   "texto": "1234567897GBR9001011F3001019<<<<<<<<<<<<<<<2"
+  }
+ ],
+ "permisoGBAnverso": [
+  {
+   "categoria": "foto",
+   "x": 0.04,
+   "y": 0.23,
+   "ancho": 0.235,
+   "alto": 0.445,
+   "texto": ""
+  },
+  {
+   "categoria": "foto",
+   "x": 0.045,
+   "y": 0.7,
+   "ancho": 0.225,
+   "alto": 0.235,
+   "texto": ""
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.2925,
+   "y": 0.18625,
+   "ancho": 0.10125,
+   "alto": 0.0564,
+   "texto": "SAMPLE"
+  },
+  {
+   "categoria": "nombre",
+   "x": 0.2925,
+   "y": 0.24265,
+   "ancho": 0.0648,
+   "alto": 0.0564,
+   "texto": "ALEX"
+  },
+  {
+   "categoria": "fechaNacimiento",
+   "x": 0.2925,
+   "y": 0.35755,
+   "ancho": 0.07427,
+   "alto": 0.03445,
+   "texto": "01.01.1990"
+  },
+  {
+   "categoria": "fechaExpedicion",
+   "x": 0.2925,
+   "y": 0.41255,
+   "ancho": 0.07427,
+   "alto": 0.03445,
+   "texto": "02.02.2020"
+  },
+  {
+   "categoria": "fechaValidez",
+   "x": 0.2925,
+   "y": 0.46755,
+   "ancho": 0.07427,
+   "alto": 0.03445,
+   "texto": "03.03.2030"
+  },
+  {
+   "categoria": "numeroDocumento",
+   "x": 0.2925,
+   "y": 0.52356,
+   "ancho": 0.15701,
+   "alto": 0.03644,
+   "texto": "SAMPL912345AS9ZZ"
+  },
+  {
+   "categoria": "firma",
+   "x": 0.33,
+   "y": 0.6,
+   "ancho": 0.4,
+   "alto": 0.12,
+   "texto": ""
+  },
+  {
+   "categoria": "domicilio",
+   "x": 0.2925,
+   "y": 0.75125,
+   "ancho": 0.24571,
+   "alto": 0.0564,
+   "texto": "1 INVENTED STREET"
+  },
+  {
+   "categoria": "domicilio",
+   "x": 0.2925,
+   "y": 0.80765,
+   "ancho": 0.24029,
+   "alto": 0.0564,
+   "texto": "NOWHERE ZZ99 9ZZ"
+  },
+  {
+   "categoria": "categoriasPermiso",
+   "x": 0.2925,
+   "y": 0.90694,
+   "ancho": 0.0783,
+   "alto": 0.04306,
+   "texto": "AM/B/BE"
+  }
+ ],
+ "permisoGBReverso": [
+  {
+   "categoria": "categoriasPermiso",
+   "x": 0.2625,
+   "y": 0.10125,
+   "ancho": 0.308,
+   "alto": 0.0564,
+   "texto": "AM  01.01.2010  03.03.2030"
+  },
+  {
+   "categoria": "categoriasPermiso",
+   "x": 0.2625,
+   "y": 0.15765,
+   "ancho": 0.29451,
+   "alto": 0.0564,
+   "texto": "B   01.01.2010  03.03.2030"
+  },
+  {
+   "categoria": "categoriasPermiso",
+   "x": 0.2625,
+   "y": 0.21405,
+   "ancho": 0.30396,
+   "alto": 0.0564,
+   "texto": "BE  01.01.2010  03.03.2030"
+  },
+  {
+   "categoria": "numeroSoporte",
+   "x": 0.7025,
+   "y": 0.91125,
+   "ancho": 0.13369,
+   "alto": 0.0564,
+   "texto": "AAA000000"
+  }
+ ],
+ "foto": [
+  {
+   "categoria": "matricula",
+   "x": 0.78542,
+   "y": 0.66081,
+   "ancho": 0.1672,
+   "alto": 0.0562,
+   "texto": "1234 BCD"
+  },
+  {
+   "categoria": "texto",
+   "x": 0.23565,
+   "y": 0.0368,
+   "ancho": 0.36556,
+   "alto": 0.0656,
+   "texto": "LIBRERIA ANTICUARIA"
+  }
+ ]
+}

@@ -15,7 +15,8 @@ let package = Package(
         .target(
             name: "Nucleo",
             resources: [
-                .process("Recursos/Datos")
+                .process("Recursos/Datos"),
+                .process("Recursos/Muestras")
             ],
             swiftSettings: [.enableExperimentalFeature("StrictConcurrency")]
         ),

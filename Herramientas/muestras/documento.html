@@ -1,0 +1,134 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Rotulo;font-weight:600;src:url(FUENTES/archivo-narrow/files/archivo-narrow-latin-600-normal.woff2)}
+@font-face{font-family:Rotulo;font-weight:700;src:url(FUENTES/archivo-narrow/files/archivo-narrow-latin-700-normal.woff2)}
+@font-face{font-family:Lectura;src:url(FUENTES/b612-mono/files/b612-mono-latin-400-normal.woff2)}
+@font-face{font-family:Rubrica;src:url(FUENTES/mrs-saint-delafield/files/mrs-saint-delafield-latin-400-normal.woff2)}
+html,body{margin:0;background:#fff}svg{display:block}
+</style><div id="hoja"></div>
+<script>
+const D = DATOS;
+const W = 1600, H = Math.round(W / D.proporcion), NS = 'http://www.w3.org/2000/svg';
+const T = D.tema, campos = [];
+const caja = document.getElementById('hoja');
+const svg = document.createElementNS(NS, 'svg');
+svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+caja.appendChild(svg);
+function el(nombre, at, padre = svg, texto) {
+  const e = document.createElementNS(NS, nombre);
+  for (const k in at) e.setAttribute(k, at[k]);
+  if (texto !== undefined) e.textContent = texto;
+  padre.appendChild(e); return e;
+}
+const defs = el('defs', {});
+function degradado(id, tonos, giro) {
+  const g = el('linearGradient', {id, gradientTransform: `rotate(${giro} .5 .5)`}, defs);
+  tonos.forEach((c, i) => el('stop', {offset: i / (tonos.length - 1), 'stop-color': c}, g));
+}
+degradado('papel', T.papel, 18); degradado('tinta', T.tinta, 0);
+el('rect', {width: W, height: H, fill: 'url(#papel)'});
+
+// Guilloque: haces de curvas finas con impresión en iris. Solo líneas, como un fondo de seguridad.
+const fondo = el('g', {fill: 'none', stroke: 'url(#tinta)', 'stroke-width': 1.1, opacity: .42});
+// El degradado en coordenadas de la hoja, no de cada curva.
+document.getElementById('tinta').setAttribute('gradientUnits', 'userSpaceOnUse');
+document.getElementById('tinta').setAttribute('x1', 0); document.getElementById('tinta').setAttribute('x2', W);
+for (let i = 0; i < 54; i++) {
+  let d = '';
+  for (let x = -10; x <= W + 10; x += 8) {
+    const u = x / W * Math.PI * 2, f = i / 54 * Math.PI * 2;
+    const y = H * (i + .5) / 54 + Math.sin(u * 3 + f * 2) * 19 + Math.sin(u * 7 - f) * 7;
+    d += (d ? 'L' : 'M') + x + ' ' + y.toFixed(1);
+  }
+  el('path', {d}, fondo);
+}
+function roseta(cx, cy, R, petalos, vueltas, opacidad) {
+  const g = el('g', {fill: 'none', stroke: 'url(#tinta)', 'stroke-width': 1.2, opacity: opacidad});
+  for (let k = 0; k < vueltas; k++) {
+    let d = '';
+    for (let a = 0; a <= 360; a += 1) {
+      const t = a * Math.PI / 180;
+      const r = R * (.34 + .66 * k / vueltas) * (1 + .13 * Math.sin(petalos * t + k * .10) + .05 * Math.sin(petalos * 2 * t - k * .07));
+      d += (d ? 'L' : 'M') + (cx + r * Math.cos(t)).toFixed(1) + ' ' + (cy + r * Math.sin(t)).toFixed(1);
+    }
+    el('path', {d: d + 'Z'}, g);
+  }
+}
+roseta(W * T.roseta[0], H * T.roseta[1], H * .40, 14, 26, .5);
+
+// «MUESTRA» sobreimpreso, grande, detrás de los datos.
+el('text', {x: W * .985, y: H * T.sobre, 'text-anchor': 'end', 'font-family': 'Rotulo', 'font-weight': 700, 'font-size': H * .30,
+            textLength: W * .60, lengthAdjust: 'spacingAndGlyphs', fill: T.fuerte, opacity: .13}, svg, 'MUESTRA');
+
+// Banda de cabecera y microtexto en los bordes.
+el('rect', {width: W, height: H * .052, fill: T.fuerte});
+el('text', {x: W * .02, y: H * .0385, 'font-family': 'Rotulo', 'font-weight': 700, 'font-size': H * .034, fill: '#fff'}, svg, D.cabecera[0]);
+el('text', {x: W * .98, y: H * .0385, 'text-anchor': 'end', 'font-family': 'Rotulo', 'font-weight': 600, 'font-size': H * .028, fill: '#fff'}, svg, D.cabecera[1]);
+const micro = D.micro.repeat(30);
+el('text', {x: 4, y: H * .052 + 9, 'font-family': 'Rotulo', 'font-weight': 600, 'font-size': 7.5, fill: T.fuerte, opacity: .8}, svg, micro);
+
+const medir = (texto, familia, peso, tam) => {
+  const t = el('text', {'font-family': familia, 'font-weight': peso, 'font-size': tam, style: 'white-space:pre', x: 0, y: 0}, svg, texto);
+  const a = t.getComputedTextLength(); t.remove(); return a;
+};
+function linea(texto, familia, peso, tam, x, y, color, extra = {}) {
+  // (x, y) es la esquina superior izquierda de una caja de 1,2 cuerpos de alto.
+  const t = el('text', {'font-family': familia, 'font-weight': peso, 'font-size': tam, style: 'white-space:pre', x, y: y + tam * .95, fill: color, ...extra}, svg, texto);
+  return {x: x / W, y: y / H, ancho: t.getComputedTextLength() / W, alto: tam * 1.2 / H};
+}
+let fotos = 0;
+function retrato(x, y, w, h) {
+  const segunda = fotos++ > 0;
+  if (D.foto) {
+    const id = 'velo' + fotos, m = el('mask', {id}, defs);
+    const f = el('filter', {id: 'b' + fotos, x: '-20%', y: '-20%', width: '140%', height: '140%'}, defs);
+    el('feGaussianBlur', {stdDeviation: w * (segunda ? .06 : .018)}, f);
+    el('rect', {x: x + w * .04, y: y + h * .03, width: w * .92, height: h * .94, rx: w * .03, fill: '#fff', filter: `url(#b${fotos})`}, m);
+    el('image', {href: D.foto, x, y, width: w, height: h, preserveAspectRatio: 'xMidYMid slice', mask: `url(#${id})`,
+                 opacity: segunda ? .55 : .94, style: 'mix-blend-mode:multiply'});
+  } else {
+    el('rect', {x: x + w * .02, y: y + h * .015, width: w * .96, height: h * .97, fill: '#fff', opacity: .55, stroke: T.fuerte, 'stroke-width': 1.5});
+    el('text', {x: x + w / 2, y: y + h / 2 + w * .06, 'text-anchor': 'middle', 'font-family': 'Rotulo', 'font-weight': 600, 'font-size': w * .15, fill: T.fuerte, opacity: .75}, svg, 'FOTO');
+  }
+}
+function dibujar() {
+  for (const c of D.campos) {
+    const x = c.x * W, w = c.ancho * W;
+    // Nada se imprime debajo de la cabecera.
+    const y = c.categoria === 'foto' ? c.y * H : Math.max(c.y * H, H * .075), h = (c.y + c.alto) * H - y;
+    if (c.categoria === 'foto') {
+      retrato(x, y, w, h);
+      campos.push({categoria: 'foto', x: c.x, y: c.y, ancho: c.ancho, alto: c.alto, texto: ''});
+    } else if (c.categoria === 'firma') {
+      let tam = h * .92; const a = medir(D.firma, 'Rubrica', 400, tam);
+      if (a > w * .86) tam *= w * .86 / a;
+      el('text', {x: x + w * .07, y: y + h * .66, 'font-family': 'Rubrica', 'font-size': tam, fill: '#1d2a5c', stroke: '#1d2a5c', 'stroke-width': 1.6}, svg, D.firma);
+      campos.push({categoria: 'firma', x: c.x, y: c.y, ancho: c.ancho, alto: c.alto, texto: ''});
+    } else if (c.categoria === 'mrz') {
+      const largo = Math.max(...c.lineas.map(s => s.length)), n = c.lineas.length;
+      el('rect', {x, y, width: w, height: h, fill: '#fff', opacity: .82});
+      const uno = medir('M'.repeat(largo), 'Lectura', 400, 100) / 100;
+      const tam = Math.min(w * .93 / uno, h / (n * 1.45)), salto = h * .86 / n, sx = x + (w - uno * tam) / 2;
+      c.lineas.forEach((s, i) => {
+        const r = linea(s, 'Lectura', 400, tam, sx, y + h * .07 + salto * i + (salto - tam * 1.2) / 2, '#16181c');
+        campos.push({categoria: 'mrz', ...r, texto: s});
+      });
+    } else if (c.lineas.length) {
+      const tr = Math.min(H * .021, h * .27);
+      linea(c.rotulo, 'Rotulo', 600, tr, x + 4, y + 1, T.fuerte);
+      const libre = h - tr * 1.25;
+      let tam = Math.min(H * .047, libre / (c.lineas.length * 1.2));
+      for (const s of c.lineas) { const a = medir(s, 'Rotulo', 700, tam); if (a > w - 8) tam *= (w - 8) / a; }
+      c.lineas.forEach((s, i) => {
+        const r = linea(s, 'Rotulo', 700, tam, x + 4, y + tr * 1.25 + i * tam * 1.2, '#15181d');
+        campos.push({categoria: c.categoria, ...r, texto: s});
+      });
+    }
+  }
+}
+Promise.all(['600 20px Rotulo', '700 20px Rotulo', '20px Lectura', '20px Rubrica'].map(f => document.fonts.load(f))).then(() => {
+  dibujar();
+  document.body.dataset.campos = JSON.stringify({ancho: W, alto: H, campos});
+  document.title = 'listo';
+});
+</script>

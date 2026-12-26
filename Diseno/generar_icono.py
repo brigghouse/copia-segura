@@ -1,67 +1,44 @@
 #!/usr/bin/env python3
-"""Genera los SVG del icono de Trasluz (obra propia, sin recursos de terceros).
+"""Genera el icono de la app en sus tres apariencias y lo copia al catálogo.
 
-Uso:  python3 generar_icono.py <carpeta de salida>
-PNG:  rsvg-convert -w 1024 -h 1024 icono.svg -o tmp.png  y aplanar a RGB (sin alfa).
+Uso: python3 Diseno/generar_icono.py   (necesita rsvg-convert y Pillow)
+La persona es el glifo «user» (relleno) de Phosphor Icons, licencia MIT. La tarjeta y las dos
+barras son geometría propia.
 """
-import sys
+import os, subprocess
+from PIL import Image
 
-W = 1024
-CW = 720
-CH = round(CW / 1.586)            # tarjeta ID-1 (ISO/IEC 7810): 85,60 x 53,98 mm
-CX = (W - CW) // 2
-CY = (W - CH) // 2
-CR = 27                           # 3,18 mm / 85,60 mm * 720
-PITCH = 112                       # separacion entre renglones de la marca
-STROKE = 34                       # grosor de cada renglon; giro de -30 grados
-BAR = (CX + 60, CY + 78, 372, 88)                     # campo tapado
-L1 = (CX + 60, CY + 78 + 88 + 52, 300, 34)
-L2 = (CX + 60, CY + 78 + 88 + 52 + 34 + 40, 216, 34)
-PH = (CX + CW - 60 - 168, CY + 78, 168, 214)          # hueco de la foto
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CATALOGO = os.path.join(AQUI, "..", "Trasluz", "Recursos", "Assets.xcassets", "AppIcon.appiconset")
+# Phosphor Icons 2, «user-fill», lienzo de 256.
+PERSONA = "M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z"
 
-
-def rect(t, fill, rx=0):
-    x, y, w, h = t
-    r = f' rx="{rx}"' if rx else ''
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}"{r} fill="{fill}"/>'
+VARIANTES = {
+    "icono": dict(arriba="#3E70E6", abajo="#1E4CB6", tarjeta="#FFFFFF", persona="#2A5AC8", dato="#B9C8EE", tapado="#0E0F12"),
+    "icono-oscuro": dict(arriba="#22262F", abajo="#101216", tarjeta="#7FA3FA", persona="#17307A", dato="#4E74D6", tapado="#07080B"),
+    "icono-tintado": dict(arriba="#1C1C1C", abajo="#000000", tarjeta="#F2F2F2", persona="#4A4A4A", dato="#A8A8A8", tapado="#000000"),
+}
+DESTINO = {"icono": "AppIcon-1024.png", "icono-oscuro": "AppIcon-1024-oscuro.png", "icono-tintado": "AppIcon-1024-tintado.png"}
 
 
 def svg(v):
-    lines = ''.join(
-        f'<rect x="-400" y="{y}" width="1824" height="{STROKE}"/>'
-        for y in range(-400 + (PITCH - STROKE) // 2, 1424, PITCH))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
-<title>Trasluz</title>
-<desc>Icono de Trasluz. Una tarjeta con un campo tapado, cruzada por los renglones diagonales (-30 grados) de la marca de agua, que siguen fuera de ella como se ve un papel al trasluz. Obra propia, sin recursos de terceros.</desc>
-<defs>
-<g id="renglones" transform="rotate(-30 512 512)">{lines}</g>
-<clipPath id="tarjeta"><rect x="{CX}" y="{CY}" width="{CW}" height="{CH}" rx="{CR}"/></clipPath>
-<clipPath id="barra"><rect x="{BAR[0]}" y="{BAR[1]}" width="{BAR[2]}" height="{BAR[3]}"/></clipPath>
-</defs>
-<rect width="1024" height="1024" fill="{v['fondo']}"/>
-<use xlink:href="#renglones" fill="{v['renglonFondo']}"/>
-<rect x="{CX}" y="{CY}" width="{CW}" height="{CH}" rx="{CR}" fill="{v['tarjeta']}"/>
-{rect(PH, v['foto'], 6)}
-{rect(L1, v['linea'])}
-{rect(L2, v['linea'])}
-<g clip-path="url(#tarjeta)"><use xlink:href="#renglones" fill="{v['renglonTarjeta']}" fill-opacity="{v['opTarjeta']}"/></g>
-{rect(BAR, v['barra'])}
-<g clip-path="url(#barra)"><use xlink:href="#renglones" fill="{v['renglonBarra']}" fill-opacity="{v['opBarra']}"/></g>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{v['arriba']}"/><stop offset="1" stop-color="{v['abajo']}"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="url(#f)"/>
+<rect x="152" y="252" width="720" height="520" rx="76" fill="{v['tarjeta']}"/>
+<path transform="translate(202 372) scale(1.12)" d="{PERSONA}" fill="{v['persona']}"/>
+<rect x="524" y="396" width="276" height="92" rx="18" fill="{v['tapado']}"/>
+<rect x="524" y="548" width="188" height="68" rx="34" fill="{v['dato']}"/>
 </svg>
 '''
 
 
-VARIANTES = {
-    'icono': dict(fondo='#6A2A8C', renglonFondo='#8246A3', tarjeta='#FAFBF8', foto='#DFE3DC', linea='#B4BAB1',
-                  renglonTarjeta='#6A2A8C', opTarjeta='0.20', barra='#0A0A0B', renglonBarra='#FFFFFF', opBarra='0.30'),
-    'icono-oscuro': dict(fondo='#241030', renglonFondo='#3A1C4C', tarjeta='#E7E2EC', foto='#C4BFCB', linea='#9D97A6',
-                         renglonTarjeta='#6A2A8C', opTarjeta='0.26', barra='#0A0A0B', renglonBarra='#FFFFFF', opBarra='0.30'),
-    'icono-tintado': dict(fondo='#101010', renglonFondo='#262626', tarjeta='#E6E6E6', foto='#BDBDBD', linea='#9A9A9A',
-                          renglonTarjeta='#000000', opTarjeta='0.16', barra='#3A3A3A', renglonBarra='#FFFFFF', opBarra='0.30'),
-}
-
-if __name__ == '__main__':
-    out = sys.argv[1]
-    for nombre, v in VARIANTES.items():
-        with open(f'{out}/{nombre}.svg', 'w', newline='\n') as f:
-            f.write(svg(v))
+for nombre, v in VARIANTES.items():
+    ruta = os.path.join(AQUI, nombre + ".svg")
+    with open(ruta, "w", encoding="utf-8", newline="\n") as f:
+        f.write(svg(v))
+    png = os.path.join(AQUI, DESTINO[nombre])
+    subprocess.run(["rsvg-convert", "-w", "1024", "-h", "1024", ruta, "-o", png], check=True)
+    imagen = Image.open(png).convert("RGB")  # Apple no admite canal alfa.
+    imagen.save(png)
+    imagen.save(os.path.join(CATALOGO, DESTINO[nombre]))

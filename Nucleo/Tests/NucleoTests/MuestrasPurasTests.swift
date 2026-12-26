@@ -24,14 +24,37 @@ final class MuestrasPurasTests: XCTestCase {
         XCTAssertTrue(Analizadores.casa(DatosMuestra.pasaporteGB, .pasaporteGB))
         XCTAssertTrue(Analizadores.casa(DatosMuestra.matriculaES, .matriculaES))
         XCTAssertTrue(Analizadores.casa(DatosMuestra.matriculaGB, .matriculaGB))
-        XCTAssertEqual(Muestra.todas.count, 9)
-        XCTAssertEqual(Set(Muestra.todas.map { $0.id }).count, 9)
+        XCTAssertEqual(Muestra.todas.count, VerdadMuestras.hayFoto ? 9 : 8)
+        XCTAssertEqual(Set(Muestra.todas.map { $0.id }).count, Muestra.todas.count)
         // Todo campo de texto de cada plantilla tiene valor de muestra.
         for plantilla in Catalogo.plantillas {
             for campo in plantilla.campos where ![.foto, .firma, .mrz, .codigoBarras].contains(campo.categoria) {
                 XCTAssertFalse(DatosMuestra.valor(campo.categoria, tipo: plantilla.tipo).lineas.isEmpty, campo.id)
             }
         }
+    }
+
+    /// Lo impreso en las imágenes es lo que dicen los datos inventados, campo a campo.
+    func testLasImagenesLlevanLosDatosInventados() {
+        for plantilla in TipoDocumento.allCases.compactMap({ Catalogo.plantilla($0) }) {
+            let campos = VerdadMuestras.campos(.documento(plantilla.tipo))
+            XCTAssertFalse(campos.isEmpty, "\(plantilla.tipo)")
+            for categoria in Set(plantilla.campos.map(\.categoria)) {
+                let textos = Set(campos.filter { $0.categoria == categoria && !$0.texto.isEmpty }.map(\.texto))
+                let esperado = categoria == .mrz ? DatosMuestra.mrz(plantilla.tipo) : DatosMuestra.valor(categoria, tipo: plantilla.tipo).lineas
+                XCTAssertEqual(textos, Set(esperado), "\(plantilla.tipo) \(categoria)")
+            }
+        }
+    }
+
+    func testReconoceElTipoPorLoQueLee() {
+        for tipo in TipoDocumento.allCases where tipo != .otro && tipo != .permisoGBReverso {
+            let textos = VerdadMuestras.campos(.documento(tipo)).filter { !$0.texto.isEmpty }
+                .map { TextoDetectado(texto: $0.texto, rect: $0.rect) }
+            XCTAssertEqual(Zonificador.tipoProbable(deteccion: Deteccion(textos: textos)), tipo)
+        }
+        XCTAssertNil(Zonificador.tipoProbable(deteccion: .vacia))
+        XCTAssertNil(Zonificador.tipoProbable(deteccion: Deteccion(textos: [TextoDetectado(texto: "Factura 1234", rect: .completo)])))
     }
 
     func testMetadatosSensibles() {

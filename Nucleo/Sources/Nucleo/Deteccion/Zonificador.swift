@@ -23,6 +23,26 @@ public enum Zonificador {
         return abs(proporcion / plantilla.proporcion - 1) <= 0.06
     }
 
+    /// Qué documento parece, por lo que se lee en él. `nil` si nada lo dice con claridad: entonces
+    /// no se adivina y decide la persona.
+    public static func tipoProbable(deteccion: Deteccion) -> TipoDocumento? {
+        let textos = deteccion.textos
+        if let mrz = Analizadores.mrz(en: textos)?.texto {
+            let lineas = mrz.split(separator: "\n").map(String.init)
+            func empieza(_ prefijos: [String]) -> Bool { lineas.contains { linea in prefijos.contains { linea.hasPrefix($0) } } }
+            if empieza(["P<ESP", "PAESP", "PEESP"]) { return .pasaporteES }
+            if empieza(["P<GBR", "PPGBR"]) { return .pasaporteGB }
+            if empieza(["IDESP"]) { return .dniReverso }
+            if empieza(["IRESP", "IXESP", "I<ESP"]) { return .tieReverso }
+            return nil
+        }
+        if !Analizadores.buscar(.permisoGB, en: textos).isEmpty { return .permisoGBAnverso }
+        // La tarjeta de extranjero lleva NIE; el DNI, número con letra y ningún NIE.
+        if !Analizadores.buscar(.nie, en: textos).isEmpty { return .tieAnverso }
+        if !Analizadores.buscar(.dni, en: textos).isEmpty { return .dniAnverso }
+        return nil
+    }
+
     /// Zonas de un documento: plantilla del tipo, corregida con lo leído por el OCR, más las
     /// caras y los códigos de barras. `finalidad` decide cuáles salen activas. Si el tipo tiene
     /// varios modelos se usa el que mejor casa con lo leído.

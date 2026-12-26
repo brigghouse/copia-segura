@@ -88,17 +88,23 @@ final class DeteccionRealTests: XCTestCase {
     }
 
     func testConversionDeCoordenadasDeVision() async throws {
-        // Un texto grande en el cuarto superior izquierdo: su caja debe caer ahí (origen arriba).
-        let muestra = GeneradorMuestras.generar(.foto)
+        // Un dato del tercio superior: la caja leída debe caer ahí (origen arriba).
+        let muestra = GeneradorMuestras.generar(.documento(.pasaporteES))
         let deteccion = try await leer(muestra.imagen)
-        let cartel = try XCTUnwrap(muestra.campos.first { $0.texto.hasPrefix("PANADERIA") })
-        guard let leido = deteccion.textos.first(where: { Analizadores.aparece("PANADERIA", en: $0.texto) }) else {
-            throw XCTSkip("El OCR no leyó el cartel: \(deteccion.textos.map { $0.texto })")
+        let numero = try XCTUnwrap(muestra.campos.first { $0.categoria == .numeroDocumento })
+        guard let leido = deteccion.textos.first(where: { Analizadores.compacto($0.texto) == numero.texto }) else {
+            throw XCTSkip("El OCR no leyó el número: \(deteccion.textos.map { $0.texto })")
         }
-        XCTAssertNotNil(leido.rect.interseccion(cartel.rect), "\(leido.rect) frente a \(cartel.rect)")
-        XCTAssertEqual(leido.rect.centro.y, cartel.rect.centro.y, accuracy: 0.05)
-        let matriculas = Analizadores.matriculas(en: deteccion.textos)
-        print("SONDA_VISION foto matriculas=\(matriculas.map { $0.texto }) caras=\(deteccion.caras.count) textos=\(deteccion.textos.map { $0.texto })")
+        XCTAssertNotNil(leido.rect.interseccion(numero.rect), "\(leido.rect) frente a \(numero.rect)")
+        XCTAssertEqual(leido.rect.centro.y, numero.rect.centro.y, accuracy: 0.03)
+    }
+
+    /// Con la foto de muestra real: ¿lee Vision la matrícula? No bloquea: el dato queda en el registro.
+    func testMatriculaDeLaFotoDeMuestra() async throws {
+        try XCTSkipUnless(VerdadMuestras.hayFoto, "La foto de muestra no viaja en este paquete")
+        let foto = GeneradorMuestras.generar(.foto)
+        let deteccion = try await leer(foto.imagen)
+        print("SONDA_VISION foto matriculas=\(Analizadores.matriculas(en: deteccion.textos).map { $0.texto }) textos=\(deteccion.textos.map { $0.texto })")
     }
 }
 #endif
