@@ -104,6 +104,7 @@ struct InicioView: View {
                 }, alCancelar: { origen = nil })
             }
             .presentationDetents(tamano.isAccessibilitySize ? [.large] : [.medium, .large])
+            .presentationBackground(Color(.systemGroupedBackground))
         }
         .fullScreenCover(item: $flujo, onDismiss: { Task { await estado.recargar() } }) { FlujoView(modelo: $0) }
         .sheet(isPresented: $verAjustes, onDismiss: { Task { await estado.prepararEjemplo() } }) { AjustesView() }

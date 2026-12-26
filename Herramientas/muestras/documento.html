@@ -74,7 +74,7 @@ const medir = (texto, familia, peso, tam) => {
 function linea(texto, familia, peso, tam, x, y, color, extra = {}) {
   // (x, y) es la esquina superior izquierda de una caja de 1,2 cuerpos de alto.
   const t = el('text', {'font-family': familia, 'font-weight': peso, 'font-size': tam, style: 'white-space:pre', x, y: y + tam * .95, fill: color, ...extra}, svg, texto);
-  return {x: x / W, y: y / H, ancho: t.getComputedTextLength() / W, alto: tam * 1.2 / H};
+  return {x: x / W, y: y / H, ancho: t.getComputedTextLength() / W, alto: tam * 1.18 / H};
 }
 let fotos = 0;
 function retrato(x, y, w, h) {

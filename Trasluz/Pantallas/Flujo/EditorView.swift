@@ -199,7 +199,7 @@ struct EditorView: View {
                               identificador: "todas.\(origen.rawValue)")
                 }
                 ForEach(Array(propias.enumerated()), id: \.element.id) { indice, zona in
-                    FilaCampo(nombre: propias.count == 1 ? zona.campo.nombre : "\(zona.campo.nombre) \(indice + 1)", tapado: enlace(zona.id),
+                    FilaCampo(nombre: propias.count == 1 && origen != .texto ? zona.campo.nombre : "\(zona.campo.nombre) \(indice + 1)", tapado: enlace(zona.id),
                               identificador: origen == .manual ? "campo.manual" : "campo.\(origen.rawValue).\(indice + 1)")
                 }
             } header: {
@@ -217,6 +217,7 @@ struct EditorView: View {
         Section {
             if modelo.modo == .foto {
                 Toggle(L("Añadir marca de agua"), isOn: $modelo.conMarca)
+                    .tint(Tema.relleno)
                     .accessibilityIdentifier("marca.activar")
                 if modelo.conMarca {
                     CampoDestinatario(texto: $modelo.destinatario, recientes: Prefs.recientes)
@@ -229,6 +230,7 @@ struct EditorView: View {
                 .accessibilityIdentifier("marca.intensidad")
             }
             Toggle(L("Blanco y negro"), isOn: $modelo.grises)
+                .tint(Tema.relleno)
                 .accessibilityIdentifier("marca.grises")
         } header: {
             Text(L("Marca de agua")).textCase(nil)

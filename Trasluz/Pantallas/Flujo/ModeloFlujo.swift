@@ -286,6 +286,7 @@ final class ModeloFlujo: Identifiable {
     }
 
     func cambiar(proposito nuevo: Proposito) {
+        guard nuevo != proposito else { return }
         proposito = nuevo
         guard !zonas.isEmpty else { return }
         anotarCambio()

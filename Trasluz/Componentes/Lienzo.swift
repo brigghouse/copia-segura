@@ -1,3 +1,4 @@
+import Nucleo
 import SwiftUI
 import UIKit
 
@@ -19,12 +20,12 @@ struct MarcaPrevia: View {
     var body: some View {
         Canvas { contexto, tamano in
             let lado = min(tamano.width, tamano.height)
-            let cuerpo = max(lado * 0.026, 5)
+            let cuerpo = max(lado * MotorMarca.fraccionLetra, 5)
             let fuente = Font.system(size: cuerpo, weight: .semibold)
             let claro = contexto.resolve(Text(texto + "   ·   ").font(fuente).foregroundStyle(Color.white.opacity(opacidad)))
             let oscuro = contexto.resolve(Text(texto + "   ·   ").font(fuente).foregroundStyle(Color.black.opacity(opacidad)))
             let ancho = max(claro.measure(in: CGSize(width: 10_000, height: 100)).width, 10)
-            let renglon = cuerpo * 3.2
+            let renglon = cuerpo * MotorMarca.interlinea
             let diagonal = hypot(tamano.width, tamano.height)
             let borde = max(cuerpo * 0.06, 0.5)
             contexto.translateBy(x: tamano.width / 2, y: tamano.height / 2)
@@ -143,8 +144,7 @@ struct Lienzo: View {
             if zona.activa {
                 Rectangle().fill(Color.black)
             } else {
-                Rectangle().fill(Tema.sobreImagen.opacity(0.10))
-                Rectangle().strokeBorder(Tema.sobreImagen.opacity(0.75), lineWidth: 1)
+                Rectangle().strokeBorder(Tema.sobreImagen.opacity(0.7), lineWidth: 1)
             }
             if elegida {
                 Rectangle().strokeBorder(Tema.sobreImagen, lineWidth: 2)

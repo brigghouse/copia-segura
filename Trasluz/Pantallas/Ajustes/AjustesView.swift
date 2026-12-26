@@ -43,6 +43,7 @@ struct AjustesView: View {
                 }
                 Section {
                     Toggle(L("Bloquear con Face ID o código"), isOn: $bloqueo)
+                        .tint(Tema.relleno)
                         .accessibilityIdentifier("ajustes.bloqueo")
                     Button(L("Borrar todos los datos"), role: .destructive) { confirmarBorrado = true }
                         .accessibilityIdentifier("ajustes.borrarTodo")

@@ -58,6 +58,15 @@ enum ModoPrueba {
         return nil
     }
 
+    /// Escena que ve la cámara propia cuando no hay cámara. El detector de bordes es el de verdad.
+    static var escenaCamara: Data? {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["TRASLUZ_ESCENA_CAMARA"].flatMap { FileManager.default.contents(atPath: $0) }
+        #else
+        return nil
+        #endif
+    }
+
     #if DEBUG
     static func preparar() {
         let argumentos = ProcessInfo.processInfo.arguments

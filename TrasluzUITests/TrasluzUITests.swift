@@ -98,7 +98,7 @@ final class TrasluzUITests: XCTestCase {
         pulsar(app, "ajustes.ayuda")
         sleep(1)
         captura("03-ayuda")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars["Ayuda y fuentes"].buttons.firstMatch.tap()
         pulsar(app, "ajustes.licencias")
         sleep(1)
         captura("04-licencias")
@@ -349,5 +349,25 @@ final class TrasluzUITests: XCTestCase {
         escanear.tap()
         pulsar(app, "camara.cerrar")
         XCTAssertTrue(elemento(app, "origen.fototeca").waitForExistence(timeout: 30))
+    }
+
+    /// La cámara propia con una escena fija: ve el borde, dispara y llega al editor ya recta.
+    @MainActor
+    func testCamaraPropiaConUnaEscena() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-pruebasInterfaz", "-reiniciar", "-AppleLanguages", "(es)", "-AppleLocale", "es_ES"]
+        app.launchEnvironment["TRASLUZ_ESCENA_CAMARA"] = try XCTUnwrap(
+            Bundle(for: TrasluzUITests.self).url(forResource: "documento-inclinado", withExtension: "jpg")).path
+        app.launch()
+        pulsar(app, "inicio.documento", espera: 60)
+        pulsar(app, "origen.escanear")
+        let vista = elemento(app, "camara.vista")
+        XCTAssertTrue(vista.waitForExistence(timeout: 30))
+        XCTAssertEqual(vista.value as? String, "Documento a la vista")
+        sleep(1)
+        captura("80-camara")
+        pulsar(app, "camara.disparo")
+        esperarActivo(app.buttons["editor.recortar"], 180)
+        captura("81-camara-editor")
     }
 }

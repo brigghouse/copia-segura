@@ -210,7 +210,7 @@ struct CompartirView: View {
                     .scaledToFit()
                     .comoTarjeta(radio: 6)
                     .frame(maxWidth: .infinity, maxHeight: 280)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowInsets(EdgeInsets(top: 6, leading: 2, bottom: 14, trailing: 2))
                     .listRowBackground(Color.clear)
                     .accessibilityHidden(true)
             }
@@ -220,8 +220,10 @@ struct CompartirView: View {
             Section {
                 Toggle(modelo.caras.isEmpty ? L("Sin caras a la vista") : L("Tapar caras (%lld)", modelo.caras.count), isOn: $modelo.taparCaras)
                     .disabled(modelo.caras.isEmpty)
+                    .tint(Tema.relleno)
                     .accessibilityIdentifier("compartir.caras")
                 Toggle(L("Marca de agua"), isOn: $modelo.conMarca)
+                    .tint(Tema.relleno)
                     .accessibilityIdentifier("compartir.marca")
                 if modelo.conMarca { CampoDestinatario(texto: $modelo.destinatario) }
                 LineaInforme(estado: .bien, rotulo: L("Metadatos"), valor: L("Se quitan al compartir"), identificador: "compartir.metadatos")

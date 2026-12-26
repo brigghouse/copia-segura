@@ -17,9 +17,19 @@ final class ModeloCamara {
     var automatico = true { didSet { sesion?.ponerAutomatico(automatico) } }
     private(set) var sesion: SesionCamara?
     var alHacerFoto: (Data) -> Void = { _ in }
+    /// Solo en pruebas: imagen fija en lugar de la cámara.
+    private(set) var escena: UIImage?
 
     func empezar() async {
         guard sesion == nil else { return }
+        if let datos = ModoPrueba.escenaCamara, let imagen = UIImage(data: datos), let cg = imagen.cgImage {
+            escena = imagen
+            fotograma = imagen.size
+            borde = DetectorVision.borde(en: cg)
+            progreso = 0.6
+            estado = .lista
+            return
+        }
         let permiso = AVCaptureDevice.authorizationStatus(for: .video)
         var concedido = permiso == .authorized
         if permiso == .notDetermined { concedido = await AVCaptureDevice.requestAccess(for: .video) }
@@ -42,6 +52,10 @@ final class ModeloCamara {
     func disparar() {
         guard !disparando else { return }
         disparando = true
+        if let datos = ModoPrueba.escenaCamara, escena != nil {
+            alHacerFoto(datos)
+            return
+        }
         sesion?.disparar()
     }
 
@@ -104,9 +118,15 @@ struct CamaraView: View {
 
     @ViewBuilder
     private var visor: some View {
-        if let sesion = modelo.sesion?.sesion {
+        if modelo.escena != nil || modelo.sesion != nil {
             GeometryReader { geometria in
-                VistaPrevia(sesion: sesion)
+                Group {
+                    if let escena = modelo.escena {
+                        Image(uiImage: escena).resizable().scaledToFill().frame(width: geometria.size.width, height: geometria.size.height)
+                    } else if let sesion = modelo.sesion?.sesion {
+                        VistaPrevia(sesion: sesion)
+                    }
+                }
                     .overlay {
                         if let borde = modelo.borde {
                             let trazo = trazado(borde, en: geometria.size)

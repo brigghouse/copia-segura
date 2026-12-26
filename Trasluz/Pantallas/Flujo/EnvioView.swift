@@ -25,12 +25,13 @@ struct EnvioView: View {
             }
             Section {
                 vistaImagen
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowInsets(EdgeInsets(top: 6, leading: 2, bottom: 14, trailing: 2))
                     .listRowBackground(Color.clear)
             }
             if aprobado, modelo.requiereRevision {
                 Section {
                     Toggle(L("La he mirado: todo lo que quería tapar está en negro"), isOn: $modelo.revisada)
+                        .tint(Tema.relleno)
                         .accessibilityIdentifier("envio.revisada")
                 } footer: {
                     Text(L("La app no puede saber si queda algo a la vista. Amplía la copia y mírala entera antes de enviarla."))
@@ -64,6 +65,7 @@ struct EnvioView: View {
             if !modelo.destinatarioLimpio.isEmpty {
                 Section {
                     Toggle(L("Apuntar a quién se la doy"), isOn: $modelo.apuntar)
+                        .tint(Tema.relleno)
                         .accessibilityIdentifier("registro.apuntar")
                     if modelo.apuntar {
                         Picker(L("Avisarme para pedir el borrado"), selection: $modelo.mesesAviso) {
@@ -100,10 +102,8 @@ struct EnvioView: View {
                         .botonPrincipal()
                         .accessibilityIdentifier("envio.volver")
                 } else {
-                    Button {
+                    Button(L("Compartir")) {
                         if ModoPrueba.activo { terminar() } else { verCompartir = true }
-                    } label: {
-                        Label(L("Compartir"), systemImage: "square.and.arrow.up").labelStyle(.titleAndIcon)
                     }
                     .botonPrincipal()
                     .disabled(!modelo.puedeSalir)
@@ -191,6 +191,9 @@ struct EnvioView: View {
             lista.append(LineaInforme(estado: .bien, rotulo: L("Marca de agua"), valor: L("Cubre toda la imagen. Código %@", modelo.codigo), identificador: "informe.marca"))
         case false?:
             lista.append(LineaInforme(estado: .fallo, rotulo: L("Marca de agua"), valor: L("No cubre toda la imagen."), identificador: "informe.marca"))
+        case nil where modelo.modo == .foto:
+            // En una foto la marca es opcional: que no la lleve no es un aviso.
+            break
         case nil:
             lista.append(LineaInforme(estado: .reserva, rotulo: L("Marca de agua"), valor: L("Sin marca de agua"), identificador: "informe.marca"))
         }

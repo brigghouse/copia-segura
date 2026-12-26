@@ -15,9 +15,9 @@ extension View {
     @ViewBuilder
     func botonPrincipal() -> some View {
         if #available(iOS 26.0, *) {
-            buttonStyle(.glassProminent).tint(Tema.relleno)
+            foregroundStyle(.white).buttonStyle(.glassProminent).tint(Tema.relleno)
         } else {
-            buttonStyle(.borderedProminent).tint(Tema.relleno)
+            foregroundStyle(.white).buttonStyle(.borderedProminent).tint(Tema.relleno)
         }
     }
 

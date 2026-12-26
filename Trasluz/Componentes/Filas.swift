@@ -73,6 +73,7 @@ struct FilaCampo: View {
                 }
             }
         }
+        .tint(Tema.relleno)
         .accessibilityLabel(detalle.map { "\(nombre), \($0)" } ?? nombre)
         .accessibilityValue(tapado ? L("tapado") : L("a la vista"))
         .accessibilityIdentifier(identificador)

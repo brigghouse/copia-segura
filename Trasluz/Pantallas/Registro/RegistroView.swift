@@ -3,6 +3,7 @@ import UIKit
 
 /// Una copia entregada, en la lista de Inicio.
 struct FilaApunte: View {
+    @Environment(\.dynamicTypeSize) private var tamano
     let apunte: Apunte
 
     var body: some View {
@@ -10,11 +11,14 @@ struct FilaApunte: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(apunte.destinatario.isEmpty ? L("Sin destinatario") : apunte.destinatario)
                 Text(detalle).font(.subheadline).foregroundStyle(.secondary)
+                if tamano.isAccessibilitySize {
+                    Text(Fechas.corta(apunte.fecha)).font(.subheadline).foregroundStyle(.secondary)
+                }
             }
         } icon: {
             Image(systemName: apunte.esDocumento ? "person.text.rectangle" : "photo")
         }
-        .badge(Text(Fechas.diaYMes(apunte.fecha)))
+        .badge(tamano.isAccessibilitySize ? nil : Text(Fechas.diaYMes(apunte.fecha)))
         .accessibilityElement(children: .combine)
     }
 
@@ -28,6 +32,7 @@ struct FilaApunte: View {
 struct DetalleView: View {
     @Environment(EstadoApp.self) private var estado
     @Environment(\.dismiss) private var cerrar
+    @Environment(\.dynamicTypeSize) private var tamano
     let id: UUID
     @State private var confirmarEliminar = false
     @State private var copiado = false
@@ -98,7 +103,7 @@ struct DetalleView: View {
     }
 
     private func dato(_ rotulo: String, _ valor: String) -> some View {
-        LabeledContent(rotulo) { Text(valor).multilineTextAlignment(.trailing) }
+        LabeledContent(rotulo) { Text(valor).multilineTextAlignment(tamano.isAccessibilitySize ? .leading : .trailing) }
     }
 
     private func guardarNotas() {

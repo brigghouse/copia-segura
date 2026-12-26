@@ -22,7 +22,7 @@ struct OrigenView: View {
 
     /// Hay cámara de documentos del sistema o, si no, cualquier cámara de vídeo.
     private var hayCamara: Bool {
-        modelo.modo == .documento && (VNDocumentCameraViewController.isSupported || AVCaptureDevice.default(for: .video) != nil)
+        modelo.modo == .documento && (VNDocumentCameraViewController.isSupported || AVCaptureDevice.default(for: .video) != nil || ModoPrueba.escenaCamara != nil)
     }
 
     private var muestras: [MuestraInfo] {
@@ -126,7 +126,7 @@ struct OrigenView: View {
     private func fila(_ titulo: String, _ simbolo: String, id: String, accion: @escaping () -> Void) -> some View {
         Button(action: accion) {
             Label {
-                Text(titulo).foregroundStyle(.primary)
+                Text(titulo).foregroundStyle(Color.primary)
             } icon: {
                 Image(systemName: simbolo)
             }
