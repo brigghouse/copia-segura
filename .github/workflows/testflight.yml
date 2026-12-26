@@ -189,6 +189,8 @@ jobs:
           exigir "El identificador de la app" "$(leer "$app" CFBundleIdentifier)" "$BUNDLE_ID"
           exigir "La versión" "$(leer "$app" CFBundleShortVersionString)" "$VERSION"
           exigir "La compilación" "$(leer "$app" CFBundleVersion)" "$COMPILACION"
+          # XcodeGen pone iPhone y iPad en cada target si no se le dice otra cosa.
+          exigir "Los dispositivos (1 es solo iPhone)" "$(leer "$app" UIDeviceFamily | tr -dc 0-9)" "1"
           exigir "ITSAppUsesNonExemptEncryption" "$(leer "$app" ITSAppUsesNonExemptEncryption)" "false"
           if [ -z "$(leer "$app" CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName)" ]; then
             echo "::error::La app no lleva icono (falta AppIcon en el catálogo o ASSETCATALOG_COMPILER_APPICON_NAME)"
