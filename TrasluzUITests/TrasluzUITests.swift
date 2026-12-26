@@ -58,8 +58,12 @@ final class TrasluzUITests: XCTestCase {
         XCTAssertTrue(marca.waitForExistence(timeout: 10))
         var intentos = 0
         while !marca.isHittable, intentos < 5 { app.swipeUp(); intentos += 1 }
-        // El interruptor está en el extremo derecho de la fila.
-        marca.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        // El interruptor está en el extremo derecho de la fila. Con el simulador recién arrancado, la
+        // lista puede moverse mientras llega el informe y el toque se pierde: se repite si no ha entrado.
+        for _ in 0..<4 where marca.value as? String != "1" {
+            marca.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            sleep(2)
+        }
         esperarActivo(compartir, 10)
     }
 
