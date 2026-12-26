@@ -292,6 +292,8 @@ protocol Motor: Sendable {
     func propositos(region: String) -> [Proposito]
     /// `false` si la imagen no tiene la forma de ese documento: encuadre o tipo equivocados.
     func formaEsperada(_ imagen: CGImage, clase: ClaseDocumento) -> Bool
+    /// Qué documento parece por lo que se lee, o `nil` si no está claro.
+    func claseProbable(en carga: Entrada) async -> ClaseDocumento?
     func zonasDocumento(en carga: Entrada, clase: ClaseDocumento) async -> [ZonaLienzo]
     func zonasFoto(en carga: Entrada) async -> [ZonaLienzo]
     /// Solo caras (para la extensión de compartir, que no lee texto).
@@ -306,7 +308,6 @@ protocol Motor: Sendable {
     func sinMetadatos(_ archivos: [URL]) -> Bool
     /// Vuelve a leer los archivos: todas las caras, no solo la última.
     func comprobar(archivos: [URL], paginas: [PaginaCopia], formato: FormatoCopia, ladoMayor: Int) async -> InformeSalida
-    func guardarEnFotos(_ archivos: [URL]) async -> Bool
     func limpiarTemporales()
     // Registro
     func apuntes() async -> [Apunte]

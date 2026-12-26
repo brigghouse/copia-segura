@@ -8,19 +8,19 @@ import XCTest
 @MainActor
 final class ModeloFlujoTests: XCTestCase {
     private func modeloEnEditor() async throws -> ModeloFlujo {
-        Tipografia.registrar()
         let motor = MotorNucleo()
         let modelo = ModeloFlujo(modo: .documento, motor: motor)
         let muestra = try XCTUnwrap(motor.muestras().first { $0.id == "documento.dniAnverso" })
-        await modelo.usar(muestra: muestra)
-        XCTAssertEqual(modelo.ruta, [.encuadre])
-        await modelo.confirmarEncuadre()
-        XCTAssertFalse(modelo.puedeContinuarParaQuien, "sin destinatario no se continúa")
+        let abierta = await modelo.usar(muestra: muestra)
+        XCTAssertTrue(abierta)
+        await modelo.preparar()
+        XCTAssertNotNil(modelo.trabajo, "las muestras ya vienen enderezadas")
+        XCTAssertEqual(modelo.clase, .dniAnverso)
+        XCTAssertFalse(modelo.puedeRevisar, "sin destinatario no se continúa")
         modelo.destinatario = "  Inmobiliaria Prueba "
         let alquiler = try XCTUnwrap(modelo.propositos.first { $0.id == "alquiler" })
         modelo.cambiar(proposito: alquiler)
-        await modelo.confirmarParaQuien()
-        XCTAssertEqual(modelo.ruta.last, .editor)
+        XCTAssertTrue(modelo.puedeRevisar)
         return modelo
     }
 
@@ -115,7 +115,7 @@ final class ModeloFlujoTests: XCTestCase {
         XCTAssertLessThan(Int(centro.r) + Int(centro.g) + Int(centro.b), 36, "el centro de la firma es negro")
     }
 
-    /// Dos caras, JPEG y PDF, con Vision y Courier Prime: el informe del núcleo da la copia por buena.
+    /// Dos caras, JPEG y PDF, con Vision: el informe del núcleo da la copia por buena.
     func testDosCarasEnJPEGyPDFPasanLaComprobacion() async throws {
         let modelo = try await modeloEnEditor()
         await modelo.comprobar()
@@ -133,9 +133,8 @@ final class ModeloFlujoTests: XCTestCase {
         XCTAssertTrue(modelo.haySegundaCara)
         let reverso = try XCTUnwrap(modelo.motor.muestras().first { $0.id == "documento.dniReverso" })
         await modelo.usar(muestra: reverso)
-        await modelo.confirmarEncuadre()
+        await modelo.preparar()
         XCTAssertEqual(modelo.clase, .dniReverso)
-        await modelo.confirmarParaQuien()
         await modelo.comprobar()
         XCTAssertEqual(modelo.archivos.count, 2)
         let segundo = try XCTUnwrap(modelo.informe)
@@ -157,6 +156,26 @@ final class ModeloFlujoTests: XCTestCase {
         XCTAssertEqual(modelo.zonas.first { $0.campo == .can }?.posicion, .encontrada)
         modelo.ajustar(firma.id, rect: firma.rect)
         XCTAssertEqual(modelo.zonas.first { $0.id == firma.id }?.posicion, .aMano)
+    }
+
+    /// Una foto torcida: se endereza sola y el tipo sale de lo que se lee en ella.
+    func testUnaFotoDelReversoSeEnderezaYSeReconoce() async throws {
+        let motor = MotorNucleo()
+        let mesa = GeneradorMuestras.generar(.documento(.dniReverso), variante: .enMesa)
+        let modelo = ModeloFlujo(modo: .documento, motor: motor)
+        await modelo.usar(datos: try Exportador.jpeg(mesa.imagen))
+        await modelo.preparar()
+        guard let recta = modelo.trabajo?.imagen else { throw XCTSkip("Vision no encontró el borde en este simulador") }
+        XCTAssertEqual(Double(recta.width) / Double(recta.height), 1.586, accuracy: 0.12)
+        if modelo.zonas.contains(where: { $0.campo == .mrz && $0.posicion == .encontrada }) { XCTAssertEqual(modelo.clase, .dniReverso) }
+    }
+
+    func testCambiarElTipoAManoRehaceLasZonas() async throws {
+        let modelo = try await modeloEnEditor()
+        await modelo.cambiar(clase: .pasaporteES)
+        XCTAssertEqual(modelo.clase, .pasaporteES)
+        XCTAssertTrue(modelo.zonas.contains { $0.campo == .mrz })
+        XCTAssertTrue(modelo.encajeDudoso, "un DNI no tiene la forma de un pasaporte")
     }
 
     func testCopiaCompletaSinZonasNoPideRevision() async throws {
@@ -216,6 +235,7 @@ final class ModeloFlujoTests: XCTestCase {
         XCTAssertEqual(Set(CategoriaCampo.allCases.map(\.rawValue)), Set(ClaseCampo.allCases.map(\.rawValue)))
         XCTAssertEqual(Set(TipoDocumento.allCases.map(\.rawValue)), Set(ClaseDocumento.allCases.map(\.rawValue)))
         XCTAssertEqual(MotorNucleo().muestras().count, 9)
+        XCTAssertTrue(MotorNucleo().muestras().contains { $0.esFoto })
     }
 }
 

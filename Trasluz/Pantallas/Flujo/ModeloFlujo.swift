@@ -8,7 +8,7 @@ import Observation
 @Observable
 final class ModeloFlujo: Identifiable {
     enum Modo: Sendable { case documento, foto }
-    enum Paso: Hashable, Sendable { case muestras, encuadre, paraQuien, editor, envio }
+    enum Paso: Hashable, Sendable { case envio }
 
     let id = UUID()
     let modo: Modo
@@ -20,14 +20,19 @@ final class ModeloFlujo: Identifiable {
     var cargando = false
     var errorOrigen: String?
     private(set) var original: Entrada?
+    /// Cuántas imágenes se han abierto en este flujo: cambia una vez por imagen.
+    private(set) var aperturas = 0
 
     // Encuadre
     var cuadro: Cuadro = .porDefecto
-    private(set) var esquinasHalladas = true
-    private(set) var imagenEncuadre: CGImage?
+    private(set) var preparando = false
+    /// Ya se han buscado los bordes de la imagen actual.
+    private(set) var bordesBuscados = false
 
     // Para quién
-    var clase: ClaseDocumento = .dniAnverso
+    private(set) var clase: ClaseDocumento = .dniAnverso
+    /// La eligió la persona o la dice la muestra: lo leído ya no la cambia.
+    private var claseFijada = false
     private(set) var propositos: [Proposito] = []
     var proposito: Proposito?
     var destinatario = ""
@@ -53,6 +58,9 @@ final class ModeloFlujo: Identifiable {
     private(set) var imagenSinMarca: CGImage?
     private(set) var informe: InformeSalida?
     private(set) var archivos: [URL] = []
+    // Registro
+    var apuntar = true
+    var mesesAviso = 0
     private(set) var comprobando = false
     /// La persona dice que ha mirado la copia final. Ninguna detección es segura: sin esto no se
     /// puede sacar de la app una copia con zonas tapadas.
@@ -71,29 +79,15 @@ final class ModeloFlujo: Identifiable {
         self.proposito = modo == .documento ? lista.first : nil
     }
 
-    // MARK: Pasos
-
-    var totalPasos: Int { modo == .documento ? 5 : 3 }
-
-    func numero(de paso: Paso?) -> Int {
-        switch (modo, paso) {
-        case (_, nil), (_, .muestras?): return 1
-        case (.documento, .encuadre?): return 2
-        case (.documento, .paraQuien?): return 3
-        case (.documento, .editor?): return 4
-        case (.documento, .envio?): return 5
-        case (.foto, .editor?): return 2
-        case (.foto, _): return 3
-        }
-    }
-
     // MARK: Origen
 
-    func usar(muestra: MuestraInfo) async {
+    @discardableResult
+    func usar(muestra: MuestraInfo) async -> Bool {
         await cargar { try await self.motor.cargarMuestra(muestra) }
     }
 
-    func usar(datos: Data, esPDF: Bool = false) async {
+    @discardableResult
+    func usar(datos: Data, esPDF: Bool = false) async -> Bool {
         await cargar { try await self.motor.cargar(datos: datos, esPDF: esPDF) }
     }
 
@@ -101,72 +95,89 @@ final class ModeloFlujo: Identifiable {
         errorOrigen = L("No he podido abrir esa imagen. Prueba con otra o con otro formato.")
     }
 
-    private func cargar(_ accion: @escaping () async throws -> Entrada) async {
-        guard !cargando else { return }
+    /// Abre la imagen. El resto (bordes, lectura) lo hace `preparar()`, ya con la pantalla puesta.
+    private func cargar(_ accion: @escaping () async throws -> Entrada) async -> Bool {
+        guard !cargando else { return false }
         cargando = true
         errorOrigen = nil
         defer { cargando = false }
         do {
             let entrada = try await accion()
-            original = entrada
-            if let sugerida = entrada.claseSugerida { clase = sugerida }
-            if modo == .documento {
-                imagenEncuadre = entrada.imagen
-                if entrada.muestra != nil {
-                    // Las muestras ya vienen enderezadas.
-                    cuadro = .completo
-                    esquinasHalladas = true
-                } else if let hallado = await motor.esquinas(en: entrada.imagen) {
-                    cuadro = hallado
-                    esquinasHalladas = true
-                } else {
-                    cuadro = .porDefecto
-                    esquinasHalladas = false
-                }
-                ruta = [.encuadre]
-            } else {
-                trabajo = entrada
-                ruta = [.editor]
-                await analizar()
+            trabajo = nil
+            zonas = []
+            claseFijada = false
+            bordesBuscados = false
+            if let sugerida = entrada.claseSugerida {
+                clase = sugerida
+                claseFijada = true
             }
+            original = entrada
+            aperturas += 1
+            return true
         } catch ErrorMotor.pdfProtegido {
             errorOrigen = L("Ese PDF está protegido con contraseña. Quítale la protección o usa una imagen.")
         } catch {
             falloDeLectura()
         }
+        return false
     }
 
     // MARK: Encuadre
 
-    func girar() async {
-        guard let imagen = imagenEncuadre, let entrada = original else { return }
-        let girada = await motor.girar(imagen)
-        imagenEncuadre = girada
-        original = Entrada(imagen: girada, metadatos: entrada.metadatos, muestra: nil, claseSugerida: entrada.claseSugerida)
-        let halladas = await motor.esquinas(en: girada)
-        cuadro = halladas ?? .porDefecto
-        esquinasHalladas = halladas != nil
+    /// Busca los bordes y endereza. Si no los encuentra, `trabajo` se queda vacío y la pantalla
+    /// pide ajustar las esquinas.
+    func preparar() async {
+        guard let entrada = original, trabajo == nil, !preparando else { return }
+        preparando = true
+        defer {
+            preparando = false
+            bordesBuscados = true
+        }
+        if modo == .foto || entrada.muestra != nil {
+            cuadro = .completo
+            trabajo = entrada
+        } else if let hallado = await motor.esquinas(en: entrada.imagen) {
+            cuadro = hallado
+            let recta = await motor.enderezar(entrada.imagen, cuadro: hallado)
+            // Por si se cerró el flujo mientras tanto.
+            guard original != nil else { return }
+            trabajo = Entrada(imagen: recta, metadatos: entrada.metadatos, muestra: nil, claseSugerida: nil)
+        } else {
+            cuadro = .porDefecto
+            return
+        }
+        await analizar()
     }
 
-    func confirmarEncuadre() async {
-        guard let imagen = imagenEncuadre, let entrada = original, !cargando else { return }
-        cargando = true
-        defer { cargando = false }
-        let recta = await motor.enderezar(imagen, cuadro: cuadro)
-        trabajo = Entrada(imagen: recta, metadatos: entrada.metadatos, // Con otro encuadre, lo que se sabe de la muestra ya no coincide: se lee de verdad.
-                          muestra: cuadro == .completo ? entrada.muestra : nil, claseSugerida: entrada.claseSugerida)
+    /// Encuadre puesto a mano. Con otro encuadre, lo que se sabe de la muestra ya no coincide:
+    /// se lee de verdad.
+    func encuadrar(_ imagen: CGImage, cuadro nuevo: Cuadro) async {
+        guard let entrada = original else { return }
+        let igual = imagen === entrada.imagen
+        if igual, nuevo == cuadro, trabajo != nil { return }
+        cuadro = nuevo
+        let muestra = igual && nuevo == .completo ? entrada.muestra : nil
+        original = Entrada(imagen: imagen, metadatos: entrada.metadatos, muestra: igual ? entrada.muestra : nil, claseSugerida: entrada.claseSugerida)
+        let recta = await motor.enderezar(imagen, cuadro: nuevo)
+        guard original != nil else { return }
         zonas = []
-        ruta.append(.paraQuien)
+        trabajo = Entrada(imagen: recta, metadatos: entrada.metadatos, muestra: muestra, claseSugerida: entrada.claseSugerida)
+        await analizar()
     }
 
     // MARK: Para quién
 
     var destinatarioLimpio: String { destinatario.trimmingCharacters(in: .whitespacesAndNewlines) }
-    var puedeContinuarParaQuien: Bool { !destinatarioLimpio.isEmpty && proposito != nil }
 
-    func confirmarParaQuien() async {
-        guard puedeContinuarParaQuien else { return }
-        ruta.append(.editor)
+    /// En un documento hace falta decir para quién es; en una foto, solo si lleva marca.
+    var puedeRevisar: Bool {
+        trabajo != nil && !analizando && !comprobando && !(conMarca && destinatarioLimpio.isEmpty)
+    }
+
+    func cambiar(clase nueva: ClaseDocumento) async {
+        guard nueva != clase else { return }
+        clase = nueva
+        claseFijada = true
         await analizar()
     }
 
@@ -179,11 +190,13 @@ final class ModeloFlujo: Identifiable {
         let manuales = zonas.filter { $0.origen == .manual }
         var nuevas: [ZonaLienzo]
         if modo == .documento {
+            if !claseFijada, let probable = await motor.claseProbable(en: trabajo) { clase = probable }
             nuevas = await motor.zonasDocumento(en: trabajo, clase: clase)
             aplicarProposito(a: &nuevas)
         } else {
             nuevas = await motor.zonasFoto(en: trabajo)
         }
+        guard self.trabajo != nil else { return }
         zonas = nuevas + manuales
         pilaDeshacer = []
         pilaRehacer = []
@@ -350,7 +363,6 @@ final class ModeloFlujo: Identifiable {
         tapadoPrevio.formUnion(zonas.filter(\.activa).map(\.campo))
         original = nil
         trabajo = nil
-        imagenEncuadre = nil
         imagenFinal = nil
         imagenSinMarca = nil
         informe = nil
@@ -362,18 +374,21 @@ final class ModeloFlujo: Identifiable {
         ruta = []
     }
 
-    func apunte(notas: String, aviso: Date?) -> Apunte {
-        Apunte(fecha: fecha, esDocumento: modo == .documento, documento: modo == .documento ? clase : nil,
+    /// Sin destinatario (una foto sin marca) no hay nada que apuntar.
+    var seApunta: Bool { apuntar && !destinatarioLimpio.isEmpty }
+
+    func apunte() -> Apunte {
+        let aviso = mesesAviso > 0 ? Calendar.current.date(byAdding: .month, value: mesesAviso, to: Date()) : nil
+        return Apunte(fecha: fecha, esDocumento: modo == .documento, documento: modo == .documento ? clase : nil,
                destinatario: destinatarioLimpio, finalidad: proposito.map(\.nombre) ?? "", codigo: codigo,
                tapado: camposTapados, grises: grises, formato: formato, borradoPedido: nil, avisoBorrado: aviso,
-               notas: String(notas.prefix(280)))
+               notas: "")
     }
 
     /// Suelta imágenes y borra los temporales. Se llama al cerrar el flujo, se termine o no.
     func cerrar() {
         original = nil
         trabajo = nil
-        imagenEncuadre = nil
         imagenFinal = nil
         imagenSinMarca = nil
         carasPrevias = []

@@ -1,5 +1,6 @@
 #if canImport(Vision) && canImport(CoreGraphics)
 import CoreGraphics
+import CoreVideo
 import Foundation
 import Vision
 
@@ -60,17 +61,33 @@ public struct DetectorVision: Detector {
             let q = Self.cuadrilatero(observacion)
             if q.esBordeCreible(proporcionDeLaImagen: imagen.proporcion) { return q }
         }
+        return Self.borde(manejador, proporcion: imagen.proporcion)
+    }
+
+    /// Borde de un documento en un fotograma de la cámara. `nil` si no hay ninguno creíble.
+    public static func borde(en fotograma: CVPixelBuffer) -> Cuadrilatero? {
+        let alto = CVPixelBufferGetHeight(fotograma)
+        guard alto > 0 else { return nil }
+        return borde(VNImageRequestHandler(cvPixelBuffer: fotograma, options: [:]),
+                     proporcion: Double(CVPixelBufferGetWidth(fotograma)) / Double(alto))
+    }
+
+    /// Lo mismo sobre una imagen suelta.
+    public static func borde(en imagen: CGImage) -> Cuadrilatero? {
+        guard imagen.height > 0 else { return nil }
+        return borde(VNImageRequestHandler(cgImage: imagen, options: [:]), proporcion: Double(imagen.width) / Double(imagen.height))
+    }
+
+    private static func borde(_ manejador: VNImageRequestHandler, proporcion: Double) -> Cuadrilatero? {
         let rectangulos = VNDetectRectanglesRequest()
         rectangulos.minimumConfidence = 0.6
         rectangulos.minimumAspectRatio = 0.3
         rectangulos.maximumObservations = 5
         rectangulos.minimumSize = 0.3
-        if (try? manejador.perform([rectangulos])) != nil, let observaciones = rectangulos.results {
-            return observaciones.map(Self.cuadrilatero)
-                .filter { $0.esBordeCreible(proporcionDeLaImagen: imagen.proporcion) }
-                .max { $0.superficie < $1.superficie }
-        }
-        return nil
+        guard (try? manejador.perform([rectangulos])) != nil, let observaciones = rectangulos.results else { return nil }
+        return observaciones.map(cuadrilatero)
+            .filter { $0.esBordeCreible(proporcionDeLaImagen: proporcion) }
+            .max { $0.superficie < $1.superficie }
     }
 
     static func cuadrilatero(_ o: VNRectangleObservation) -> Cuadrilatero {

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Marco «aspect fit» centrado de una imagen dentro de un tamaño, con margen.
-func marcoAjustado(imagen: CGSize, en tamano: CGSize, margen: CGFloat = 12) -> CGRect {
+func marcoAjustado(imagen: CGSize, en tamano: CGSize, margen: CGFloat = 16) -> CGRect {
     let disponible = CGSize(width: max(tamano.width - margen * 2, 1), height: max(tamano.height - margen * 2, 1))
     guard imagen.width > 0, imagen.height > 0 else { return CGRect(origin: .zero, size: tamano) }
     let escala = min(disponible.width / imagen.width, disponible.height / imagen.height)
@@ -20,7 +20,7 @@ struct MarcaPrevia: View {
         Canvas { contexto, tamano in
             let lado = min(tamano.width, tamano.height)
             let cuerpo = max(lado * 0.026, 5)
-            let fuente = Font.custom(Tipografia.negrita, fixedSize: cuerpo)
+            let fuente = Font.system(size: cuerpo, weight: .semibold)
             let claro = contexto.resolve(Text(texto + "   ·   ").font(fuente).foregroundStyle(Color.white.opacity(opacidad)))
             let oscuro = contexto.resolve(Text(texto + "   ·   ").font(fuente).foregroundStyle(Color.black.opacity(opacidad)))
             let ancho = max(claro.measure(in: CGSize(width: 10_000, height: 100)).width, 10)
@@ -74,7 +74,7 @@ struct Lienzo: View {
         GeometryReader { geometria in
             let marco = marcoAjustado(imagen: CGSize(width: imagen.width, height: imagen.height), en: geometria.size)
             ZStack(alignment: .topLeading) {
-                Tema.Color.hundido
+                Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture { seleccion = nil }
                     .accessibilityHidden(true)
@@ -98,6 +98,7 @@ struct Lienzo: View {
                     }
                 }
                 .frame(width: marco.width, height: marco.height, alignment: .topLeading)
+                .background(Color.white.shadow(.drop(color: .black.opacity(0.18), radius: 9, y: 4)))
                 .offset(x: marco.minX, y: marco.minY)
                 .scaleEffect(escala, anchor: .center)
                 .offset(desplazamiento)
@@ -140,13 +141,13 @@ struct Lienzo: View {
         let elegida = zona.id == seleccion
         ZStack {
             if zona.activa {
-                Rectangle().fill(Tema.Color.tachado)
+                Rectangle().fill(Color.black)
             } else {
-                Rectangle().strokeBorder(Color.black, style: StrokeStyle(lineWidth: 3.5, dash: [6, 4]))
-                Rectangle().strokeBorder(Color.white, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])).padding(1)
+                Rectangle().fill(Tema.sobreImagen.opacity(0.10))
+                Rectangle().strokeBorder(Tema.sobreImagen.opacity(0.75), lineWidth: 1)
             }
             if elegida {
-                Rectangle().strokeBorder(Tema.Color.seleccion, lineWidth: 2)
+                Rectangle().strokeBorder(Tema.sobreImagen, lineWidth: 2)
             }
         }
         .animation(sinMovimiento ? nil : .easeOut(duration: 0.12), value: zona.activa)
@@ -201,11 +202,12 @@ struct Lienzo: View {
         ForEach(0..<4, id: \.self) { esquina in
             let izquierda = esquina == 0 || esquina == 3
             let arriba = esquina == 0 || esquina == 1
-            Rectangle()
-                .fill(Tema.Color.seleccion)
-                .overlay(Rectangle().strokeBorder(Color.black, lineWidth: 1))
-                .frame(width: 12, height: 12)
-                .frame(width: Tema.Medida.toque, height: Tema.Medida.toque)
+            Circle()
+                .fill(Tema.sobreImagen)
+                .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
+                .frame(width: 14, height: 14)
+                .shadow(color: .black.opacity(0.25), radius: 1.5)
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 1)
@@ -236,11 +238,11 @@ struct Lienzo: View {
                 alEliminar(zona.id)
             } label: {
                 Image(systemName: "trash")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Color.black)
-                    .frame(width: 32, height: 32)
-                    .background(Tema.Color.seleccion, in: RoundedRectangle(cornerRadius: Tema.Medida.radioControl))
-                    .frame(width: Tema.Medida.toque, height: Tema.Medida.toque)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(Color.red, in: Circle())
+                    .frame(width: 44, height: 44)
             }
             .position(x: caja.midX, y: min(caja.maxY + 26, marco.maxY - 22))
             .accessibilityLabel(L("Eliminar zona"))

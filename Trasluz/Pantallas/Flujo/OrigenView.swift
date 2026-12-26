@@ -1,61 +1,95 @@
+import AVFoundation
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 import VisionKit
 
-/// P2 · Origen: de dónde viene la imagen.
+/// De dónde viene la imagen, y las muestras para probar sin enseñar nada propio.
 struct OrigenView: View {
     let modelo: ModeloFlujo
+    let alAbrir: () -> Void
+    let alCancelar: () -> Void
     @State private var eleccionFoto: PhotosPickerItem?
     @State private var verFototeca = false
     @State private var verArchivos = false
-    @State private var verEscaner = false
+    @State private var verCamara = false
+    @State private var miniaturas: [String: CGImage] = [:]
+
+    private var titulo: String {
+        if modelo.haySegundaCara { return L("Otra cara") }
+        return modelo.modo == .documento ? L("Documento") : L("Foto")
+    }
+
+    /// Hay cámara de documentos del sistema o, si no, cualquier cámara de vídeo.
+    private var hayCamara: Bool {
+        modelo.modo == .documento && (VNDocumentCameraViewController.isSupported || AVCaptureDevice.default(for: .video) != nil)
+    }
+
+    private var muestras: [MuestraInfo] {
+        let region = Prefs.region
+        let lista = modelo.motor.muestras().filter { modelo.modo == .foto ? $0.esFoto : !$0.esFoto }
+        let propias = lista.filter { ($0.clase?.esBritanica ?? false) == (region == "GB") }
+        return propias + lista.filter { !propias.contains($0) }
+    }
 
     var body: some View {
-        PasoFlujo(modelo: modelo, paso: nil, nombre: L("Origen"),
-                  titulo: modelo.haySegundaCara ? L("Añade la otra cara") : L("¿De dónde viene la imagen?")) {
-            VStack(alignment: .leading, spacing: 12) {
-                if let error = modelo.errorOrigen {
-                    Aviso(clase: .fallo, texto: error, identificador: "origen.error")
+        List {
+            if let error = modelo.errorOrigen {
+                Section { Aviso(clase: .fallo, texto: error, identificador: "origen.error") }
+            }
+            Section {
+                if hayCamara {
+                    fila(L("Escanear"), "doc.viewfinder", id: "origen.escanear") { verCamara = true }
                 }
-                if modelo.cargando {
-                    CargaBarra(texto: L("Abriendo la imagen…")).padding(.vertical, 8)
-                }
-                if VNDocumentCameraViewController.isSupported, modelo.modo == .documento {
-                    FilaAccion(icono: "doc.viewfinder", titulo: L("Escanear con la cámara"),
-                               pie: L("Detecta los bordes del documento.")) { verEscaner = true }
-                        .accessibilityIdentifier("origen.escanear")
-                }
-                FilaAccion(icono: "photo.on.rectangle", titulo: L("Elegir de la fototeca"),
-                           pie: L("Trasluz solo recibe la foto que elijas.")) { verFototeca = true }
-                    .accessibilityIdentifier("origen.fototeca")
-                FilaAccion(icono: "folder", titulo: L("Elegir de Archivos"),
-                           pie: L("JPEG, PNG, HEIC o la primera página de un PDF.")) { verArchivos = true }
-                    .accessibilityIdentifier("origen.archivos")
-                FilaAccion(icono: "doc.text.image", titulo: L("Probar con una muestra"),
-                           pie: L("Documentos inventados para probar sin enseñar el tuyo.")) { modelo.ruta.append(.muestras) }
-                    .accessibilityIdentifier("origen.muestra")
+                fila(L("Elegir de Fotos"), "photo.on.rectangle", id: "origen.fototeca") { verFototeca = true }
+                fila(L("Elegir de Archivos"), "folder", id: "origen.archivos") { verArchivos = true }
                 if let datos = ModoPrueba.imagenDePrueba {
-                    FilaAccion(icono: "doc.text.image", titulo: "Imagen de la prueba", pie: "Solo en pruebas de interfaz.") {
-                        Task { await modelo.usar(datos: datos) }
+                    fila("Imagen de la prueba", "testtube.2", id: "origen.prueba") {
+                        abrir { await modelo.usar(datos: datos) }
                     }
-                    .accessibilityIdentifier("origen.prueba")
                 }
             }
-            .disabled(modelo.cargando)
-        } pie: {
-            EmptyView()
+            Section {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 14) {
+                        ForEach(muestras) { muestra in tarjeta(muestra) }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            } header: {
+                Text(L("Probar con una muestra")).textCase(nil)
+            }
+        }
+        .disabled(modelo.cargando)
+        .overlay {
+            if modelo.cargando { ProgressView().controlSize(.large) }
+        }
+        .navigationTitle(titulo)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(L("Cancelar"), role: .cancel, action: alCancelar)
+                    .accessibilityIdentifier("flujo.cancelar")
+            }
+        }
+        .task {
+            for muestra in muestras where miniaturas[muestra.id] == nil {
+                miniaturas[muestra.id] = await modelo.motor.miniatura(de: muestra)
+            }
         }
         .photosPicker(isPresented: $verFototeca, selection: $eleccionFoto, matching: .images, preferredItemEncoding: .compatible)
         .onChange(of: eleccionFoto) { _, nueva in
             guard let nueva else { return }
             eleccionFoto = nil
-            Task {
-                if let datos = try? await nueva.loadTransferable(type: Data.self) {
-                    await modelo.usar(datos: datos)
-                } else {
+            abrir {
+                guard let datos = try? await nueva.loadTransferable(type: Data.self) else {
                     modelo.falloDeLectura()
+                    return false
                 }
+                return await modelo.usar(datos: datos)
             }
         }
         .fileImporter(isPresented: $verArchivos, allowedContentTypes: [.jpeg, .png, .heic, .pdf, .image]) { resultado in
@@ -63,21 +97,73 @@ struct OrigenView: View {
             let conAmbito = url.startAccessingSecurityScopedResource()
             let datos = try? Data(contentsOf: url)
             if conAmbito { url.stopAccessingSecurityScopedResource() }
-            let esPDF = url.pathExtension.lowercased() == "pdf"
-            Task {
-                if let datos {
-                    await modelo.usar(datos: datos, esPDF: esPDF)
+            guard let datos else {
+                modelo.falloDeLectura()
+                return
+            }
+            abrir { await modelo.usar(datos: datos, esPDF: url.pathExtension.lowercased() == "pdf") }
+        }
+        .fullScreenCover(isPresented: $verCamara) {
+            Group {
+                if VNDocumentCameraViewController.isSupported {
+                    EscanerDocumentos(alTerminar: recibir).ignoresSafeArea()
                 } else {
-                    modelo.falloDeLectura()
+                    CamaraView(alTerminar: recibir)
                 }
             }
         }
-        .fullScreenCover(isPresented: $verEscaner) {
-            EscanerDocumentos { datos in
-                verEscaner = false
-                if let datos { Task { await modelo.usar(datos: datos) } }
+    }
+
+    private func recibir(_ datos: Data?) {
+        verCamara = false
+        if let datos { abrir { await modelo.usar(datos: datos) } }
+    }
+
+    private func abrir(_ accion: @escaping @MainActor () async -> Bool) {
+        Task { if await accion() { alAbrir() } }
+    }
+
+    private func fila(_ titulo: String, _ simbolo: String, id: String, accion: @escaping () -> Void) -> some View {
+        Button(action: accion) {
+            Label {
+                Text(titulo).foregroundStyle(.primary)
+            } icon: {
+                Image(systemName: simbolo)
             }
-            .ignoresSafeArea()
+        }
+        .accessibilityIdentifier(id)
+    }
+
+    private func tarjeta(_ muestra: MuestraInfo) -> some View {
+        Button {
+            abrir { await modelo.usar(muestra: muestra) }
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                Color(.tertiarySystemFill)
+                    .overlay {
+                        if let miniatura = miniaturas[muestra.id] {
+                            Image(decorative: miniatura, scale: 1).resizable().scaledToFill()
+                        }
+                    }
+                    .frame(width: 164, height: 104)
+                    .comoTarjeta(radio: 9)
+                Text(muestra.nombre)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(width: 164, alignment: .leading)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("muestra.\(muestra.id)")
+    }
+}
+
+extension ClaseDocumento {
+    var esBritanica: Bool {
+        switch self {
+        case .pasaporteGB, .permisoGBAnverso, .permisoGBReverso: return true
+        default: return false
         }
     }
 }
@@ -104,8 +190,7 @@ struct EscanerDocumentos: UIViewControllerRepresentable {
         }
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
-            let datos = scan.pageCount > 0 ? scan.imageOfPage(at: 0).jpegData(compressionQuality: 0.95) : nil
-            alTerminar(datos)
+            alTerminar(scan.pageCount > 0 ? scan.imageOfPage(at: 0).jpegData(compressionQuality: 0.95) : nil)
         }
 
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
@@ -114,61 +199,6 @@ struct EscanerDocumentos: UIViewControllerRepresentable {
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
             alTerminar(nil)
-        }
-    }
-}
-
-/// P12 · Muestras: documentos ficticios y foto de prueba.
-struct MuestrasView: View {
-    let modelo: ModeloFlujo
-    @State private var miniaturas: [String: CGImage] = [:]
-
-    private var lista: [MuestraInfo] {
-        modelo.motor.muestras().filter { modelo.modo == .foto ? $0.esFoto : !$0.esFoto }
-    }
-
-    var body: some View {
-        PasoFlujo(modelo: modelo, paso: .muestras, nombre: L("Origen"), titulo: L("Elige una muestra")) {
-            VStack(alignment: .leading, spacing: 12) {
-                if modelo.cargando {
-                    CargaBarra(texto: L("Abriendo la imagen…"))
-                }
-                ForEach(lista) { muestra in
-                    Button {
-                        Task { await modelo.usar(muestra: muestra) }
-                    } label: {
-                        HStack(spacing: 12) {
-                            Group {
-                                if let miniatura = miniaturas[muestra.id] {
-                                    Image(decorative: miniatura, scale: 1).resizable().scaledToFill()
-                                } else {
-                                    Tema.Color.hundido
-                                }
-                            }
-                            .frame(width: 96, height: 60)
-                            .clipShape(RoundedRectangle(cornerRadius: 3.5))
-                            .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(muestra.nombre).tipo(.cuerpoFuerte).fixedSize(horizontal: false, vertical: true)
-                                Text(L("Datos inventados")).tipo(.nota, Tema.Color.tinta2)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-                    }
-                    .buttonStyle(EstiloFila())
-                    .accessibilityIdentifier("muestra.\(muestra.id)")
-                }
-            }
-            .disabled(modelo.cargando)
-        } pie: {
-            EmptyView()
-        }
-        .task {
-            for muestra in lista where miniaturas[muestra.id] == nil {
-                miniaturas[muestra.id] = await modelo.motor.miniatura(de: muestra)
-            }
         }
     }
 }

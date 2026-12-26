@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import LocalAuthentication
 import Observation
@@ -12,8 +13,7 @@ enum Prefs {
         static let idiomaMarca = "marca.idioma"
         static let bloqueo = "registro.bloqueo"
         static let recientes = "destinatarios.recientes"
-        static let bienvenidaVista = "bienvenida.vista"
-        static let todas = [region, fuerza, ladoMayor, idiomaMarca, bloqueo, recientes, bienvenidaVista]
+        static let todas = [region, fuerza, ladoMayor, idiomaMarca, bloqueo, recientes]
     }
 
     private static var almacen: UserDefaults { .standard }
@@ -123,14 +123,12 @@ final class EstadoApp {
     let autenticador: any Autenticador
     private(set) var apuntes: [Apunte] = []
     private(set) var registroDesbloqueado = false
-    var bienvenidaPendiente: Bool
-    /// Petición de abrir un flujo desde otra pestaña (por ejemplo, desde el registro vacío).
-    var abrirFlujoDocumento = false
+    /// El documento de muestra ya tapado y marcado, para enseñar el resultado cuando no hay copias.
+    private(set) var ejemplo: CGImage?
 
     init(motor: any Motor = MotorNucleo(), autenticador: any Autenticador = AutenticadorDelSistema()) {
         self.motor = motor
         self.autenticador = autenticador
-        self.bienvenidaPendiente = !UserDefaults.standard.bool(forKey: Prefs.Clave.bienvenidaVista)
     }
 
     var registroBloqueado: Bool { Prefs.bloqueo && !registroDesbloqueado }
@@ -139,9 +137,21 @@ final class EstadoApp {
         apuntes = await motor.apuntes()
     }
 
-    func terminarBienvenida() {
-        UserDefaults.standard.set(true, forKey: Prefs.Clave.bienvenidaVista)
-        bienvenidaPendiente = false
+    /// La muestra que toca según el país elegido.
+    var muestraDeEjemplo: MuestraInfo? {
+        let id = Prefs.region == "GB" ? "documento.pasaporteGB" : "documento.dniAnverso"
+        return motor.muestras().first { $0.id == id }
+    }
+
+    func prepararEjemplo() async {
+        guard ejemplo == nil, let muestra = muestraDeEjemplo, let clase = muestra.clase,
+              let entrada = try? await motor.cargarMuestra(muestra),
+              let proposito = motor.propositos(region: Prefs.region).first else { return }
+        var zonas = await motor.zonasDocumento(en: entrada, clase: clase)
+        for i in zonas.indices { zonas[i].activa = proposito.tapa.contains(zonas[i].campo) }
+        let marca = DatosMarca(destinatario: L("Inmobiliaria Ejemplo"), finalidad: proposito.nombre, fecha: Date(),
+                               codigo: motor.nuevoCodigo(), fuerza: .normal, grises: false, enIngles: Prefs.marcaEnIngles)
+        ejemplo = await motor.componer(PaginaCopia(carga: entrada, zonas: zonas, marca: marca, grises: false, clase: clase), ladoMayor: 1600)
     }
 
     func desbloquear() async {
@@ -176,6 +186,5 @@ final class EstadoApp {
         Prefs.borrarTodas()
         registroDesbloqueado = false
         await recargar()
-        bienvenidaPendiente = true
     }
 }

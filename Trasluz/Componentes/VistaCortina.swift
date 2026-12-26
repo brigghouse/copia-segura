@@ -6,8 +6,8 @@ final class VistaCortina: UIHostingController<AnyView> {
     init() {
         super.init(rootView: AnyView(
             ZStack {
-                Tema.Color.fondo.ignoresSafeArea()
-                Text("Trasluz").tipo(.titular)
+                Color(.systemGroupedBackground).ignoresSafeArea()
+                Text(verbatim: "Trasluz").font(.title2.weight(.semibold)).foregroundStyle(.secondary)
             }
             .accessibilityIdentifier("cortina")
         ))

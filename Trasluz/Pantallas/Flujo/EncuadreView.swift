@@ -1,51 +1,90 @@
 import SwiftUI
 import UIKit
 
-/// P3 · Encuadre: cuatro esquinas arrastrables con lupa.
+/// Recorte: cuatro esquinas arrastrables con lupa, sobre negro como en la cámara del sistema.
 struct EncuadreView: View {
-    @Environment(\.dynamicTypeSize) private var tamanoTipo
-    let modelo: ModeloFlujo
+    @State private var imagen: CGImage
+    @State private var cuadro: Cuadro
+    let sinBordes: Bool
+    let motor: any Motor
+    let alConfirmar: (CGImage, Cuadro) async -> Void
+    let alCancelar: () -> Void
     @State private var arrastrando: Int?
+    @State private var trabajando = false
+
+    init(imagen: CGImage, cuadro: Cuadro, sinBordes: Bool = false, motor: any Motor,
+         alConfirmar: @escaping (CGImage, Cuadro) async -> Void, alCancelar: @escaping () -> Void) {
+        _imagen = State(initialValue: imagen)
+        _cuadro = State(initialValue: cuadro)
+        self.sinBordes = sinBordes
+        self.motor = motor
+        self.alConfirmar = alConfirmar
+        self.alCancelar = alCancelar
+    }
 
     var body: some View {
-        PasoFlujo(modelo: modelo, paso: .encuadre, nombre: L("Encuadre"), titulo: nil, desplazable: false) {
-            VStack(spacing: 0) {
-                if !modelo.esquinasHalladas {
-                    Aviso(clase: .reserva, texto: L("No he encontrado los bordes. Ajusta las esquinas."), identificador: "encuadre.aviso")
-                        .padding(.horizontal, Tema.Medida.margen)
-                        .padding(.bottom, 8)
-                }
-                if let imagen = modelo.imagenEncuadre {
-                    lienzo(imagen)
-                } else {
-                    Tema.Color.hundido
-                }
+        VStack(spacing: 0) {
+            if sinBordes {
+                Text(L("No he encontrado los bordes. Ajusta las esquinas."))
+                    .font(.subheadline)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .accessibilityIdentifier("encuadre.aviso")
             }
-        } pie: {
-            FranjaInferior {
-                let botones = Group {
-                    BotonSecundario(L("Girar"), icono: "rotate.right") { Task { await modelo.girar() } }
-                        .frame(maxWidth: tamanoTipo.isAccessibilitySize ? .infinity : 130)
-                        .accessibilityIdentifier("encuadre.girar")
-                    BotonPrincipal(L("Continuar")) { Task { await modelo.confirmarEncuadre() } }
-                        .accessibilityIdentifier("encuadre.continuar")
-                }
-                if tamanoTipo.isAccessibilitySize {
-                    VStack(spacing: 8) { botones }
-                } else {
-                    HStack(spacing: 12) { botones }
-                }
+            lienzo
+        }
+        .background(Color.black.ignoresSafeArea())
+        .overlay { if trabajando { ProgressView().controlSize(.large).tint(.white) } }
+        .disabled(trabajando)
+        .navigationTitle(L("Recortar"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar, .bottomBar)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(L("Cancelar"), role: .cancel, action: alCancelar)
+                    .accessibilityIdentifier("encuadre.cancelar")
             }
-            .disabled(modelo.cargando)
+            ToolbarItemGroup(placement: .bottomBar) {
+                Button {
+                    girar()
+                } label: {
+                    Label(L("Girar"), systemImage: "rotate.right")
+                }
+                .accessibilityIdentifier("encuadre.girar")
+                Spacer()
+                Button(L("Continuar")) { confirmar() }
+                    .botonPrincipal()
+                    .accessibilityIdentifier("encuadre.continuar")
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func girar() {
+        trabajando = true
+        Task {
+            imagen = await motor.girar(imagen)
+            cuadro = await motor.esquinas(en: imagen) ?? .porDefecto
+            trabajando = false
         }
     }
 
-    private func lienzo(_ imagen: CGImage) -> some View {
+    private func confirmar() {
+        trabajando = true
+        Task {
+            await alConfirmar(imagen, cuadro)
+            trabajando = false
+        }
+    }
+
+    private var lienzo: some View {
         GeometryReader { geometria in
             let marco = marcoAjustado(imagen: CGSize(width: imagen.width, height: imagen.height), en: geometria.size, margen: 24)
-            let puntos = modelo.cuadro.puntos.map { CGPoint(x: marco.minX + $0.x * marco.width, y: marco.minY + $0.y * marco.height) }
+            let puntos = cuadro.puntos.map { CGPoint(x: marco.minX + $0.x * marco.width, y: marco.minY + $0.y * marco.height) }
             ZStack(alignment: .topLeading) {
-                Tema.Color.hundido
+                Color.black
                 Image(decorative: imagen, scale: 1)
                     .resizable()
                     .frame(width: marco.width, height: marco.height)
@@ -57,19 +96,19 @@ struct EncuadreView: View {
                     trazo.addLines(puntos)
                     trazo.closeSubpath()
                 }
-                .fill(Color.black.opacity(0.45), style: FillStyle(eoFill: true))
+                .fill(Color.black.opacity(0.55), style: FillStyle(eoFill: true))
                 .allowsHitTesting(false)
                 Path { trazo in
                     trazo.addLines(puntos)
                     trazo.closeSubpath()
                 }
-                .stroke(Tema.Color.seleccion, lineWidth: 2)
+                .stroke(Color.white, lineWidth: 2)
                 .allowsHitTesting(false)
                 ForEach(0..<4, id: \.self) { indice in
                     tirador(indice, punto: puntos[indice], marco: marco)
                 }
                 if let arrastrando {
-                    Lupa(imagen: imagen, punto: modelo.cuadro[arrastrando])
+                    Lupa(imagen: imagen, punto: cuadro[arrastrando])
                         .position(x: min(max(puntos[arrastrando].x, 56), geometria.size.width - 56),
                                   y: max(puntos[arrastrando].y - 72 - 48, 52))
                         .allowsHitTesting(false)
@@ -85,9 +124,9 @@ struct EncuadreView: View {
                        L("Esquina inferior derecha"), L("Esquina inferior izquierda")]
         return Circle()
             .fill(Color.white)
-            .overlay(Circle().strokeBorder(Color.black, lineWidth: 1))
-            .frame(width: 28, height: 28)
-            .frame(width: Tema.Medida.toque, height: Tema.Medida.toque)
+            .frame(width: 22, height: 22)
+            .shadow(color: .black.opacity(0.4), radius: 3)
+            .frame(width: 44, height: 44)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named("encuadre"))
@@ -95,7 +134,7 @@ struct EncuadreView: View {
                         arrastrando = indice
                         let x = min(max((valor.location.x - marco.minX) / marco.width, 0), 1)
                         let y = min(max((valor.location.y - marco.minY) / marco.height, 0), 1)
-                        modelo.cuadro[indice] = CGPoint(x: x, y: y)
+                        cuadro[indice] = CGPoint(x: x, y: y)
                     }
                     .onEnded { _ in
                         arrastrando = nil
@@ -113,12 +152,12 @@ struct EncuadreView: View {
     }
 
     private func empujar(_ indice: Int, dx: CGFloat, dy: CGFloat) {
-        let actual = modelo.cuadro[indice]
-        modelo.cuadro[indice] = CGPoint(x: min(max(actual.x + dx, 0), 1), y: min(max(actual.y + dy, 0), 1))
+        let actual = cuadro[indice]
+        cuadro[indice] = CGPoint(x: min(max(actual.x + dx, 0), 1), y: min(max(actual.y + dy, 0), 1))
     }
 }
 
-/// Lupa del encuadre: la única forma circular de la app, porque es una lente (DISENO 10).
+/// Lupa que sigue a la esquina que se arrastra.
 struct Lupa: View {
     let imagen: CGImage
     /// Punto normalizado que se amplía.

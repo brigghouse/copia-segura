@@ -70,129 +70,151 @@ final class TrasluzUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [espera], timeout: segundos), .completed, "no se activa \(elemento)")
     }
 
-    /// La app arranca en Inicio, con sus dos acciones y tres pestañas.
+    /// Escribe el destinatario y cierra el teclado.
+    @MainActor
+    private func escribirDestinatario(_ app: XCUIApplication, _ texto: String, capturando nombre: String? = nil) {
+        let campo = app.textFields["marca.destinatario"]
+        XCTAssertTrue(campo.waitForExistence(timeout: 60))
+        var intentos = 0
+        while !campo.isHittable, intentos < 5 { app.swipeUp(); intentos += 1 }
+        campo.tap()
+        campo.typeText(texto)
+        if let nombre { captura(nombre) }
+        campo.typeText("\n")
+    }
+
+    /// La app arranca en Inicio: dos maneras de empezar, el ejemplo y los ajustes.
     @MainActor
     func testInicioVisible() {
         let app = lanzar()
         XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 60))
         XCTAssertTrue(app.buttons["inicio.foto"].exists)
-        XCTAssertEqual(app.tabBars.buttons.count, 3)
-        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).isSelected)
-        captura("02-inicio")
+        XCTAssertTrue(elemento(app, "inicio.ejemplo").waitForExistence(timeout: 30))
+        sleep(3)
+        captura("01-inicio")
+        pulsar(app, "inicio.ajustes")
+        XCTAssertTrue(elemento(app, "ajustes.region").waitForExistence(timeout: 30))
+        captura("02-ajustes")
+        pulsar(app, "ajustes.ayuda")
+        sleep(1)
+        captura("03-ayuda")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        pulsar(app, "ajustes.licencias")
+        sleep(1)
+        captura("04-licencias")
     }
 
-    /// La bienvenida sale la primera vez y deja paso a Inicio.
-    @MainActor
-    func testBienvenida() {
-        let app = lanzar(["-conBienvenida"])
-        XCTAssertTrue(app.buttons["bienvenida.empezar"].waitForExistence(timeout: 60))
-        captura("01-bienvenida")
-        pulsar(app, "bienvenida.empezar", espera: 60)
-        XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 30))
-    }
-
-    /// Flujo A completo con la muestra de la app: tipo, finalidad, editor, comprobación y registro.
+    /// Documento completo con la muestra de la app: editor, revisión y registro.
     @MainActor
     func testFlujoDocumentoConMuestra() {
         let app = lanzar()
         pulsar(app, "inicio.documento", espera: 60)
-        XCTAssertTrue(elemento(app, "origen.muestra").waitForExistence(timeout: 30))
-        captura("03-origen")
-        pulsar(app, "origen.muestra")
         XCTAssertTrue(elemento(app, "muestra.documento.dniAnverso").waitForExistence(timeout: 30))
-        captura("04-muestras")
+        sleep(2)
+        captura("10-origen")
         pulsar(app, "muestra.documento.dniAnverso")
-        XCTAssertTrue(elemento(app, "encuadre.continuar").waitForExistence(timeout: 30))
-        captura("05-encuadre")
-        pulsar(app, "encuadre.continuar")
-
-        let destinatario = app.textFields["marca.destinatario"]
-        XCTAssertTrue(destinatario.waitForExistence(timeout: 30))
-        XCTAssertFalse(app.buttons["paraQuien.continuar"].isEnabled, "sin destinatario no se puede continuar")
-        destinatario.tap()
-        destinatario.typeText("Inmobiliaria Prueba")
-        captura("06-para-quien-teclado")
-        destinatario.typeText("\n")
-        pulsar(app, "finalidad.alquiler")
-        captura("07-para-quien")
-        pulsar(app, "paraQuien.continuar")
 
         let comprobar = app.buttons["editor.comprobar"]
-        XCTAssertTrue(comprobar.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.textFields["marca.destinatario"].waitForExistence(timeout: 60))
+        sleep(1)
+        XCTAssertFalse(comprobar.isEnabled, "sin destinatario no se puede continuar")
+        captura("11-editor-vacio")
+        escribirDestinatario(app, "Inmobiliaria Prueba", capturando: "12-editor-teclado")
         esperarActivo(comprobar, 120)
-        captura("08-editor")
-        let firma = elemento(app, "campo.firma")
+        captura("13-editor")
+        let firma = elemento(app, "zona.firma")
         XCTAssertTrue(firma.waitForExistence(timeout: 10))
-        XCTAssertEqual(firma.value as? String, "tapado", "la finalidad «alquiler» tapa la firma")
-        XCTAssertEqual(elemento(app, "campo.nombre").value as? String, "a la vista")
-        XCTAssertTrue(elemento(app, "marca.texto").label.contains("Inmobiliaria Prueba"))
+        XCTAssertTrue(firma.label.contains("tapado"), "la finalidad «alquiler» tapa la firma: \(firma.label)")
+        XCTAssertTrue(elemento(app, "zona.nombre").label.contains("a la vista"))
         app.swipeUp()
-        captura("09-editor-campos")
+        captura("14-editor-datos")
+        app.swipeUp()
+        app.swipeUp()
+        let texto = elemento(app, "marca.texto")
+        XCTAssertTrue(texto.waitForExistence(timeout: 10))
+        XCTAssertTrue(texto.label.contains("Inmobiliaria Prueba"))
+        captura("15-editor-marca")
         comprobar.tap()
 
-        XCTAssertTrue(elemento(app, "informe.metadatos").waitForExistence(timeout: 180))
-        XCTAssertTrue(elemento(app, "informe.marca").exists)
-        XCTAssertFalse(app.buttons["envio.volver"].exists,
-                       "la comprobación debería pasar: \(elemento(app, "informe.lectura").label) · \(elemento(app, "informe.metadatos").label)")
-        XCTAssertTrue(elemento(app, "informe.revisar").exists, "la firma sale de la plantilla: hay que decirlo")
-        captura("10-envio")
+        XCTAssertTrue(app.buttons["envio.compartir"].waitForExistence(timeout: 180))
+        XCTAssertTrue(elemento(app, "envio.revisada").waitForExistence(timeout: 180), "la comprobación debería pasar")
+        sleep(1)
+        captura("20-revisar")
         darPorRevisada(app)
-        captura("11-envio-revisado")
+        captura("21-revisar-mirada")
         app.swipeUp()
-        captura("12-envio-final")
-        pulsar(app, "envio.compartir", espera: 60)
-        XCTAssertTrue(elemento(app, "registro.guardar").waitForExistence(timeout: 30))
-        captura("13-apuntar")
-        pulsar(app, "registro.guardar")
+        XCTAssertTrue(elemento(app, "informe.revisar").exists, "la firma sale de la plantilla: hay que decirlo")
+        XCTAssertTrue(elemento(app, "informe.marca").exists)
+        captura("22-revisar-informe")
+        app.swipeUp()
+        captura("23-revisar-final")
+        app.buttons["envio.compartir"].tap()
 
-        // De vuelta en Inicio, la copia apuntada aparece entre las últimas.
-        XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 30))
+        // De vuelta en Inicio, la copia aparece apuntada.
         let apuntada = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Inmobiliaria Prueba")).firstMatch
         XCTAssertTrue(apuntada.waitForExistence(timeout: 30))
-        app.tabBars.buttons.element(boundBy: 1).tap()
-        XCTAssertTrue(apuntada.waitForExistence(timeout: 30))
-        captura("14-registro")
-        apuntada.tap()
         sleep(1)
-        captura("15-registro-detalle")
+        captura("30-inicio-con-copias")
+        apuntada.tap()
+        XCTAssertTrue(elemento(app, "detalle.marcar").waitForExistence(timeout: 10))
+        sleep(1)
+        captura("31-detalle")
     }
 
-    /// Las mismas pantallas en inglés, en oscuro y con letra grande: para mirarlas, no solo pasarlas.
+    /// En inglés, en oscuro y con letra grande: para mirarlas, no solo pasarlas.
     @MainActor
     func testPantallasEnInglesConLetraGrande() {
+        let app = lanzarEnIngles(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"])
+        recorrerEnIngles(app, "50-grande")
+    }
+
+    /// En inglés, en oscuro y con la letra de fábrica.
+    @MainActor
+    func testPantallasEnInglesEnOscuro() {
+        let app = lanzarEnIngles([])
+        recorrerEnIngles(app, "40-oscuro")
+    }
+
+    @MainActor
+    private func lanzarEnIngles(_ extra: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-pruebasInterfaz", "-reiniciar", "-oscuro", "-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB",
-                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
+        app.launchArguments = ["-pruebasInterfaz", "-reiniciar", "-oscuro", "-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"] + extra
         app.launch()
+        return app
+    }
+
+    @MainActor
+    private func recorrerEnIngles(_ app: XCUIApplication, _ prefijo: String) {
         XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 60))
-        captura("20-en-inicio")
+        sleep(3)
+        captura(prefijo + "-a-inicio")
         pulsar(app, "inicio.documento")
-        pulsar(app, "origen.muestra")
+        sleep(2)
+        captura(prefijo + "-b-origen")
         pulsar(app, "muestra.documento.pasaporteGB")
-        pulsar(app, "encuadre.continuar")
-        let destinatario = app.textFields["marca.destinatario"]
-        XCTAssertTrue(destinatario.waitForExistence(timeout: 30))
-        var intentos = 0
-        while !destinatario.isHittable, intentos < 5 { app.swipeUp(); intentos += 1 }
-        destinatario.tap()
-        destinatario.typeText("Test Lettings")
-        captura("21-en-para-quien-teclado")
-        destinatario.typeText("\n")
-        captura("22-en-para-quien")
-        pulsar(app, "paraQuien.continuar")
+        escribirDestinatario(app, "Test Lettings", capturando: prefijo + "-c-teclado")
         let comprobar = app.buttons["editor.comprobar"]
-        XCTAssertTrue(comprobar.waitForExistence(timeout: 30))
         esperarActivo(comprobar, 120)
-        captura("23-en-editor")
+        captura(prefijo + "-d-editor")
         app.swipeUp()
-        captura("24-en-editor-campos")
+        captura(prefijo + "-e-datos")
         comprobar.tap()
-        XCTAssertTrue(elemento(app, "informe.metadatos").waitForExistence(timeout: 180))
-        captura("25-en-envio")
+        XCTAssertTrue(elemento(app, "envio.revisada").waitForExistence(timeout: 180))
+        sleep(1)
+        captura(prefijo + "-f-revisar")
+        darPorRevisada(app)
         app.swipeUp()
-        captura("26-en-envio-2")
-        app.swipeUp()
-        captura("27-en-envio-3")
+        captura(prefijo + "-g-informe")
+        app.buttons["envio.compartir"].tap()
+        let apuntada = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Test Lettings")).firstMatch
+        XCTAssertTrue(apuntada.waitForExistence(timeout: 30))
+        sleep(1)
+        captura(prefijo + "-h-copias")
+        var intentos = 0
+        while !apuntada.isHittable, intentos < 5 { app.swipeUp(); intentos += 1 }
+        apuntada.tap()
+        sleep(1)
+        captura(prefijo + "-i-detalle")
     }
 
     // MARK: Capturas para la ficha de la App Store
@@ -220,114 +242,112 @@ final class TrasluzUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-pruebasInterfaz", "-reiniciar", "-AppleLanguages", "(\(idioma))", "-AppleLocale", region]
         app.launch()
+        XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 60))
+        sleep(4)
+        captura(prefijo + "-5-inicio")
         pulsar(app, "inicio.documento", espera: 60)
-        pulsar(app, "origen.muestra")
         pulsar(app, "muestra.documento.\(muestra)")
-        pulsar(app, "encuadre.continuar")
-        let destinatario = app.textFields["marca.destinatario"]
-        XCTAssertTrue(destinatario.waitForExistence(timeout: 30))
-        destinatario.tap()
-        destinatario.typeText(texto + "\n")
-        pulsar(app, "finalidad.alquiler")
-        sleep(1)
-        captura(prefijo + "-3-para-quien")
-        pulsar(app, "paraQuien.continuar")
+        escribirDestinatario(app, texto)
         let comprobar = app.buttons["editor.comprobar"]
-        XCTAssertTrue(comprobar.waitForExistence(timeout: 30))
         esperarActivo(comprobar, 120)
         sleep(1)
         captura(prefijo + "-1-editor")
         comprobar.tap()
-        XCTAssertTrue(elemento(app, "informe.metadatos").waitForExistence(timeout: 180))
+        XCTAssertTrue(elemento(app, "envio.revisada").waitForExistence(timeout: 180))
         darPorRevisada(app)
         sleep(1)
-        captura(prefijo + "-2-comprobacion")
-        pulsar(app, "envio.compartir", espera: 60)
-        pulsar(app, "registro.guardar")
-        XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 30))
+        captura(prefijo + "-2-revisar")
+        app.buttons["envio.compartir"].tap()
+        XCTAssertTrue(app.buttons["inicio.foto"].waitForExistence(timeout: 30))
         sleep(1)
-        captura(prefijo + "-5-inicio")
-        app.tabBars.buttons.element(boundBy: 1).tap()
+        captura(prefijo + "-4-copias")
+        pulsar(app, "inicio.foto")
+        pulsar(app, "muestra.foto")
+        esperarActivo(comprobar, 120)
         sleep(1)
-        captura(prefijo + "-4-registro")
+        captura(prefijo + "-3-foto")
     }
 
-    /// Flujo A con la imagen de los recursos de prueba (una tarjeta ficticia fotografiada sobre
-    /// una mesa, con ubicación en sus metadatos): encuadre, zona manual y comprobación.
+    /// Con una foto de verdad (la tarjeta de muestra torcida sobre una mesa, con ubicación): se
+    /// endereza sola, se puede recortar a mano y la comprobación dice que la ubicación ya no está.
     @MainActor
     func testFlujoConImagenDeRecursos() {
         let app = lanzar(conImagen: true)
         pulsar(app, "inicio.documento", espera: 60)
         pulsar(app, "origen.prueba")
-        XCTAssertTrue(elemento(app, "encuadre.continuar").waitForExistence(timeout: 120))
+        let campo = app.textFields["marca.destinatario"]
+        XCTAssertTrue(campo.waitForExistence(timeout: 180), "los bordes se encuentran solos")
+        let recortar = app.buttons["editor.recortar"]
+        esperarActivo(recortar, 180)
+        captura("60-foto-enderezada")
+        recortar.tap()
+        XCTAssertTrue(app.buttons["encuadre.continuar"].waitForExistence(timeout: 30))
         sleep(1)
-        captura("30-encuadre-foto")
-        pulsar(app, "encuadre.continuar", espera: 120)
+        captura("61-recorte")
+        app.buttons["encuadre.continuar"].tap()
 
-        let destinatario = app.textFields["marca.destinatario"]
-        XCTAssertTrue(destinatario.waitForExistence(timeout: 60))
-        destinatario.tap()
-        destinatario.typeText("Casero de prueba\n")
-        pulsar(app, "paraQuien.continuar")
-
+        escribirDestinatario(app, "Casero de prueba")
         let comprobar = app.buttons["editor.comprobar"]
-        XCTAssertTrue(comprobar.waitForExistence(timeout: 30))
         esperarActivo(comprobar, 180)
         pulsar(app, "editor.anadir")
         XCTAssertTrue(elemento(app, "zona.otro").waitForExistence(timeout: 10), "la zona manual aparece en el lienzo")
         XCTAssertTrue(app.buttons["editor.deshacer"].isEnabled)
-        captura("31-editor-zona-manual")
+        captura("62-zona-manual")
         comprobar.tap()
 
+        XCTAssertTrue(elemento(app, "envio.revisada").waitForExistence(timeout: 240), "la comprobación debería pasar")
         let metadatos = elemento(app, "informe.metadatos")
-        XCTAssertTrue(metadatos.waitForExistence(timeout: 240))
-        captura("32-envio-foto-de-documento")
+        var intentos = 0
+        while !metadatos.exists, intentos < 5 { app.swipeUp(); intentos += 1 }
+        captura("63-revisar-foto")
         XCTAssertTrue(metadatos.label.contains("había, ya no"), "la imagen traía ubicación y la salida no: \(metadatos.label)")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         pulsar(app, "flujo.cancelar")
-        let descartar = app.buttons["Descartar"].firstMatch
+        let descartar = app.buttons["flujo.descartar"].firstMatch
         XCTAssertTrue(descartar.waitForExistence(timeout: 15))
         descartar.tap()
         XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 30))
     }
 
-    /// Flujo B con la foto de muestra: matrículas tapadas y ubicación quitada.
+    /// Foto de muestra: matrícula tapada y ubicación quitada.
     @MainActor
     func testFlujoFotoConMuestra() {
         let app = lanzar()
         pulsar(app, "inicio.foto", espera: 60)
-        pulsar(app, "origen.muestra")
+        sleep(1)
+        captura("70-origen-foto")
         pulsar(app, "muestra.foto")
 
         let comprobar = app.buttons["editor.comprobar"]
         XCTAssertTrue(comprobar.waitForExistence(timeout: 60))
         esperarActivo(comprobar, 180)
-        let todas = elemento(app, "todas.matricula")
-        XCTAssertTrue(todas.waitForExistence(timeout: 10))
-        XCTAssertEqual(todas.value as? String, "tapado", "las posibles matrículas salen tapadas")
-        XCTAssertFalse(app.segmentedControls["estilo.matricula"].exists, "no se ofrece mosaico")
-        captura("33-foto-editor")
+        let matricula = elemento(app, "zona.matricula")
+        XCTAssertTrue(matricula.waitForExistence(timeout: 10))
+        XCTAssertTrue(matricula.label.contains("tapado"), "la matrícula sale tapada: \(matricula.label)")
+        captura("71-foto-editor")
         comprobar.tap()
 
-        let metadatos = elemento(app, "informe.metadatos")
-        XCTAssertTrue(metadatos.waitForExistence(timeout: 240))
-        XCTAssertTrue(metadatos.label.contains("había, ya no"), metadatos.label)
         darPorRevisada(app)
-        captura("34-foto-envio")
-        pulsar(app, "envio.compartir", espera: 60)
-        pulsar(app, "registro.noGuardar")
+        captura("72-foto-revisar")
+        let metadatos = elemento(app, "informe.metadatos")
+        var intentos = 0
+        while !metadatos.exists, intentos < 5 { app.swipeUp(); intentos += 1 }
+        XCTAssertTrue(metadatos.label.contains("había, ya no"), metadatos.label)
+        app.buttons["envio.compartir"].tap()
         XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 30))
+        XCTAssertTrue(elemento(app, "inicio.ejemplo").exists, "sin destinatario no se apunta nada")
     }
 
-    /// Registro vacío y Ajustes con la versión.
+    /// Sin cámara no se ofrece escanear; con ella, se abre y se cierra.
     @MainActor
-    func testRegistroVacioYAjustes() {
+    func testEscanearSoloSiHayCamara() throws {
         let app = lanzar()
-        XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 60))
-        app.tabBars.buttons.element(boundBy: 1).tap()
-        XCTAssertTrue(elemento(app, "registro.vacio").waitForExistence(timeout: 30))
-        captura("40-registro-vacio")
-        app.tabBars.buttons.element(boundBy: 2).tap()
-        XCTAssertTrue(elemento(app, "ajustes.borrarTodo").waitForExistence(timeout: 30))
-        captura("41-ajustes")
+        pulsar(app, "inicio.documento", espera: 60)
+        XCTAssertTrue(elemento(app, "origen.fototeca").waitForExistence(timeout: 30))
+        let escanear = elemento(app, "origen.escanear")
+        try XCTSkipUnless(escanear.exists, "Este simulador no tiene cámara")
+        escanear.tap()
+        pulsar(app, "camara.cerrar")
+        XCTAssertTrue(elemento(app, "origen.fototeca").waitForExistence(timeout: 30))
     }
 }

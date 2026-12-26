@@ -68,7 +68,7 @@ targets:
         NSPhotoLibraryAddUsageDescription: "Trasluz guarda en Fotos la copia que has preparado, solo cuando tú lo pides."
         NSFaceIDUsageDescription: "Trasluz usa Face ID para bloquear el registro de copias entregadas."
 
-  # Extensión de compartir. En el esqueleto está vacía; se implementa o se retira en la tarea T14.
+  # Extensión de compartir: quita los metadatos y tapa las caras de una imagen.
   Compartir:
     type: app-extension
     platform: iOS
@@ -95,6 +95,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [es, en, en-GB]
+        # Lo pide «Guardar imagen» de la hoja de compartir.
         NSPhotoLibraryAddUsageDescription: "Trasluz guarda en Fotos la copia que has preparado, solo cuando tú lo pides."
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
@@ -108,6 +109,8 @@ targets:
     platform: iOS
     sources:
       - path: TrasluzTests
+      - path: Pruebas/escenas
+        buildPhase: resources
     dependencies:
       - target: Trasluz
       - package: Nucleo

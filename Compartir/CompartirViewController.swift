@@ -10,7 +10,6 @@ final class CompartirViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        Tipografia.registrar()
         let vista = CompartirView(modelo: modelo,
                                   alCompartir: { [weak self] urls in self?.compartir(urls) },
                                   alCerrar: { [weak self] in self?.terminar() })
@@ -96,7 +95,6 @@ final class ModeloCompartir {
     private(set) var cargando = true
     private(set) var ilegible = false
     private(set) var trabajando = false
-    private(set) var guardada = false
     var fallo: String?
     var taparCaras = true { didSet { Task { await actualizarPrevia() } } }
     var conMarca = false
@@ -152,16 +150,6 @@ final class ModeloCompartir {
         return urls
     }
 
-    func guardarEnFotos() async {
-        let urls = await preparar()
-        guard !urls.isEmpty else { return }
-        if await motor.guardarEnFotos(urls) {
-            guardada = true
-        } else {
-            fallo = L("Trasluz no tiene permiso para guardar en Fotos. Puedes darlo en Ajustes.")
-        }
-    }
-
     func cerrar() {
         entrada = nil
         previa = nil
@@ -177,45 +165,29 @@ struct CompartirView: View {
 
     var body: some View {
         @Bindable var modelo = modelo
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Trasluz").tipo(.titulo).accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    BotonTexto(L("Cerrar"), accion: alCerrar)
+        NavigationStack {
+            Group {
+                if modelo.cargando {
+                    ProgressView().controlSize(.large)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color(.systemGroupedBackground))
+                } else if let entrada = modelo.entrada {
+                    formulario(entrada)
+                } else {
+                    ContentUnavailableView(L("No se puede abrir"), systemImage: "photo.badge.exclamationmark",
+                                           description: Text(L("No he podido abrir esa imagen. Prueba con otra o con otro formato.")))
+                        .accessibilityIdentifier("compartir.error")
+                }
+            }
+            .navigationTitle(Text(verbatim: "Trasluz"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L("Cancelar"), role: .cancel, action: alCerrar)
                         .accessibilityIdentifier("compartir.cerrar")
                 }
-                if modelo.cargando {
-                    CargaBarra(texto: L("Abriendo la imagen…"))
-                } else if modelo.ilegible {
-                    Aviso(clase: .fallo, texto: L("No he podido abrir esa imagen. Prueba con otra o con otro formato."), identificador: "compartir.error")
-                } else if let entrada = modelo.entrada {
-                    HojaView(relleno: 12) {
-                        Image(decorative: modelo.previa ?? entrada.imagen, scale: 1).resizable().scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: 200)
-                            .accessibilityHidden(true)
-                    }
-                    HojaView(relleno: 0) {
-                        LineaInforme(estado: .bien, rotulo: L("Metadatos"), valor: L("Se quitan al compartir"), identificador: "compartir.metadatos")
-                        Filete()
-                        FilaCampo(nombre: L("Tapar caras (%lld)", modelo.caras.count), tapado: $modelo.taparCaras, identificador: "compartir.caras")
-                            .disabled(modelo.caras.isEmpty)
-                        Filete()
-                        FilaCampo(nombre: L("Marca de agua"), tapado: $modelo.conMarca, identificador: "compartir.marca")
-                    }
-                    Aviso(clase: .reserva, texto: L("Aquí solo busco caras, y puede escaparse alguna. Para un documento, una matrícula o un texto, abre la app Trasluz."),
-                          identificador: "compartir.limite")
-                    if modelo.conMarca {
-                        CampoTexto(rotulo: L("Destinatario"), marcador: L("Inmobiliaria, casero, empresa…"),
-                                   texto: $modelo.destinatario, maximo: 60, identificador: "marca.destinatario")
-                    }
-                    if let fallo = modelo.fallo {
-                        Aviso(clase: .fallo, texto: fallo, identificador: "compartir.fallo")
-                    }
-                    if modelo.guardada {
-                        Aviso(clase: .informativo, texto: L("Guardada en Fotos."), identificador: "compartir.guardada")
-                    }
-                    BotonPrincipal(L("Compartir"), icono: "square.and.arrow.up") {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("Compartir")) {
                         Task {
                             let urls = await modelo.preparar()
                             if !urls.isEmpty { alCompartir(urls) }
@@ -223,16 +195,40 @@ struct CompartirView: View {
                     }
                     .disabled(!modelo.puedeSalir)
                     .accessibilityIdentifier("compartir.compartir")
-                    BotonSecundario(L("Guardar en Fotos"), icono: "square.and.arrow.down") {
-                        Task { await modelo.guardarEnFotos() }
-                    }
-                    .disabled(!modelo.puedeSalir)
-                    .accessibilityIdentifier("compartir.fotos")
                 }
             }
-            .padding(Tema.Medida.margen)
         }
-        .fondoPantalla()
-        .tint(Tema.Color.acento)
+        .tint(Tema.acento)
+    }
+
+    private func formulario(_ entrada: Entrada) -> some View {
+        @Bindable var modelo = modelo
+        return Form {
+            Section {
+                Image(decorative: modelo.previa ?? entrada.imagen, scale: 1)
+                    .resizable()
+                    .scaledToFit()
+                    .comoTarjeta(radio: 6)
+                    .frame(maxWidth: .infinity, maxHeight: 280)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    .accessibilityHidden(true)
+            }
+            if let fallo = modelo.fallo {
+                Section { Aviso(clase: .fallo, texto: fallo, identificador: "compartir.fallo") }
+            }
+            Section {
+                Toggle(modelo.caras.isEmpty ? L("Sin caras a la vista") : L("Tapar caras (%lld)", modelo.caras.count), isOn: $modelo.taparCaras)
+                    .disabled(modelo.caras.isEmpty)
+                    .accessibilityIdentifier("compartir.caras")
+                Toggle(L("Marca de agua"), isOn: $modelo.conMarca)
+                    .accessibilityIdentifier("compartir.marca")
+                if modelo.conMarca { CampoDestinatario(texto: $modelo.destinatario) }
+                LineaInforme(estado: .bien, rotulo: L("Metadatos"), valor: L("Se quitan al compartir"), identificador: "compartir.metadatos")
+            } footer: {
+                Text(L("Aquí solo busco caras, y puede escaparse alguna. Para un documento, una matrícula o un texto, abre la app Trasluz."))
+                    .accessibilityIdentifier("compartir.limite")
+            }
+        }
     }
 }

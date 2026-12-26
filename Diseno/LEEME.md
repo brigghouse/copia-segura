@@ -1,17 +1,23 @@
 # Diseno/
 
-Material del diseñador. La especificación completa está en `equipos/copia-segura/DISENO.md`.
-
 | Archivo | Qué es | Licencia |
 |---|---|---|
-| `icono.svg`, `AppIcon-1024.png` | Icono de la app (1024 × 1024, RGB sin alfa) | Obra propia del proyecto (misma licencia que el repo) |
-| `icono-oscuro.svg`, `AppIcon-1024-oscuro.png` | Variante para apariencia oscura | Ídem |
-| `icono-tintado.svg`, `AppIcon-1024-tintado.png` | Variante en grises para apariencia tintada | Ídem |
-| `generar_icono.py` | Genera los tres SVG (geometría documentada dentro) | Ídem |
-| `Fuentes/CourierPrime-Regular.ttf`, `CourierPrime-Bold.ttf` | Tipografía de títulos, rótulos, códigos y marca de agua | SIL OFL 1.1, © 2015 The Courier Prime Project Authors. Origen: github.com/quoteunquoteapps/CourierPrime, commit 7fd585a (2019-12-05), carpeta `fonts/ttf`, sin modificar |
-| `Fuentes/OFL-CourierPrime.txt` | Texto de la licencia, que debe viajar con las fuentes | — |
+| `generar_icono.py` | Dibuja el icono en claro, oscuro y tintado, y lo copia al catálogo de la app | La del repo |
+| `icono*.svg`, `AppIcon-1024*.png` | Lo que sale del guion. PNG de 1024, RGB sin alfa | La del repo. La persona es el glifo `user` de Phosphor Icons, MIT, © 2023 Phosphor Icons |
+| `tienda/` | Capturas de la ficha. Salen del flujo `capturas` | La del repo |
 
-Regenerar los PNG: `python3 generar_icono.py . && rsvg-convert -w 1024 -h 1024 icono.svg -o x.png`
-y aplanar a RGB (Pillow: `Image.open('x.png').convert('RGB')`). El PNG no debe llevar canal alfa.
+## Muestras (`Herramientas/muestras/`)
 
-Las fuentes que usa la app están en `Trasluz/Tema/Fuentes/` (copia idéntica) y se registran con `Tipografia.registrar()` (ver DISENO.md, sección 3). Hasta el 2026-12-25 el diseño usaba Atkinson Hyperlegible; se cambió para no coincidir con otra app del estudio.
+| Archivo | Qué hace |
+|---|---|
+| `documento.html`, `generar.py` | Maquetan los documentos ficticios y escriben la imagen y dónde está cada dato |
+| `fotos.py` | Prepara el retrato y la foto de la calle a partir de los originales, que no están en el repo |
+| `escena.py` | Compone la foto de las pruebas de interfaz |
+
+| Recurso | Origen | Licencia |
+|---|---|---|
+| `foto.jpg` | Nilo Velez, wordpress.org/photos/photo/2476710fa7 | CC0. Recortada, sin pegatinas ni peatones y con matrícula inventada |
+| Retrato de los documentos | The Metropolitan Museum of Art, metmuseum.org/art/collection/search/251350 | Dominio público (Open Access) |
+| Archivo Narrow, B612 Mono, Mrs Saint Delafield, Fira Sans | Fontsource y Mozilla | SIL OFL 1.1. Solo para dibujar las imágenes: no viajan en la app |
+
+La interfaz usa SF Pro y SF Symbols, los del sistema.

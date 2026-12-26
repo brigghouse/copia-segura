@@ -1,43 +1,20 @@
 import SwiftUI
 
-/// Página de texto corrido con ancho de línea limitado.
-struct PaginaTexto<Contenido: View>: View {
-    let titulo: String
-    @ViewBuilder var contenido: () -> Contenido
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) { contenido() }
-                .frame(maxWidth: 600, alignment: .leading)
-                .padding(Tema.Medida.margen)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .fondoPantalla()
-        .navigationTitle(titulo)
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-struct BloqueTexto: View {
+/// Sección de frases sueltas, una por fila.
+private struct Puntos: View {
     let titulo: String
     let puntos: [String]
-    var conBarra = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(titulo).tipo(.seccion).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            ForEach(puntos, id: \.self) { punto in
-                if conBarra {
-                    PuntoBarra(texto: punto)
-                } else {
-                    Text(punto).tipo(.cuerpo).fixedSize(horizontal: false, vertical: true)
-                }
-            }
+        Section {
+            ForEach(puntos, id: \.self) { Text($0).font(.subheadline) }
+        } header: {
+            Text(titulo).textCase(nil)
         }
     }
 }
 
-/// P11 · Ayuda y fuentes.
+/// Qué hace, qué no hace y de dónde salen las recomendaciones.
 struct AyudaView: View {
     @Environment(\.openURL) private var abrir
 
@@ -69,100 +46,112 @@ struct AyudaView: View {
     }
 
     var body: some View {
-        PaginaTexto(titulo: L("Ayuda y fuentes")) {
-            BloqueTexto(titulo: L("Qué hace"), puntos: [
+        List {
+            Puntos(titulo: L("Qué hace"), puntos: [
                 L("Tapa de verdad los campos que elijas: en el archivo final esos píxeles ya no existen."),
                 L("Escribe por toda la imagen para quién es la copia, para qué y en qué fecha."),
                 L("Quita los metadatos (ubicación, fecha, modelo del teléfono) y vuelve a leer el archivo antes de compartirlo."),
                 L("Apunta a quién diste cada copia, sin guardar la imagen.")
             ])
-            BloqueTexto(titulo: L("Qué no hace"), puntos: [
+            Puntos(titulo: L("Qué no hace"), puntos: [
                 L("No impide el fraude. Dificulta el uso indebido y deja constancia de para qué era la copia."),
                 L("Las posiciones de los campos son aproximadas y la lectura puede fallar. Revisa siempre la copia antes de enviarla."),
                 L("No guarda fotos ni copias, ni se conecta a internet."),
                 L("No crea ni imita documentos. Úsala con documentos tuyos o que tengas permiso para compartir."),
                 L("No comprueba si un documento es auténtico."),
                 L("No es una app oficial ni está avalada por ningún organismo.")
-            ], conBarra: true)
-            VStack(alignment: .leading, spacing: 12) {
-                Text(L("Fuentes")).tipo(.seccion).accessibilityAddTraits(.isHeader)
-                Text(L("No hay una guía oficial única. Trasluz aplica recomendaciones habituales y cita de dónde salen."))
-                    .tipo(.nota, Tema.Color.tinta2).fixedSize(horizontal: false, vertical: true)
-                HojaView(relleno: 0) {
-                    ForEach(Array(fuentes.enumerated()), id: \.element.id) { indice, fuente in
-                        if indice > 0 { Filete() }
-                        Button {
-                            if let url = URL(string: fuente.url) { abrir(url) }
-                        } label: {
-                            HStack(alignment: .center, spacing: 12) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(fuente.organismo).tipo(.cuerpoFuerte).fixedSize(horizontal: false, vertical: true)
-                                    Text(fuente.detalle).tipo(.nota, Tema.Color.tinta2).fixedSize(horizontal: false, vertical: true)
-                                }
-                                Spacer(minLength: 8)
-                                Image(systemName: "arrow.up.right").font(.system(size: 16, weight: .medium))
-                                    .foregroundStyle(Tema.Color.acento).accessibilityHidden(true)
-                            }
-                            .padding(.horizontal, Tema.Medida.relleno)
-                            .padding(.vertical, 12)
-                            .frame(maxWidth: .infinity, minHeight: Tema.Medida.altoFila, alignment: .leading)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(L("Se abre en Safari"))
-                        .accessibilityIdentifier("ayuda.fuente.\(fuente.id)")
+            ])
+            Section {
+                ForEach(fuentes) { fuente in
+                    if let url = URL(string: fuente.url) {
+                        EnlaceSafari(titulo: fuente.organismo, detalle: fuente.detalle, url: url)
+                            .accessibilityIdentifier("ayuda.fuente.\(fuente.id)")
                     }
                 }
+            } header: {
+                Text(L("Fuentes")).textCase(nil)
+            } footer: {
+                Text(L("No hay una guía oficial única. Trasluz aplica recomendaciones habituales y cita de dónde salen."))
             }
-            BloqueTexto(titulo: L("Si usan tu identidad"), puntos: [
-                L("En España: denuncia ante la Policía Nacional o la Guardia Civil y avisa a tu banco. El 017 de INCIBE es una línea gratuita de ayuda en ciberseguridad."),
-                L("En Reino Unido: avisa a Report Fraud, pide tu informe de crédito y valora el registro protector de Cifas.")
-            ])
-            BotonSecundario(L("Llamar al 017")) {
-                if let url = URL(string: "tel:017") { abrir(url) }
+            Section {
+                Text(L("En España: denuncia ante la Policía Nacional o la Guardia Civil y avisa a tu banco. El 017 de INCIBE es una línea gratuita de ayuda en ciberseguridad."))
+                    .font(.subheadline)
+                Text(L("En Reino Unido: avisa a Report Fraud, pide tu informe de crédito y valora el registro protector de Cifas."))
+                    .font(.subheadline)
+                Button {
+                    if let url = URL(string: "tel:017") { abrir(url) }
+                } label: {
+                    Label(L("Llamar al 017"), systemImage: "phone")
+                }
+                .accessibilityIdentifier("ayuda.017")
+            } header: {
+                Text(L("Si usan tu identidad")).textCase(nil)
             }
-            .accessibilityIdentifier("ayuda.017")
         }
+        .navigationTitle(L("Ayuda y fuentes"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-/// Licencias de terceros.
+/// Licencias y créditos.
 struct LicenciasView: View {
-    private var textoOFL: String {
-        guard let url = Bundle.main.url(forResource: "OFL-CourierPrime", withExtension: "txt"),
-              let texto = try? String(contentsOf: url, encoding: .utf8) else { return "" }
-        return texto
+    var body: some View {
+        List {
+            Section {
+                Text(L("El código de Trasluz es abierto y se publica bajo la licencia MIT.")).font(.subheadline)
+            }
+            Section {
+                credito("Calle", L("Foto de Nilo Velez en WordPress Photos, CC0. Recortada y retocada, con una matrícula inventada."))
+                credito("Retrato", L("Retrato romano de mármol, siglo II. The Metropolitan Museum of Art, dominio público."))
+            } header: {
+                Text(L("Imágenes de las muestras")).textCase(nil)
+            }
+            Section {
+                credito("Phosphor", L("La persona del icono de la app es de Phosphor Icons. Copyright 2023 Phosphor Icons, licencia MIT."))
+                credito("SF Symbols", L("Los iconos de la interfaz son SF Symbols, que Apple proporciona con el sistema."))
+            } header: {
+                Text(L("Iconos")).textCase(nil)
+            }
+            Section {
+                Text(verbatim: Self.mit).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
+            } header: {
+                Text(verbatim: "MIT License (Phosphor Icons)").textCase(nil)
+            }
+        }
+        .navigationTitle(L("Licencias"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    var body: some View {
-        PaginaTexto(titulo: L("Licencias")) {
-            BloqueTexto(titulo: "Courier Prime", puntos: [
-                L("Tipografía de títulos, rótulos y códigos. Copyright 2015 The Courier Prime Project Authors. Se distribuye sin modificar bajo la SIL Open Font License 1.1.")
-            ])
-            Text(textoOFL).tipo(.pie, Tema.Color.tinta2).textSelection(.enabled)
-                .accessibilityIdentifier("licencias.ofl")
-            BloqueTexto(titulo: L("Iconos"), puntos: [
-                L("Los iconos son SF Symbols, que Apple proporciona con el sistema.")
-            ])
-            BloqueTexto(titulo: "Trasluz", puntos: [
-                L("El código de Trasluz es abierto y se publica bajo la licencia MIT.")
-            ])
-        }
+    private func credito(_ id: String, _ texto: String) -> some View {
+        Text(texto).font(.subheadline).accessibilityIdentifier("licencias.\(id.lowercased())")
     }
+
+    /// La licencia MIT pide que su texto acompañe a la obra.
+    private static let mit = """
+    Copyright (c) 2023 Phosphor Icons
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+    """
 }
 
 /// Resumen de privacidad dentro de la app.
 struct PrivacidadView: View {
     var body: some View {
-        PaginaTexto(titulo: L("Privacidad")) {
-            BloqueTexto(titulo: L("Lo que Trasluz hace con tus datos"), puntos: [
+        List {
+            Puntos(titulo: L("Lo que Trasluz hace con tus datos"), puntos: [
                 L("No recoge ningún dato. No hay cuentas, anuncios, analítica ni servidores."),
                 L("Las imágenes solo viven en memoria y en un archivo temporal que se borra al cerrar el flujo y al arrancar la app."),
                 L("El texto que se lee de la imagen sirve para situar las zonas y para la comprobación, y se descarta al terminar."),
                 L("El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes, y tampoco números de documento salvo que los escribas tú en las notas."),
                 L("Tus ajustes y los últimos 10 destinatarios sí pueden ir en la copia de seguridad del iPhone, si la tienes activada."),
                 L("Los permisos de cámara, de añadir a Fotos, de Face ID y de avisos se piden solo cuando usas esa función.")
-            ], conBarra: true)
+            ])
         }
+        .navigationTitle(L("Privacidad"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

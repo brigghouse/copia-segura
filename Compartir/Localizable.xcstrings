@@ -1,50 +1,6 @@
 {
   "sourceLanguage": "es",
   "strings": {
-    "%lld de %lld caracteres": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld of %lld characters"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld of %lld characters"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld de %lld caracteres"
-          }
-        }
-      }
-    },
-    "Abriendo la imagen…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opening the image…"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opening the image…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abriendo la imagen…"
-          }
-        }
-      }
-    },
     "Agrandar": {
       "localizations": {
         "en": {
@@ -155,28 +111,6 @@
         }
       }
     },
-    "Borrado pedido": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deletion requested"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deletion requested"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Borrado pedido"
-          }
-        }
-      }
-    },
     "CAN": {
       "localizations": {
         "en": {
@@ -195,6 +129,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "CAN"
+          }
+        }
+      }
+    },
+    "Cancelar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
           }
         }
       }
@@ -239,28 +195,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Categorías del permiso"
-          }
-        }
-      }
-    },
-    "Cerrar": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cerrar"
           }
         }
       }
@@ -375,50 +309,6 @@
         }
       }
     },
-    "Código de copia": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy code"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy code"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Código de copia"
-          }
-        }
-      }
-    },
-    "Código de copia: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy code: %@"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy code: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Código de copia: %@"
-          }
-        }
-      }
-    },
     "DNI (anverso)": {
       "localizations": {
         "en": {
@@ -485,24 +375,24 @@
         }
       }
     },
-    "Destinatario": {
+    "Destinatarios recientes": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recipient"
+            "value": "Recent recipients"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recipient"
+            "value": "Recent recipients"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Destinatario"
+            "value": "Destinatarios recientes"
           }
         }
       }
@@ -727,24 +617,24 @@
         }
       }
     },
-    "Foto de muestra con matrículas": {
+    "Foto de la calle": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sample photo with number plates"
+            "value": "Street photo"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sample photo with number plates"
+            "value": "Street photo"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foto de muestra con matrículas"
+            "value": "Foto de la calle"
           }
         }
       }
@@ -767,50 +657,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fuerte"
-          }
-        }
-      }
-    },
-    "Guardada en Fotos.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved to Photos."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved to Photos."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardada en Fotos."
-          }
-        }
-      }
-    },
-    "Guardar en Fotos": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save to Photos"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save to Photos"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardar en Fotos"
           }
         }
       }
@@ -859,24 +705,24 @@
         }
       }
     },
-    "Inmobiliaria, casero, empresa…": {
+    "Inmobiliaria, casero…": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Letting agent, landlord, company…"
+            "value": "Letting agent, landlord…"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Letting agent, landlord, company…"
+            "value": "Letting agent, landlord…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inmobiliaria, casero, empresa…"
+            "value": "Inmobiliaria, casero…"
           }
         }
       }
@@ -1211,6 +1057,28 @@
         }
       }
     },
+    "No se puede abrir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't be opened"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't be opened"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede abrir"
+          }
+        }
+      }
+    },
     "Nombre de los padres": {
       "localizations": {
         "en": {
@@ -1365,6 +1233,28 @@
         }
       }
     },
+    "Para quién": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who it's for"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who it's for"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para quién"
+          }
+        }
+      }
+    },
     "Pasaporte británico": {
       "localizations": {
         "en": {
@@ -1405,72 +1295,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pasaporte español"
-          }
-        }
-      }
-    },
-    "Paso %lld de %lld · %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step %lld of %lld · %@"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step %lld of %lld · %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paso %lld de %lld · %@"
-          }
-        }
-      }
-    },
-    "Paso %lld de %lld, %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step %lld of %lld, %@"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step %lld of %lld, %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paso %lld de %lld, %@"
-          }
-        }
-      }
-    },
-    "Pendiente": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pending"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pending"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pendiente"
           }
         }
       }
@@ -1651,6 +1475,28 @@
         }
       }
     },
+    "Sin caras a la vista": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No faces found"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No faces found"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin caras a la vista"
+          }
+        }
+      }
+    },
     "Sutil": {
       "localizations": {
         "en": {
@@ -1801,28 +1647,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trabajo"
-          }
-        }
-      }
-    },
-    "Trasluz no tiene permiso para guardar en Fotos. Puedes darlo en Ajustes.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasluz does not have permission to save to Photos. You can allow it in Settings."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasluz does not have permission to save to Photos. You can allow it in Settings."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasluz no tiene permiso para guardar en Fotos. Puedes darlo en Ajustes."
           }
         }
       }

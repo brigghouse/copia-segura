@@ -1,7 +1,6 @@
 import CoreGraphics
 import Foundation
 import Nucleo
-import Photos
 
 /// Implementación real del `Motor`: traduce los tipos de la interfaz a los del paquete `Nucleo`.
 /// No contiene lógica de producto.
@@ -28,7 +27,7 @@ final class MotorNucleo: Motor, @unchecked Sendable {
     func muestras() -> [MuestraInfo] {
         Muestra.todas.map { muestra in
             let clase = muestra.tipo.flatMap { ClaseDocumento(rawValue: $0.rawValue) }
-            return MuestraInfo(id: muestra.id, nombre: clase?.nombre ?? L("Foto de muestra con matrículas"),
+            return MuestraInfo(id: muestra.id, nombre: clase?.nombre ?? L("Foto de la calle"),
                                clase: clase, esFoto: clase == nil)
         }
     }
@@ -47,7 +46,7 @@ final class MotorNucleo: Motor, @unchecked Sendable {
 
     func miniatura(de info: MuestraInfo) async -> CGImage? {
         guard let muestra = buscarMuestra(info.id) else { return nil }
-        return GeneradorMuestras.generar(muestra).imagen.reducida(ladoMaximo: 288).cgImage
+        return GeneradorMuestras.generar(muestra).imagen.reducida(ladoMaximo: 480).cgImage
     }
 
     // MARK: Entrada
@@ -113,6 +112,10 @@ final class MotorNucleo: Motor, @unchecked Sendable {
         return Zonificador.formaEsperada(proporcion: Double(imagen.width) / Double(imagen.height), tipo: tipo)
     }
 
+    func claseProbable(en carga: Entrada) async -> ClaseDocumento? {
+        Zonificador.tipoProbable(deteccion: await analizar(carga)).flatMap { ClaseDocumento(rawValue: $0.rawValue) }
+    }
+
     func zonasDocumento(en carga: Entrada, clase: ClaseDocumento) async -> [ZonaLienzo] {
         let deteccion = await analizar(carga)
         let tipo = TipoDocumento(rawValue: clase.rawValue) ?? .otro
@@ -130,7 +133,7 @@ final class MotorNucleo: Motor, @unchecked Sendable {
     }
 
     /// Lee la imagen con Vision (una vez por imagen). En las muestras se usa su contenido
-    /// conocido: Vision no reconoce una cara dibujada.
+    /// conocido, que es exacto y no depende del OCR.
     private func analizar(_ carga: Entrada) async -> Deteccion {
         if let id = carga.muestra, let muestra = buscarMuestra(id) {
             return GeneradorMuestras.generar(muestra).deteccion
@@ -210,21 +213,6 @@ final class MotorNucleo: Motor, @unchecked Sendable {
         !archivos.isEmpty && archivos.allSatisfy { url in
             guard let datos = try? Data(contentsOf: url) else { return false }
             return LectorMetadatos.leer(datos: datos).limpio && InspectorJPEG.inspeccionar(datos).soloLaImagen
-        }
-    }
-
-    func guardarEnFotos(_ archivos: [URL]) async -> Bool {
-        let estado = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
-        guard estado == .authorized || estado == .limited else { return false }
-        do {
-            try await PHPhotoLibrary.shared().performChanges {
-                for url in archivos where url.pathExtension.lowercased() != "pdf" {
-                    PHAssetCreationRequest.forAsset().addResource(with: .photo, fileURL: url, options: nil)
-                }
-            }
-            return true
-        } catch {
-            return false
         }
     }
 

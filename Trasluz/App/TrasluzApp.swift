@@ -5,7 +5,6 @@ struct TrasluzApp: App {
     @State private var estado: EstadoApp
 
     init() {
-        Tipografia.registrar()
         #if DEBUG
         ModoPrueba.preparar()
         #endif
@@ -18,9 +17,9 @@ struct TrasluzApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RaizView()
+            InicioView()
                 .environment(estado)
-                .tint(Tema.Color.acento)
+                .tint(Tema.acento)
                 .preferredColorScheme(ModoPrueba.oscuro ? .dark : nil)
         }
     }
@@ -68,9 +67,6 @@ enum ModoPrueba {
             let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             try? FileManager.default.removeItem(at: base.appendingPathComponent("registro.json"))
             try? FileManager.default.removeItem(at: base.appendingPathComponent("Trasluz", isDirectory: true))
-        }
-        if !argumentos.contains("-conBienvenida") {
-            UserDefaults.standard.set(true, forKey: Prefs.Clave.bienvenidaVista)
         }
     }
     #endif

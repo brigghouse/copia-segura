@@ -1,24 +1,46 @@
 {
   "sourceLanguage": "es",
   "strings": {
-    "%lld de %lld caracteres": {
+    "%@, blanco y negro": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld of %lld characters"
+            "value": "%@, black and white"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld of %lld characters"
+            "value": "%@, black and white"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld de %lld caracteres"
+            "value": "%@, blanco y negro"
+          }
+        }
+      }
+    },
+    "%@, borrado pedido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, deletion requested"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, deletion requested"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, borrado pedido"
           }
         }
       }
@@ -155,28 +177,6 @@
         }
       }
     },
-    "Abriendo la imagen…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opening the image…"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opening the image…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abriendo la imagen…"
-          }
-        }
-      }
-    },
     "Abrir Ajustes": {
       "localizations": {
         "en": {
@@ -309,28 +309,6 @@
         }
       }
     },
-    "Antes de enviar una foto": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Before you send a photo"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Before you send a photo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antes de enviar una foto"
-          }
-        }
-      }
-    },
     "Antes de firmar el contrato no suelen necesitar una copia.": {
       "localizations": {
         "en": {
@@ -349,6 +327,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Antes de firmar el contrato no suelen necesitar una copia."
+          }
+        }
+      }
+    },
+    "Antes marca que has mirado la copia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First confirm that you have checked the copy"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First confirm that you have checked the copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes marca que has mirado la copia"
           }
         }
       }
@@ -375,90 +375,90 @@
         }
       }
     },
-    "Apuntar copia": {
+    "Apuntar a quién se la doy": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Note copy"
+            "value": "Log who I give it to"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Note copy"
+            "value": "Log who I give it to"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apuntar copia"
+            "value": "Apuntar a quién se la doy"
           }
         }
       }
     },
-    "Aquí verás a quién diste cada copia, para qué y cuándo. Nunca se guarda la imagen.": {
+    "Así no se puede compartir. Vuelve atrás y corrige lo que se indica abajo.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Here you will see who you gave each copy to, what for and when. The image is never kept."
+            "value": "It can't be shared like this. Go back and fix what is listed below."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Here you will see who you gave each copy to, what for and when. The image is never kept."
+            "value": "It can't be shared like this. Go back and fix what is listed below."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aquí verás a quién diste cada copia, para qué y cuándo. Nunca se guarda la imagen."
+            "value": "Así no se puede compartir. Vuelve atrás y corrige lo que se indica abajo."
           }
         }
       }
     },
-    "Avisarme para pedir que la borren": {
+    "Automático": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remind me to ask them to delete it"
+            "value": "Automatic"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remind me to ask them to delete it"
+            "value": "Automatic"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avisarme para pedir que la borren"
+            "value": "Automático"
           }
         }
       }
     },
-    "Aviso para pedir el borrado": {
+    "Avisarme para pedir el borrado": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reminder to ask for deletion"
+            "value": "Remind me to ask for deletion"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reminder to ask for deletion"
+            "value": "Remind me to ask for deletion"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aviso para pedir el borrado"
+            "value": "Avisarme para pedir el borrado"
           }
         }
       }
@@ -481,28 +481,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayuda y fuentes"
-          }
-        }
-      }
-    },
-    "Añade la otra cara": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add the other side"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add the other side"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añade la otra cara"
           }
         }
       }
@@ -551,28 +529,6 @@
         }
       }
     },
-    "Añadir zona": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add area"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add area"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añadir zona"
-          }
-        }
-      }
-    },
     "Banco o entidad financiera": {
       "localizations": {
         "en": {
@@ -595,6 +551,28 @@
         }
       }
     },
+    "Blanco y negro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black and white"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black and white"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanco y negro"
+          }
+        }
+      }
+    },
     "Bloquear con Face ID o código": {
       "localizations": {
         "en": {
@@ -613,50 +591,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloquear con Face ID o código"
-          }
-        }
-      }
-    },
-    "Borrado pedido": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deletion requested"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deletion requested"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Borrado pedido"
-          }
-        }
-      }
-    },
-    "Borrado pedido el %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deletion requested on %@"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deletion requested on %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Borrado pedido el %@"
           }
         }
       }
@@ -705,46 +639,24 @@
         }
       }
     },
-    "Buscando campos en la imagen…": {
+    "Buscando los bordes…": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Looking for fields in the image…"
+            "value": "Finding the edges…"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Looking for fields in the image…"
+            "value": "Finding the edges…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscando campos en la imagen…"
-          }
-        }
-      }
-    },
-    "Buscar por destinatario": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search by recipient"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search by recipient"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar por destinatario"
+            "value": "Buscando los bordes…"
           }
         }
       }
@@ -767,28 +679,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "CAN"
-          }
-        }
-      }
-    },
-    "Campos": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fields"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fields"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Campos"
           }
         }
       }
@@ -903,6 +793,28 @@
         }
       }
     },
+    "Coloca el documento a la vista": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position the document in view"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position the document in view"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloca el documento a la vista"
+          }
+        }
+      }
+    },
     "Colocada por ti": {
       "localizations": {
         "en": {
@@ -991,28 +903,6 @@
         }
       }
     },
-    "Comprobar": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprobar"
-          }
-        }
-      }
-    },
     "Comprueba quién te la pide y que de verdad la necesita.": {
       "localizations": {
         "en": {
@@ -1079,28 +969,6 @@
         }
       }
     },
-    "Copia apuntada": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noted copy"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noted copy"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia apuntada"
-          }
-        }
-      }
-    },
     "Copia completa: solo se añade la marca.": {
       "localizations": {
         "en": {
@@ -1119,28 +987,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copia completa: solo se añade la marca."
-          }
-        }
-      }
-    },
-    "Copia de un documento": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy of a document"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy of a document"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia de un documento"
           }
         }
       }
@@ -1211,24 +1057,46 @@
         }
       }
     },
-    "Copiar texto para pedir el borrado": {
+    "Copiar un mensaje para pedirlo": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy text to ask for deletion"
+            "value": "Copy a message to ask for it"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy text to ask for deletion"
+            "value": "Copy a message to ask for it"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copiar texto para pedir el borrado"
+            "value": "Copiar un mensaje para pedirlo"
+          }
+        }
+      }
+    },
+    "Copias entregadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies given"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies given"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copias entregadas"
           }
         }
       }
@@ -1255,24 +1123,46 @@
         }
       }
     },
-    "Cubre toda la imagen": {
+    "Cubre toda la imagen. Código %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Covers the whole image"
+            "value": "Covers the whole image. Code %@"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Covers the whole image"
+            "value": "Covers the whole image. Code %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cubre toda la imagen"
+            "value": "Cubre toda la imagen. Código %@"
+          }
+        }
+      }
+    },
+    "Código": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código"
           }
         }
       }
@@ -1299,50 +1189,6 @@
         }
       }
     },
-    "Código de copia": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy code"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy code"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Código de copia"
-          }
-        }
-      }
-    },
-    "Código de copia: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy code: %@"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy code: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Código de copia: %@"
-          }
-        }
-      }
-    },
     "Código fuente": {
       "localizations": {
         "en": {
@@ -1361,6 +1207,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Código fuente"
+          }
+        }
+      }
+    },
+    "Códigos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codes"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Códigos"
           }
         }
       }
@@ -1431,178 +1299,46 @@
         }
       }
     },
-    "DNI, TIE, pasaporte o permiso. Tapas campos y añades la marca.": {
+    "DNI, pasaporte, permiso": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ID card, passport or driving licence. Cover fields and add the mark."
+            "value": "ID card, passport, licence"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "ID card, passport or driving licence. Cover fields and add the mark."
+            "value": "ID card, passport, licence"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "DNI, TIE, pasaporte o permiso. Tapas campos y añades la marca."
+            "value": "DNI, pasaporte, permiso"
           }
         }
       }
     },
-    "Datos inventados": {
+    "Datos que se tapan": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Made-up details"
+            "value": "Details to cover"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Made-up details"
+            "value": "Details to cover"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Datos inventados"
-          }
-        }
-      }
-    },
-    "Decide qué finalidades y avisos se enseñan.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sets which purposes and notices are shown."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sets which purposes and notices are shown."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Decide qué finalidades y avisos se enseñan."
-          }
-        }
-      }
-    },
-    "Dentro de 1 mes": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 1 month"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 1 month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dentro de 1 mes"
-          }
-        }
-      }
-    },
-    "Dentro de 12 meses": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 12 months"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 12 months"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dentro de 12 meses"
-          }
-        }
-      }
-    },
-    "Dentro de 3 meses": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 3 months"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 3 months"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dentro de 3 meses"
-          }
-        }
-      }
-    },
-    "Dentro de 6 meses": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 6 months"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In 6 months"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dentro de 6 meses"
-          }
-        }
-      }
-    },
-    "Desbloquear": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloquear"
+            "value": "Datos que se tapan"
           }
         }
       }
@@ -1717,46 +1453,68 @@
         }
       }
     },
-    "Destinatario": {
+    "Destinatario, motivo o código": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recipient"
+            "value": "Recipient, reason or code"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recipient"
+            "value": "Recipient, reason or code"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Destinatario"
+            "value": "Destinatario, motivo o código"
           }
         }
       }
     },
-    "Detecta los bordes del documento.": {
+    "Destinatarios recientes": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finds the edges of the document."
+            "value": "Recent recipients"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finds the edges of the document."
+            "value": "Recent recipients"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detecta los bordes del documento."
+            "value": "Destinatarios recientes"
+          }
+        }
+      }
+    },
+    "Disparo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shutter"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shutter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disparo"
           }
         }
       }
@@ -1783,24 +1541,24 @@
         }
       }
     },
-    "Documentos inventados para probar sin enseñar el tuyo.": {
+    "Documento a la vista": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Made-up documents, so you can try it without showing your own."
+            "value": "Document in view"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Made-up documents, so you can try it without showing your own."
+            "value": "Document in view"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Documentos inventados para probar sin enseñar el tuyo."
+            "value": "Documento a la vista"
           }
         }
       }
@@ -1915,28 +1673,6 @@
         }
       }
     },
-    "El registro está bloqueado": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The log is locked"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The log is locked"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El registro está bloqueado"
-          }
-        }
-      }
-    },
     "El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes, y tampoco números de documento salvo que los escribas tú en las notas.": {
       "localizations": {
         "en": {
@@ -2003,46 +1739,46 @@
         }
       }
     },
-    "Elegir de la fototeca": {
+    "Elegir de Fotos": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose from your photo library"
+            "value": "Choose from Photos"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose from your photo library"
+            "value": "Choose from Photos"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elegir de la fototeca"
+            "value": "Elegir de Fotos"
           }
         }
       }
     },
-    "Elige una muestra": {
+    "Elige una foto que ya tengas.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a sample"
+            "value": "Choose a photo you already have."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a sample"
+            "value": "Choose a photo you already have."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige una muestra"
+            "value": "Elige una foto que ya tengas."
           }
         }
       }
@@ -2113,24 +1849,90 @@
         }
       }
     },
-    "Empezar": {
+    "En 1 mes": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get started"
+            "value": "In 1 month"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get started"
+            "value": "In 1 month"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empezar"
+            "value": "En 1 mes"
+          }
+        }
+      }
+    },
+    "En 12 meses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 12 months"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 12 months"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En 12 meses"
+          }
+        }
+      }
+    },
+    "En 3 meses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 3 months"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 3 months"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En 3 meses"
+          }
+        }
+      }
+    },
+    "En 6 meses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 6 months"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 6 months"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En 6 meses"
           }
         }
       }
@@ -2223,28 +2025,6 @@
         }
       }
     },
-    "Encuadre": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Framing"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Framing"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encuadre"
-          }
-        }
-      }
-    },
     "Entregaste una copia a %@ (%@). Ya puedes pedir que la borren.": {
       "localizations": {
         "en": {
@@ -2289,68 +2069,46 @@
         }
       }
     },
-    "Es una propuesta: los recuadros pueden no caer en su sitio. Mira cada uno y muévelo hasta que cubra el dato.": {
+    "Es una propuesta. Mira que cada recuadro cubra su dato y muévelo si hace falta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a suggestion: the boxes may not land in the right place. Check each one and move it until it covers the detail."
+            "value": "This is a suggestion. Check that each box covers its detail and move it if needed."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a suggestion: the boxes may not land in the right place. Check each one and move it until it covers the detail."
+            "value": "This is a suggestion. Check that each box covers its detail and move it if needed."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es una propuesta: los recuadros pueden no caer en su sitio. Mira cada uno y muévelo hasta que cubra el dato."
+            "value": "Es una propuesta. Mira que cada recuadro cubra su dato y muévelo si hace falta."
           }
         }
       }
     },
-    "Escala de grises": {
+    "Escanear": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Greyscale"
+            "value": "Scan"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Greyscale"
+            "value": "Scan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escala de grises"
-          }
-        }
-      }
-    },
-    "Escanear con la cámara": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan with the camera"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan with the camera"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear con la cámara"
+            "value": "Escanear"
           }
         }
       }
@@ -2575,24 +2333,24 @@
         }
       }
     },
-    "Exportar CSV": {
+    "Exportar el registro": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export CSV"
+            "value": "Export the log"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export CSV"
+            "value": "Export the log"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exportar CSV"
+            "value": "Exportar el registro"
           }
         }
       }
@@ -2729,28 +2487,6 @@
         }
       }
     },
-    "Finalidad": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purpose"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purpose"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finalidad"
-          }
-        }
-      }
-    },
     "Firma": {
       "localizations": {
         "en": {
@@ -2817,24 +2553,46 @@
         }
       }
     },
-    "Foto de muestra con matrículas": {
+    "Foto de Nilo Velez en WordPress Photos, CC0. Recortada y retocada, con una matrícula inventada.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sample photo with number plates"
+            "value": "Photo by Nilo Velez on WordPress Photos, CC0. Cropped and retouched, with an invented number plate."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sample photo with number plates"
+            "value": "Photo by Nilo Velez on WordPress Photos, CC0. Cropped and retouched, with an invented number plate."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foto de muestra con matrículas"
+            "value": "Foto de Nilo Velez en WordPress Photos, CC0. Recortada y retocada, con una matrícula inventada."
+          }
+        }
+      }
+    },
+    "Foto de la calle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Street photo"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Street photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto de la calle"
           }
         }
       }
@@ -2927,90 +2685,24 @@
         }
       }
     },
-    "Guardada en Fotos.": {
+    "Hacer la foto": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved to Photos."
+            "value": "Take the photo"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved to Photos."
+            "value": "Take the photo"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guardada en Fotos."
-          }
-        }
-      }
-    },
-    "Guardar en Archivos": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save to Files"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save to Files"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardar en Archivos"
-          }
-        }
-      }
-    },
-    "Guardar en Fotos": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save to Photos"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save to Photos"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardar en Fotos"
-          }
-        }
-      }
-    },
-    "Hacer una copia": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Make a copy"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Make a copy"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hacer una copia"
+            "value": "Hacer la foto"
           }
         }
       }
@@ -3103,24 +2795,46 @@
         }
       }
     },
-    "Idioma de la marca": {
+    "Idioma": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Language of the mark"
+            "value": "Language"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Language of the mark"
+            "value": "Language"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Idioma de la marca"
+            "value": "Idioma"
+          }
+        }
+      }
+    },
+    "Imagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagen"
           }
         }
       }
@@ -3147,6 +2861,28 @@
         }
       }
     },
+    "Imágenes de las muestras": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample images"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample images"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imágenes de las muestras"
+          }
+        }
+      }
+    },
     "Inglés": {
       "localizations": {
         "en": {
@@ -3169,112 +2905,68 @@
         }
       }
     },
-    "Inicio": {
+    "Inmobiliaria Ejemplo": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Home"
+            "value": "Sample Lettings"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Home"
+            "value": "Sample Lettings"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicio"
+            "value": "Inmobiliaria Ejemplo"
           }
         }
       }
     },
-    "Inmobiliaria, casero, empresa…": {
+    "Inmobiliaria, casero…": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Letting agent, landlord, company…"
+            "value": "Letting agent, landlord…"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Letting agent, landlord, company…"
+            "value": "Letting agent, landlord…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inmobiliaria, casero, empresa…"
+            "value": "Inmobiliaria, casero…"
           }
         }
       }
     },
-    "Intensidad de la marca": {
+    "Intensidad": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Watermark strength"
+            "value": "Strength"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Watermark strength"
+            "value": "Strength"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Intensidad de la marca"
-          }
-        }
-      }
-    },
-    "Intensidad por defecto": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Default strength"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Default strength"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intensidad por defecto"
-          }
-        }
-      }
-    },
-    "JPEG, PNG, HEIC o la primera página de un PDF.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JPEG, PNG, HEIC or the first page of a PDF."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JPEG, PNG, HEIC or the first page of a PDF."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "JPEG, PNG, HEIC o la primera página de un PDF."
+            "value": "Intensidad"
           }
         }
       }
@@ -3301,24 +2993,24 @@
         }
       }
     },
-    "La comprobación ha fallado. Vuelve al editor y corrige lo que se indica abajo. Así no se puede compartir.": {
+    "La copia se ha compartido, pero no he podido apuntarla.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The check failed. Go back to the editor and fix what is shown below. It cannot be shared like this."
+            "value": "The copy was shared, but it could not be logged."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The check failed. Go back to the editor and fix what is shown below. It cannot be shared like this."
+            "value": "The copy was shared, but it could not be logged."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La comprobación ha fallado. Vuelve al editor y corrige lo que se indica abajo. Así no se puede compartir."
+            "value": "La copia se ha compartido, pero no he podido apuntarla."
           }
         }
       }
@@ -3345,46 +3037,46 @@
         }
       }
     },
-    "La imagen no tiene la forma de este documento: el encuadre o el tipo no son correctos y los recuadros no caerán en su sitio. Vuelve atrás y ajusta las esquinas.": {
+    "La imagen no tiene la forma de este documento, así que los recuadros no caerán en su sitio. Revisa el recorte o el tipo.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The image does not have the shape of this document: the framing or the type is wrong, and the boxes will not land in the right place. Go back and adjust the corners."
+            "value": "The image is not the shape of this document, so the boxes won't land in the right place. Check the crop or the type."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The image does not have the shape of this document: the framing or the type is wrong, and the boxes will not land in the right place. Go back and adjust the corners."
+            "value": "The image is not the shape of this document, so the boxes won't land in the right place. Check the crop or the type."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La imagen no tiene la forma de este documento: el encuadre o el tipo no son correctos y los recuadros no caerán en su sitio. Vuelve atrás y ajusta las esquinas."
+            "value": "La imagen no tiene la forma de este documento, así que los recuadros no caerán en su sitio. Revisa el recorte o el tipo."
           }
         }
       }
     },
-    "Lado mayor de la imagen que se comparte.": {
+    "La persona del icono de la app es de Phosphor Icons. Copyright 2023 Phosphor Icons, licencia MIT.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Longest side of the image you share."
+            "value": "The person in the app icon is from Phosphor Icons. Copyright 2023 Phosphor Icons, MIT licence."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Longest side of the image you share."
+            "value": "The person in the app icon is from Phosphor Icons. Copyright 2023 Phosphor Icons, MIT licence."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lado mayor de la imagen que se comparte."
+            "value": "La persona del icono de la app es de Phosphor Icons. Copyright 2023 Phosphor Icons, licencia MIT."
           }
         }
       }
@@ -3433,6 +3125,28 @@
         }
       }
     },
+    "Leyendo…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading…"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo…"
+          }
+        }
+      }
+    },
     "Licencias": {
       "localizations": {
         "en": {
@@ -3451,6 +3165,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Licencias"
+          }
+        }
+      }
+    },
+    "Listo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
           }
         }
       }
@@ -3565,24 +3301,24 @@
         }
       }
     },
-    "Los iconos son SF Symbols, que Apple proporciona con el sistema.": {
+    "Los iconos de la interfaz son SF Symbols, que Apple proporciona con el sistema.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The icons are SF Symbols, provided by Apple with the system."
+            "value": "The interface icons are SF Symbols, provided by Apple with the system."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The icons are SF Symbols, provided by Apple with the system."
+            "value": "The interface icons are SF Symbols, provided by Apple with the system."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los iconos son SF Symbols, que Apple proporciona con el sistema."
+            "value": "Los iconos de la interfaz son SF Symbols, que Apple proporciona con el sistema."
           }
         }
       }
@@ -3697,6 +3433,28 @@
         }
       }
     },
+    "Manual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        }
+      }
+    },
     "Marca de agua": {
       "localizations": {
         "en": {
@@ -3719,24 +3477,90 @@
         }
       }
     },
-    "Marcar que pedí el borrado": {
+    "Marcar como pedido": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mark that I asked for deletion"
+            "value": "Mark as requested"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mark that I asked for deletion"
+            "value": "Mark as requested"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marcar que pedí el borrado"
+            "value": "Marcar como pedido"
+          }
+        }
+      }
+    },
+    "Matrículas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number plates"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number plates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matrículas"
+          }
+        }
+      }
+    },
+    "Matrículas, caras, ubicación": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number plates, faces, location"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number plates, faces, location"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matrículas, caras, ubicación"
+          }
+        }
+      }
+    },
+    "Mensaje copiado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message copied"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message copied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje copiado"
           }
         }
       }
@@ -3759,28 +3583,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Metadatos"
-          }
-        }
-      }
-    },
-    "Mira la copia y márcalo arriba para poder compartirla": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check the copy and confirm above to share it"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check the copy and confirm above to share it"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mira la copia y márcalo arriba para poder compartirla"
           }
         }
       }
@@ -3939,46 +3741,24 @@
         }
       }
     },
-    "Ninguna copia coincide con la búsqueda.": {
+    "Ningún documento a la vista": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No copies match your search."
+            "value": "No document in view"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "No copies match your search."
+            "value": "No document in view"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ninguna copia coincide con la búsqueda."
-          }
-        }
-      }
-    },
-    "No apuntar": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Do not note"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Do not note"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No apuntar"
+            "value": "Ningún documento a la vista"
           }
         }
       }
@@ -4093,28 +3873,6 @@
         }
       }
     },
-    "No es una app oficial.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This is not an official app."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This is not an official app."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No es una app oficial."
-          }
-        }
-      }
-    },
     "No guarda fotos ni copias, ni se conecta a internet.": {
       "localizations": {
         "en": {
@@ -4137,50 +3895,6 @@
         }
       }
     },
-    "No guarda ninguna imagen. Al terminar, la copia se borra de la app.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It keeps no images. When you finish, the copy is removed from the app."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It keeps no images. When you finish, the copy is removed from the app."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No guarda ninguna imagen. Al terminar, la copia se borra de la app."
-          }
-        }
-      }
-    },
-    "No hace milagros. Dificulta el uso indebido y deja escrito para quién era.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It works no miracles. It makes misuse harder and states who the copy was for."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It works no miracles. It makes misuse harder and states who the copy was for."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hace milagros. Dificulta el uso indebido y deja escrito para quién era."
-          }
-        }
-      }
-    },
     "No has tapado nada.": {
       "localizations": {
         "en": {
@@ -4199,6 +3913,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "No has tapado nada."
+          }
+        }
+      }
+    },
+    "No hay cámara": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No camera"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No camera"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cámara"
           }
         }
       }
@@ -4313,28 +4049,6 @@
         }
       }
     },
-    "No he podido guardar el apunte. Vuelve a intentarlo.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The note could not be saved. Try again."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The note could not be saved. Try again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No he podido guardar el apunte. Vuelve a intentarlo."
-          }
-        }
-      }
-    },
     "No he podido preparar el archivo. Comprueba que queda espacio en el iPhone y vuelve a intentarlo.": {
       "localizations": {
         "en": {
@@ -4419,6 +4133,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "No recoge ningún dato. No hay cuentas, anuncios, analítica ni servidores."
+          }
+        }
+      }
+    },
+    "No te muevas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold still"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold still"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No te muevas"
           }
         }
       }
@@ -4599,46 +4335,24 @@
         }
       }
     },
-    "Opcional": {
+    "Otra cara": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optional"
+            "value": "Other side"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optional"
+            "value": "Other side"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opcional"
-          }
-        }
-      }
-    },
-    "Origen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Source"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Source"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Origen"
+            "value": "Otra cara"
           }
         }
       }
@@ -4692,19 +4406,41 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Who for"
+            "value": "Who it's for"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Who for"
+            "value": "Who it's for"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Para quién"
+          }
+        }
+      }
+    },
+    "Para qué": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para qué"
           }
         }
       }
@@ -4753,50 +4489,6 @@
         }
       }
     },
-    "Paso %lld de %lld · %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step %lld of %lld · %@"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step %lld of %lld · %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paso %lld de %lld · %@"
-          }
-        }
-      }
-    },
-    "Paso %lld de %lld, %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step %lld of %lld, %@"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step %lld of %lld, %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paso %lld de %lld, %@"
-          }
-        }
-      }
-    },
     "País de los documentos": {
       "localizations": {
         "en": {
@@ -4819,24 +4511,46 @@
         }
       }
     },
-    "Pendiente": {
+    "Pedido el %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pending"
+            "value": "Requested on %@"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pending"
+            "value": "Requested on %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pendiente"
+            "value": "Pedido el %@"
+          }
+        }
+      }
+    },
+    "Pedir que la borren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask them to delete it"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask them to delete it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir que la borren"
           }
         }
       }
@@ -4973,28 +4687,6 @@
         }
       }
     },
-    "Posibles matrículas": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Possible number plates"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Possible number plates"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posibles matrículas"
-          }
-        }
-      }
-    },
     "Posición aproximada": {
       "localizations": {
         "en": {
@@ -5083,6 +4775,28 @@
         }
       }
     },
+    "Probar con este ejemplo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try this example"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try this example"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar con este ejemplo"
+          }
+        }
+      }
+    },
     "Probar con una muestra": {
       "localizations": {
         "en": {
@@ -5105,6 +4819,50 @@
         }
       }
     },
+    "Puede escaparse algo. Mira la foto y tapa a mano lo que falte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something may be missed. Check the photo and cover anything left by hand."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something may be missed. Check the photo and cover anything left by hand."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede escaparse algo. Mira la foto y tapa a mano lo que falte."
+          }
+        }
+      }
+    },
+    "Puedes darlo en Ajustes, o elegir una foto que ya tengas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can allow it in Settings, or choose a photo you already have."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can allow it in Settings, or choose a photo you already have."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes darlo en Ajustes, o elegir una foto que ya tengas."
+          }
+        }
+      }
+    },
     "Quedan metadatos en el archivo.": {
       "localizations": {
         "en": {
@@ -5123,28 +4881,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quedan metadatos en el archivo."
-          }
-        }
-      }
-    },
-    "Quita la ubicación y tapa caras, matrículas o texto.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove the location and cover faces, plates or text."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove the location and cover faces, plates or text."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quita la ubicación y tapa caras, matrículas o texto."
           }
         }
       }
@@ -5215,50 +4951,6 @@
         }
       }
     },
-    "Qué se tapa": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What to cover"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What to cover"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qué se tapa"
-          }
-        }
-      }
-    },
-    "Qué se tapó": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What was covered"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What was covered"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qué se tapó"
-          }
-        }
-      }
-    },
     "Qué tapar y cómo marcar la copia del DNI.": {
       "localizations": {
         "en": {
@@ -5281,6 +4973,28 @@
         }
       }
     },
+    "Recortar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crop"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recortar"
+          }
+        }
+      }
+    },
     "Reducir": {
       "localizations": {
         "en": {
@@ -5299,50 +5013,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reducir"
-          }
-        }
-      }
-    },
-    "Registro": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Log"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Log"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Registro"
-          }
-        }
-      }
-    },
-    "Región": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Region"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Region"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Región"
           }
         }
       }
@@ -5391,6 +5061,50 @@
         }
       }
     },
+    "Retrato romano de mármol, siglo II. The Metropolitan Museum of Art, dominio público.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roman marble portrait, 2nd century. The Metropolitan Museum of Art, public domain."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roman marble portrait, 2nd century. The Metropolitan Museum of Art, public domain."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrato romano de mármol, siglo II. The Metropolitan Museum of Art, dominio público."
+          }
+        }
+      }
+    },
+    "Revisar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar"
+          }
+        }
+      }
+    },
     "Right to rent (alquiler en Reino Unido)": {
       "localizations": {
         "en": {
@@ -5413,28 +5127,6 @@
         }
       }
     },
-    "Salida": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Output"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Output"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salida"
-          }
-        }
-      }
-    },
     "Se abre en Safari": {
       "localizations": {
         "en": {
@@ -5453,6 +5145,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se abre en Safari"
+          }
+        }
+      }
+    },
+    "Se tapó": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Covered"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Covered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se tapó"
           }
         }
       }
@@ -5523,24 +5237,24 @@
         }
       }
     },
-    "Sin copias apuntadas": {
+    "Sin acceso a la cámara": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No copies noted"
+            "value": "No camera access"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "No copies noted"
+            "value": "No camera access"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin copias apuntadas"
+            "value": "Sin acceso a la cámara"
           }
         }
       }
@@ -5567,6 +5281,28 @@
         }
       }
     },
+    "Sin indicar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not stated"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not stated"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin indicar"
+          }
+        }
+      }
+    },
     "Sin marca de agua": {
       "localizations": {
         "en": {
@@ -5585,28 +5321,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin marca de agua"
-          }
-        }
-      }
-    },
-    "Sobre Trasluz": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About Trasluz"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About Trasluz"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sobre Trasluz"
           }
         }
       }
@@ -5787,6 +5501,28 @@
         }
       }
     },
+    "Tapar otra zona": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover another area"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover another area"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapar otra zona"
+          }
+        }
+      }
+    },
     "Tapar todas": {
       "localizations": {
         "en": {
@@ -5805,6 +5541,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tapar todas"
+          }
+        }
+      }
+    },
+    "Te avisaré el %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll be reminded on %@."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll be reminded on %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te avisaré el %@."
           }
         }
       }
@@ -5831,134 +5589,68 @@
         }
       }
     },
-    "Texto copiado": {
+    "Tipo": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Text copied"
+            "value": "Type"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Text copied"
+            "value": "Type"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Texto copiado"
+            "value": "Tipo"
           }
         }
       }
     },
-    "Tipo de documento": {
+    "Todavía se lee en la copia. Pon la zona encima del dato.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Document type"
+            "value": "It can still be read in the copy. Place the area over the detail."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Document type"
+            "value": "It can still be read in the copy. Place the area over the detail."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tipo de documento"
+            "value": "Todavía se lee en la copia. Pon la zona encima del dato."
           }
         }
       }
     },
-    "Tipografía de títulos, rótulos y códigos. Copyright 2015 The Courier Prime Project Authors. Se distribuye sin modificar bajo la SIL Open Font License 1.1.": {
+    "Todo pasa en el iPhone. Las imágenes no se guardan ni salen de aquí si tú no las compartes.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Typeface for titles, labels and codes. Copyright 2015 The Courier Prime Project Authors. Distributed unmodified under the SIL Open Font License 1.1."
+            "value": "Everything happens on your iPhone. Images are not saved and don't leave it unless you share them."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Typeface for titles, labels and codes. Copyright 2015 The Courier Prime Project Authors. Distributed unmodified under the SIL Open Font License 1.1."
+            "value": "Everything happens on your iPhone. Images are not saved and don't leave it unless you share them."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tipografía de títulos, rótulos y códigos. Copyright 2015 The Courier Prime Project Authors. Se distribuye sin modificar bajo la SIL Open Font License 1.1."
-          }
-        }
-      }
-    },
-    "Todavía no has apuntado ninguna copia. Cuando compartas una, aparecerá aquí a quién se la diste.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No copies noted yet. When you share one, you will see here who you gave it to."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No copies noted yet. When you share one, you will see here who you gave it to."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía no has apuntado ninguna copia. Cuando compartas una, aparecerá aquí a quién se la diste."
-          }
-        }
-      }
-    },
-    "Todavía se lee en la copia. Vuelve al editor y pon la zona encima del dato.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Still readable in the copy. Go back to the editor and place the area over the detail."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Still readable in the copy. Go back to the editor and place the area over the detail."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía se lee en la copia. Vuelve al editor y pon la zona encima del dato."
-          }
-        }
-      }
-    },
-    "Todo pasa en tu iPhone. Trasluz no se conecta a internet.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything happens on your iPhone. Trasluz never goes online."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything happens on your iPhone. Trasluz never goes online."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo pasa en tu iPhone. Trasluz no se conecta a internet."
+            "value": "Todo pasa en el iPhone. Las imágenes no se guardan ni salen de aquí si tú no las compartes."
           }
         }
       }
@@ -5981,50 +5673,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trabajo"
-          }
-        }
-      }
-    },
-    "Trasluz no tiene permiso para guardar en Fotos. Puedes darlo en Ajustes.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasluz does not have permission to save to Photos. You can allow it in Settings."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasluz does not have permission to save to Photos. You can allow it in Settings."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasluz no tiene permiso para guardar en Fotos. Puedes darlo en Ajustes."
-          }
-        }
-      }
-    },
-    "Trasluz solo recibe la foto que elijas.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasluz only receives the photo you choose."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasluz only receives the photo you choose."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trasluz solo recibe la foto que elijas."
           }
         }
       }
@@ -6117,28 +5765,6 @@
         }
       }
     },
-    "Una copia que se nota que es copia.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A copy that looks like a copy."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A copy that looks like a copy."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una copia que se nota que es copia."
-          }
-        }
-      }
-    },
     "Usa un canal de confianza, no un enlace que te llegue por mensaje.": {
       "localizations": {
         "en": {
@@ -6157,28 +5783,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa un canal de confianza, no un enlace que te llegue por mensaje."
-          }
-        }
-      }
-    },
-    "Usar este destinatario": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use this recipient"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use this recipient"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar este destinatario"
           }
         }
       }
@@ -6205,46 +5809,68 @@
         }
       }
     },
-    "Ver todo el registro": {
+    "Ver las copias entregadas": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "See the whole log"
+            "value": "Show copies given"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "See the whole log"
+            "value": "Show copies given"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ver todo el registro"
+            "value": "Ver las copias entregadas"
           }
         }
       }
     },
-    "Versión %@": {
+    "Versión %@. No es una app oficial.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version %@"
+            "value": "Version %@. This is not an official app."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version %@"
+            "value": "Version %@. This is not an official app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Versión %@"
+            "value": "Versión %@. No es una app oficial."
+          }
+        }
+      }
+    },
+    "Vista de la cámara": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera view"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera view"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista de la cámara"
           }
         }
       }
@@ -6315,24 +5941,24 @@
         }
       }
     },
-    "Zonas añadidas a mano": {
+    "Zonas añadidas": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Areas added by hand"
+            "value": "Areas you added"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Areas added by hand"
+            "value": "Areas you added"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zonas añadidas a mano"
+            "value": "Zonas añadidas"
           }
         }
       }
@@ -6403,28 +6029,6 @@
         }
       }
     },
-    "¿Apunto esta copia?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Note this copy?"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Note this copy?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Apunto esta copia?"
-          }
-        }
-      }
-    },
     "¿Borrar todos los datos? Se borran el registro de copias, los avisos pendientes, los destinatarios recientes y los ajustes. No se puede deshacer.": {
       "localizations": {
         "en": {
@@ -6443,28 +6047,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Borrar todos los datos? Se borran el registro de copias, los avisos pendientes, los destinatarios recientes y los ajustes. No se puede deshacer."
-          }
-        }
-      }
-    },
-    "¿De dónde viene la imagen?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Where does the image come from?"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Where does the image come from?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿De dónde viene la imagen?"
           }
         }
       }
@@ -6509,72 +6091,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Eliminar esta copia del registro?"
-          }
-        }
-      }
-    },
-    "¿Para quién es la copia?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Who is the copy for?"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Who is the copy for?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Para quién es la copia?"
-          }
-        }
-      }
-    },
-    "Ábrelo desde la pestaña Registro.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open it from the Log tab."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open it from the Log tab."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ábrelo desde la pestaña Registro."
-          }
-        }
-      }
-    },
-    "Últimas copias": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latest copies"
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latest copies"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Últimas copias"
           }
         }
       }

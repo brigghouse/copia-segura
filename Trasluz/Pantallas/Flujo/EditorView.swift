@@ -1,240 +1,246 @@
 import SwiftUI
 
-/// P5 · Editor: qué se tapa y cómo queda la marca.
+/// El documento arriba, tal como va a salir, y debajo lo que se puede decidir sobre él.
 struct EditorView: View {
+    @Environment(\.openURL) private var abrir
     @Environment(\.dynamicTypeSize) private var tamanoTipo
     let modelo: ModeloFlujo
+    let alCancelar: () -> Void
+    @State private var recortando = false
 
     var body: some View {
-        PasoFlujo(modelo: modelo, paso: .editor, nombre: L("Qué se tapa"), titulo: nil, desplazable: false) {
-            GeometryReader { geometria in
-                if tamanoTipo.isAccessibilitySize {
-                    ScrollView {
-                        VStack(spacing: 0) {
-                            zonaLienzo.frame(height: 220)
-                            panel
-                        }
+        GeometryReader { geometria in
+            VStack(spacing: 0) {
+                lienzo.frame(height: altoLienzo(ancho: geometria.size.width))
+                List {
+                    if modelo.modo == .documento {
+                        seccionDestino
+                        seccionDatos
+                    } else {
+                        seccionesFoto
                     }
-                } else {
-                    VStack(spacing: 0) {
-                        zonaLienzo.frame(height: max(geometria.size.height * 0.46, min(260, geometria.size.height * 0.6)))
-                        ScrollView { panel }
-                            .scrollDismissesKeyboard(.interactively)
-                    }
+                    seccionMarca
                 }
+                .contentMargins(.top, 6, for: .scrollContent)
+                .scrollDismissesKeyboard(.interactively)
             }
-        } pie: {
-            FranjaInferior {
-                if modelo.modo == .foto, modelo.conMarca, modelo.destinatarioLimpio.isEmpty {
-                    Text(L("Escribe para quién es")).tipo(.pie, Tema.Color.tinta2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle(modelo.modo == .documento ? L("Documento") : L("Foto"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { barra }
+        .fullScreenCover(isPresented: $recortando) {
+            if let original = modelo.original {
+                NavigationStack {
+                    EncuadreView(imagen: original.imagen, cuadro: modelo.cuadro, motor: modelo.motor,
+                                 alConfirmar: { imagen, cuadro in
+                                     recortando = false
+                                     await modelo.encuadrar(imagen, cuadro: cuadro)
+                                 }, alCancelar: { recortando = false })
                 }
-                BotonPrincipal(L("Comprobar")) { Task { await modelo.comprobar() } }
-                    .disabled(modelo.analizando || modelo.comprobando
-                              || (modelo.modo == .foto && modelo.conMarca && modelo.destinatarioLimpio.isEmpty))
-                    .accessibilityIdentifier("editor.comprobar")
             }
         }
     }
 
+    @ToolbarContentBuilder
+    private var barra: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button(L("Cancelar"), role: .cancel, action: alCancelar)
+                .accessibilityIdentifier("flujo.cancelar")
+        }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button { modelo.deshacer() } label: { Label(L("Deshacer"), systemImage: "arrow.uturn.backward") }
+                .disabled(!modelo.puedeDeshacer)
+                .accessibilityIdentifier("editor.deshacer")
+            Button { modelo.rehacer() } label: { Label(L("Rehacer"), systemImage: "arrow.uturn.forward") }
+                .disabled(!modelo.puedeRehacer)
+                .accessibilityIdentifier("editor.rehacer")
+        }
+        ToolbarItemGroup(placement: .bottomBar) {
+            if modelo.modo == .documento {
+                Button { recortando = true } label: { Label(L("Recortar"), systemImage: "crop") }
+                    .disabled(modelo.analizando)
+                    .accessibilityIdentifier("editor.recortar")
+            }
+            Button { modelo.anadirZona() } label: { Label(L("Tapar otra zona"), systemImage: "plus.rectangle") }
+                .disabled(modelo.analizando)
+                .accessibilityIdentifier("editor.anadir")
+            Spacer()
+            Button(L("Revisar")) { Task { await modelo.comprobar() } }
+                .botonPrincipal()
+                .disabled(!modelo.puedeRevisar)
+                .accessibilityHint(modelo.puedeRevisar ? "" : L("Escribe para quién es"))
+                .accessibilityIdentifier("editor.comprobar")
+        }
+    }
+
+    // MARK: Imagen
+
+    private func altoLienzo(ancho: CGFloat) -> CGFloat {
+        guard let imagen = modelo.trabajo?.imagen, imagen.width > 0 else { return 260 }
+        let justo = (ancho - 32) * CGFloat(imagen.height) / CGFloat(imagen.width) + 32
+        return min(justo, tamanoTipo.isAccessibilitySize ? 220 : 340)
+    }
+
     @ViewBuilder
-    private var zonaLienzo: some View {
+    private var lienzo: some View {
         @Bindable var modelo = modelo
         ZStack {
             if let trabajo = modelo.trabajo {
                 Lienzo(imagen: trabajo.imagen, grises: modelo.grises, zonas: modelo.zonas, seleccion: $modelo.seleccion,
-                       textoMarca: modelo.conMarca ? modelo.textoMarca : nil, opacidadMarca: modelo.fuerza.opacidad,
+                       textoMarca: modelo.conMarca && !modelo.analizando ? modelo.textoMarca : nil, opacidadMarca: modelo.fuerza.opacidad,
                        alEmpezarCambio: { modelo.anotarCambio() },
                        alAjustar: { id, rect in modelo.ajustar(id, rect: rect) },
                        alAlternar: { id in modelo.alternar(id) },
                        alEliminar: { id in modelo.eliminar(id) })
-            } else {
-                Tema.Color.hundido
             }
             if modelo.analizando {
-                Tema.Color.fondo.opacity(0.7)
-                CargaBarra(texto: L("Buscando campos en la imagen…"))
+                ProgressView(L("Leyendo…"))
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 14)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
     }
 
+    // MARK: Documento
+
     @ViewBuilder
-    private var panel: some View {
+    private var seccionDestino: some View {
         @Bindable var modelo = modelo
-        VStack(alignment: .leading, spacing: 24) {
-            barraHerramientas
-            if modelo.modo == .documento {
-                seccionCampos
-            } else {
-                seccionFoto(origen: .cara, titulo: L("Caras"), icono: "face.dashed")
-                seccionFoto(origen: .matricula, titulo: L("Posibles matrículas"), icono: "car")
-                seccionFoto(origen: .texto, titulo: L("Texto"), icono: "textformat")
-                seccionManuales
-                if !modelo.analizando, modelo.zonas.isEmpty {
-                    Aviso(clase: .informativo, texto: L("No he encontrado nada. Añade zonas a mano."), identificador: "editor.nada")
-                }
+        Section {
+            CampoDestinatario(texto: $modelo.destinatario, recientes: Prefs.recientes)
+            Picker(L("Para qué"), selection: Binding(get: { modelo.proposito?.id ?? "" }, set: { id in
+                if let nuevo = modelo.propositos.first(where: { $0.id == id }) { modelo.cambiar(proposito: nuevo) }
+            })) {
+                ForEach(modelo.propositos) { Text($0.nombre).tag($0.id) }
             }
-            seccionMarca
-        }
-        .padding(.horizontal, Tema.Medida.margen)
-        .padding(.bottom, 24)
-        .opacity(modelo.analizando ? 0.4 : 1)
-        .disabled(modelo.analizando)
-    }
-
-    private var barraHerramientas: some View {
-        let recuento = Etiqueta(modelo.zonasActivas == 1 ? L("1 zona tapada") : L("%lld zonas tapadas", modelo.zonasActivas))
-            .accessibilityIdentifier("editor.recuento")
-        let botones = HStack(spacing: 4) {
-            botonIcono("arrow.uturn.backward", L("Deshacer"), "editor.deshacer", activo: modelo.puedeDeshacer) { modelo.deshacer() }
-            botonIcono("arrow.uturn.forward", L("Rehacer"), "editor.rehacer", activo: modelo.puedeRehacer) { modelo.rehacer() }
-            BotonTexto(L("Añadir zona"), icono: "plus.rectangle") { modelo.anadirZona() }
-                .accessibilityIdentifier("editor.anadir")
-        }
-        return Group {
-            if tamanoTipo.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 4) { botones; recuento }
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { botones.fixedSize(); Spacer(minLength: 8); recuento.fixedSize() }
-                    VStack(alignment: .leading, spacing: 4) { botones.fixedSize(); recuento }
+            .accessibilityIdentifier("finalidad.selector")
+            Picker(L("Tipo"), selection: Binding(get: { modelo.clase }, set: { nueva in Task { await modelo.cambiar(clase: nueva) } })) {
+                ForEach(ClaseDocumento.allCases) { Text($0.nombre).tag($0) }
+            }
+            .disabled(modelo.analizando)
+            .accessibilityIdentifier("tipo.selector")
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                if modelo.proposito?.copiaCompleta == true {
+                    Text(L("Copia completa: solo se añade la marca."))
+                }
+                if let aviso = modelo.proposito?.aviso {
+                    Text(aviso).accessibilityIdentifier("finalidad.aviso")
+                    if let fuente = modelo.proposito?.fuente {
+                        Button(L("Ver fuente")) { abrir(fuente) }.font(.footnote)
+                    }
                 }
             }
         }
-        .frame(minHeight: 48)
-    }
-
-    private func botonIcono(_ icono: String, _ nombre: String, _ identificador: String, activo: Bool, accion: @escaping () -> Void) -> some View {
-        Button(action: accion) {
-            Image(systemName: icono)
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(activo ? Tema.Color.tinta : Tema.Color.tinta3)
-                .frame(width: Tema.Medida.toque, height: Tema.Medida.toque)
-                .contentShape(Rectangle())
-        }
-        .disabled(!activo)
-        .accessibilityLabel(nombre)
-        .accessibilityIdentifier(identificador)
     }
 
     @ViewBuilder
-    private var seccionCampos: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Etiqueta(L("Campos"))
+    private var seccionDatos: some View {
+        Section {
             if modelo.encajeDudoso {
-                Aviso(clase: .fallo, texto: L("La imagen no tiene la forma de este documento: el encuadre o el tipo no son correctos y los recuadros no caerán en su sitio. Vuelve atrás y ajusta las esquinas."),
-                      identificador: "editor.encaje")
+                VStack(alignment: .leading, spacing: 8) {
+                    Aviso(clase: .fallo, texto: L("La imagen no tiene la forma de este documento, así que los recuadros no caerán en su sitio. Revisa el recorte o el tipo."),
+                          identificador: "editor.encaje")
+                    Button(L("Recortar")) { recortando = true }
+                }
             }
             if !modelo.analizando {
                 Aviso(clase: .reserva, texto: modelo.clase == .otro
                       ? L("Este documento no tiene plantilla. Solo he buscado números, líneas de lectura mecánica, caras y códigos: añade a mano la firma y lo demás.")
-                      : L("Es una propuesta: los recuadros pueden no caer en su sitio. Mira cada uno y muévelo hasta que cubra el dato."),
+                      : L("Es una propuesta. Mira que cada recuadro cubra su dato y muévelo si hace falta."),
                       identificador: "editor.propuesta")
             }
-            if modelo.zonas.isEmpty, !modelo.analizando {
-                Aviso(clase: .informativo, texto: L("No he encontrado nada. Añade zonas a mano."), identificador: "editor.nada")
-            } else {
-                HojaView(relleno: 0) {
-                    ForEach(Array(modelo.zonas.enumerated()), id: \.element.id) { indice, zona in
-                        if indice > 0 { Filete() }
-                        FilaCampo(nombre: nombreNumerado(zona), detalle: detalle(zona), tapado: enlace(zona.id),
-                                  identificador: zona.origen == .manual ? "campo.manual" : "campo.\(zona.campo.rawValue)")
-                    }
-                }
+            ForEach(modelo.zonas) { zona in
+                FilaCampo(nombre: nombreNumerado(zona), detalle: detalle(zona), tapado: enlace(zona.id),
+                          identificador: zona.origen == .manual ? "campo.manual" : "campo.\(zona.campo.rawValue)")
+            }
+        } header: {
+            HStack {
+                Text(L("Datos que se tapan"))
+                Spacer()
+                Text("\(modelo.zonasActivas)")
+                    .monospacedDigit()
+                    .accessibilityLabel(modelo.zonasActivas == 1 ? L("1 zona tapada") : L("%lld zonas tapadas", modelo.zonasActivas))
+                    .accessibilityIdentifier("editor.recuento")
+            }
+            .textCase(nil)
+        }
+        .disabled(modelo.analizando)
+    }
+
+    // MARK: Foto
+
+    @ViewBuilder
+    private var seccionesFoto: some View {
+        seccionFoto(.matricula, L("Matrículas"))
+        seccionFoto(.cara, L("Caras"))
+        seccionFoto(.texto, L("Texto"))
+        seccionFoto(.codigo, L("Códigos"))
+        seccionFoto(.manual, L("Zonas añadidas"))
+        if !modelo.analizando {
+            Section {
+                Aviso(clase: modelo.zonas.isEmpty ? .informativo : .reserva,
+                      texto: modelo.zonas.isEmpty ? L("No he encontrado nada. Añade zonas a mano.") : L("Puede escaparse algo. Mira la foto y tapa a mano lo que falte."),
+                      identificador: modelo.zonas.isEmpty ? "editor.nada" : "editor.propuesta")
             }
         }
     }
 
     @ViewBuilder
-    private func seccionFoto(origen: OrigenZonaLienzo, titulo: String, icono: String) -> some View {
+    private func seccionFoto(_ origen: OrigenZonaLienzo, _ titulo: String) -> some View {
         let propias = modelo.zonas.filter { $0.origen == origen }
         if !propias.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Image(systemName: icono).font(.system(size: 20, weight: .medium)).foregroundStyle(Tema.Color.tinta)
-                        .accessibilityHidden(true)
-                    Etiqueta("\(titulo) (\(propias.count))")
-                }
-                HojaView(relleno: 0) {
+            Section {
+                if propias.count > 1, origen != .manual {
                     FilaCampo(nombre: L("Tapar todas"),
-                              tapado: Binding(get: { propias.allSatisfy(\.activa) },
-                                              set: { modelo.fijarTodas(origen: origen, activa: $0) }),
+                              tapado: Binding(get: { propias.allSatisfy(\.activa) }, set: { modelo.fijarTodas(origen: origen, activa: $0) }),
                               identificador: "todas.\(origen.rawValue)")
-                    ForEach(Array(propias.enumerated()), id: \.element.id) { indice, zona in
-                        Filete()
-                        FilaCampo(nombre: "\(zona.campo.nombre) \(indice + 1)", tapado: enlace(zona.id),
-                                  identificador: "campo.\(origen.rawValue).\(indice + 1)")
-                    }
                 }
+                ForEach(Array(propias.enumerated()), id: \.element.id) { indice, zona in
+                    FilaCampo(nombre: propias.count == 1 ? zona.campo.nombre : "\(zona.campo.nombre) \(indice + 1)", tapado: enlace(zona.id),
+                              identificador: origen == .manual ? "campo.manual" : "campo.\(origen.rawValue).\(indice + 1)")
+                }
+            } header: {
+                Text(titulo).textCase(nil)
             }
+            .disabled(modelo.analizando)
         }
     }
 
-    @ViewBuilder
-    private var seccionManuales: some View {
-        let manuales = modelo.zonas.filter { $0.origen == .manual }
-        if !manuales.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Etiqueta(L("Zonas añadidas a mano"))
-                HojaView(relleno: 0) {
-                    ForEach(Array(manuales.enumerated()), id: \.element.id) { indice, zona in
-                        if indice > 0 { Filete() }
-                        FilaCampo(nombre: "\(zona.campo.nombre) \(indice + 1)", tapado: enlace(zona.id), identificador: "campo.manual")
-                    }
-                }
-            }
-        }
-    }
+    // MARK: Marca
 
     @ViewBuilder
     private var seccionMarca: some View {
         @Bindable var modelo = modelo
-        VStack(alignment: .leading, spacing: 12) {
-            Etiqueta(L("Marca de agua"))
+        Section {
             if modelo.modo == .foto {
-                HojaView(relleno: 0) {
-                    Toggle(isOn: $modelo.conMarca) {
-                        Text(L("Añadir marca de agua")).tipo(.cuerpo)
-                    }
-                    .tint(Tema.Color.acento)
-                    .padding(.horizontal, Tema.Medida.relleno)
-                    .frame(minHeight: 52)
+                Toggle(L("Añadir marca de agua"), isOn: $modelo.conMarca)
                     .accessibilityIdentifier("marca.activar")
-                }
                 if modelo.conMarca {
-                    CampoTexto(rotulo: L("Destinatario"), marcador: L("Inmobiliaria, casero, empresa…"),
-                               texto: $modelo.destinatario, maximo: 60, identificador: "marca.destinatario")
+                    CampoDestinatario(texto: $modelo.destinatario, recientes: Prefs.recientes)
                 }
             }
             if modelo.conMarca {
-                HojaView {
-                    Text(modelo.textoMarca).tipo(.codigo).fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("marca.texto")
+                Picker(L("Intensidad"), selection: $modelo.fuerza) {
+                    ForEach(FuerzaMarca.allCases) { Text($0.nombre).tag($0) }
                 }
-                Picker(L("Intensidad de la marca"), selection: $modelo.fuerza) {
-                    ForEach(FuerzaMarca.allCases) { fuerza in
-                        Text(fuerza.nombre).tag(fuerza)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .frame(minHeight: Tema.Medida.toque)
                 .accessibilityIdentifier("marca.intensidad")
             }
-            HojaView(relleno: 0) {
-                Toggle(isOn: $modelo.grises) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "circle.lefthalf.filled").font(.system(size: 20, weight: .medium))
-                            .foregroundStyle(Tema.Color.tinta).accessibilityHidden(true)
-                        Text(L("Escala de grises")).tipo(.cuerpo)
-                    }
-                }
-                .tint(Tema.Color.acento)
-                .padding(.horizontal, Tema.Medida.relleno)
-                .frame(minHeight: 52)
+            Toggle(L("Blanco y negro"), isOn: $modelo.grises)
                 .accessibilityIdentifier("marca.grises")
-            }
-            if modelo.grises, modelo.modo == .documento {
-                Aviso(clase: .reserva, texto: L("Un banco u otra entidad puede rechazar una copia en blanco y negro."), identificador: "marca.avisoGrises")
+        } header: {
+            Text(L("Marca de agua")).textCase(nil)
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                if modelo.conMarca {
+                    Text(modelo.textoMarca).accessibilityIdentifier("marca.texto")
+                }
+                if modelo.grises, modelo.modo == .documento {
+                    Text(L("Un banco u otra entidad puede rechazar una copia en blanco y negro."))
+                        .accessibilityIdentifier("marca.avisoGrises")
+                }
             }
         }
     }
