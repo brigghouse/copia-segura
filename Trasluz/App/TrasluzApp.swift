@@ -37,7 +37,13 @@ enum ModoPrueba {
     }
 
     /// Las capturas en oscuro: cambiar el aspecto del simulador desde la prueba no surte efecto.
-    static var oscuro: Bool { activo && ProcessInfo.processInfo.arguments.contains("-oscuro") }
+    static var oscuro: Bool {
+        #if DEBUG
+        return activo && ProcessInfo.processInfo.arguments.contains("-oscuro")
+        #else
+        return false
+        #endif
+    }
 
     /// Imagen que la prueba de interfaz trae en sus recursos (ruta o datos en base64).
     static var imagenDePrueba: Data? {

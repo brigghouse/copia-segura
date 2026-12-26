@@ -18,6 +18,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Los argumentos de prueba solo se leen en Debug
+        run: python3 .github/comprobar_argumentos.py Trasluz
       - name: Generar el proyecto
         run: |
           command -v xcodegen >/dev/null || brew install xcodegen
@@ -31,6 +33,3 @@ jobs:
           grep -E "warning:" "$RUNNER_TEMP/release.log" | sort -u | head -20 || true
           APP=$(find ~/Library/Developer/Xcode/DerivedData -path '*Release-iphoneos/Trasluz.app' -type d | head -1)
           test -n "$APP"; du -sh "$APP"
-          for A in -reiniciar -ejemplo -pruebasUI -pruebas-perfil -pruebas-autenticador; do
-            if strings -a "$APP/Trasluz" | grep -qx -- "$A"; then echo "::error::argumento de prueba en Release: $A"; exit 1; fi
-          done
