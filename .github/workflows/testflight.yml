@@ -40,6 +40,11 @@ on:
         type: boolean
         required: false
         default: false
+      solo_firmar:
+        description: "Ensayo: firma la app pero no la sube"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -219,7 +224,7 @@ jobs:
             <key>method</key>
             <string>app-store-connect</string>
             <key>destination</key>
-            <string>upload</string>
+            <string>${{ inputs.solo_firmar && 'export' || 'upload' }}</string>
             <key>teamID</key>
             <string>${APPLE_TEAM_ID}</string>
             <key>signingStyle</key>
