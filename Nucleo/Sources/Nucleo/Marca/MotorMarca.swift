@@ -29,9 +29,9 @@ public enum MotorMarca {
     /// Inclinación de los renglones, en grados (suben hacia la derecha).
     public static let grados = 30.0
     /// Tamaño de letra como fracción del lado menor.
-    public static let fraccionLetra = 0.034
+    public static let fraccionLetra = 0.030
     /// Separación entre renglones, en tamaños de letra.
-    public static let interlinea = 3.4
+    public static let interlinea = 2.75
     /// Grosor del contorno visible, como fracción del tamaño de letra (DISENO 3).
     public static let contorno = 0.06
     /// Hueco entre dos repeticiones de la línea, en tamaños de letra.

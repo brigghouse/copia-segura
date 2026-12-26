@@ -15,15 +15,34 @@ extension View {
     @ViewBuilder
     func botonPrincipal() -> some View {
         if #available(iOS 26.0, *) {
-            foregroundStyle(.white).buttonStyle(.glassProminent).tint(Tema.relleno)
+            buttonStyle(.glassProminent).tint(Tema.relleno)
         } else {
-            foregroundStyle(.white).buttonStyle(.borderedProminent).tint(Tema.relleno)
+            buttonStyle(.borderedProminent).tint(Tema.relleno)
         }
     }
 
     /// Un documento apoyado en la pantalla: canto redondeado y sombra corta.
     func comoTarjeta(radio: CGFloat = 12) -> some View {
         clipShape(RoundedRectangle(cornerRadius: radio, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radio, style: .continuous).strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5))
             .shadow(color: .black.opacity(0.16), radius: 9, y: 4)
+    }
+}
+
+/// Botón de la acción principal. El blanco va puesto en el texto: en oscuro, el cristal elige negro.
+struct BotonPrincipal: View {
+    let titulo: String
+    let accion: () -> Void
+
+    init(_ titulo: String, accion: @escaping () -> Void) {
+        self.titulo = titulo
+        self.accion = accion
+    }
+
+    var body: some View {
+        Button(action: accion) {
+            Text(titulo).fontWeight(.semibold).foregroundStyle(Color.white)
+        }
+        .botonPrincipal()
     }
 }

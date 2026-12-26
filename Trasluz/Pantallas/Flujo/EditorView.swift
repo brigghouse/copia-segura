@@ -66,8 +66,7 @@ struct EditorView: View {
                 .disabled(modelo.analizando)
                 .accessibilityIdentifier("editor.anadir")
             Spacer()
-            Button(L("Revisar")) { Task { await modelo.comprobar() } }
-                .botonPrincipal()
+            BotonPrincipal(L("Revisar")) { Task { await modelo.comprobar() } }
                 .disabled(!modelo.puedeRevisar)
                 .accessibilityHint(modelo.puedeRevisar ? "" : L("Escribe para quién es"))
                 .accessibilityIdentifier("editor.comprobar")

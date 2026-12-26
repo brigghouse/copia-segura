@@ -98,14 +98,12 @@ struct EnvioView: View {
             ToolbarItemGroup(placement: .bottomBar) {
                 Spacer()
                 if modelo.informe != nil, !aprobado {
-                    Button(L("Volver al editor")) { modelo.ruta = [] }
-                        .botonPrincipal()
+                    BotonPrincipal(L("Volver al editor")) { modelo.ruta = [] }
                         .accessibilityIdentifier("envio.volver")
                 } else {
-                    Button(L("Compartir")) {
+                    BotonPrincipal(L("Compartir")) {
                         if ModoPrueba.activo { terminar() } else { verCompartir = true }
                     }
-                    .botonPrincipal()
                     .disabled(!modelo.puedeSalir)
                     .accessibilityHint(modelo.puedeSalir ? "" : L("Antes marca que has mirado la copia"))
                     .accessibilityIdentifier("envio.compartir")

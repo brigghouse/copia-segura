@@ -54,8 +54,7 @@ struct EncuadreView: View {
                 }
                 .accessibilityIdentifier("encuadre.girar")
                 Spacer()
-                Button(L("Continuar")) { confirmar() }
-                    .botonPrincipal()
+                BotonPrincipal(L("Continuar")) { confirmar() }
                     .accessibilityIdentifier("encuadre.continuar")
             }
         }

@@ -93,10 +93,9 @@ struct CamaraView: View {
                 } description: {
                     Text(L("Puedes darlo en Ajustes, o elegir una foto que ya tengas."))
                 } actions: {
-                    Button(L("Abrir Ajustes")) {
+                    BotonPrincipal(L("Abrir Ajustes")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { abrir(url) }
                     }
-                    .botonPrincipal()
                     .accessibilityIdentifier("camara.ajustes")
                 }
             case .sinCamara:

@@ -110,6 +110,7 @@ struct Lienzo: View {
                 }
                 .frame(width: marco.width, height: marco.height, alignment: .topLeading)
                 .background(Color.white.shadow(.drop(color: .black.opacity(0.18), radius: 9, y: 4)))
+                .overlay(Rectangle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5).allowsHitTesting(false))
                 .offset(x: marco.minX, y: marco.minY)
                 .scaleEffect(escala, anchor: .center)
                 .offset(desplazamiento)
