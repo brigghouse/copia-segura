@@ -284,6 +284,24 @@ public struct Cuadrilatero: Codable, Hashable, Sendable {
         Cuadrilatero(supIzq: supIzq.recortado, supDer: supDer.recortado, infDer: infDer.recortado, infIzq: infIzq.recortado)
     }
 
+    /// Fracción de la imagen que ocupa (fórmula del área de Gauss).
+    public var superficie: Double {
+        let p = [supIzq, supDer, infDer, infIzq]
+        var suma = 0.0
+        for i in 0..<4 {
+            let a = p[i], b = p[(i + 1) % 4]
+            suma += a.x * b.y - b.x * a.y
+        }
+        return abs(suma) / 2
+    }
+
+    /// ¿Puede ser el borde de una tarjeta dentro de una foto? Vision a veces devuelve la foto
+    /// entera; eso solo vale si la propia foto ya tiene forma de tarjeta (un escaneo recortado).
+    public func esBordeCreible(proporcionDeLaImagen: Double) -> Bool {
+        guard valido else { return false }
+        return superficie < 0.92 || abs(proporcionDeLaImagen / 1.586 - 1) <= 0.05
+    }
+
     /// ¿Es convexo y con área apreciable? Si no, no se puede enderezar con él.
     public var valido: Bool {
         let p = puntos

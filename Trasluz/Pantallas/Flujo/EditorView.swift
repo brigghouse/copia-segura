@@ -95,7 +95,10 @@ struct EditorView: View {
             if tamanoTipo.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 4) { botones; recuento }
             } else {
-                HStack(spacing: 8) { botones; Spacer(minLength: 8); recuento.fixedSize() }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { botones.fixedSize(); Spacer(minLength: 8); recuento.fixedSize() }
+                    VStack(alignment: .leading, spacing: 4) { botones.fixedSize(); recuento }
+                }
             }
         }
         .frame(minHeight: 48)
@@ -118,6 +121,10 @@ struct EditorView: View {
     private var seccionCampos: some View {
         VStack(alignment: .leading, spacing: 8) {
             Etiqueta(L("Campos"))
+            if modelo.encajeDudoso {
+                Aviso(clase: .fallo, texto: L("La imagen no tiene la forma de este documento: el encuadre o el tipo no son correctos y los recuadros no caerán en su sitio. Vuelve atrás y ajusta las esquinas."),
+                      identificador: "editor.encaje")
+            }
             if !modelo.analizando {
                 Aviso(clase: .reserva, texto: modelo.clase == .otro
                       ? L("Este documento no tiene plantilla. Solo he buscado números, líneas de lectura mecánica, caras y códigos: añade a mano la firma y lo demás.")

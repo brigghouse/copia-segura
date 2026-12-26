@@ -3345,6 +3345,28 @@
         }
       }
     },
+    "La imagen no tiene la forma de este documento: el encuadre o el tipo no son correctos y los recuadros no caerán en su sitio. Vuelve atrás y ajusta las esquinas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image does not have the shape of this document: the framing or the type is wrong, and the boxes will not land in the right place. Go back and adjust the corners."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image does not have the shape of this document: the framing or the type is wrong, and the boxes will not land in the right place. Go back and adjust the corners."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La imagen no tiene la forma de este documento: el encuadre o el tipo no son correctos y los recuadros no caerán en su sitio. Vuelve atrás y ajusta las esquinas."
+          }
+        }
+      }
+    },
     "Lado mayor de la imagen que se comparte.": {
       "localizations": {
         "en": {

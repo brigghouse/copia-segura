@@ -58,15 +58,17 @@ public struct DetectorVision: Detector {
         let segmentacion = VNDetectDocumentSegmentationRequest()
         if (try? manejador.perform([segmentacion])) != nil, let observacion = segmentacion.results?.first {
             let q = Self.cuadrilatero(observacion)
-            if q.valido { return q }
+            if q.esBordeCreible(proporcionDeLaImagen: imagen.proporcion) { return q }
         }
         let rectangulos = VNDetectRectanglesRequest()
         rectangulos.minimumConfidence = 0.6
         rectangulos.minimumAspectRatio = 0.3
-        rectangulos.maximumObservations = 1
-        if (try? manejador.perform([rectangulos])) != nil, let observacion = rectangulos.results?.first {
-            let q = Self.cuadrilatero(observacion)
-            if q.valido { return q }
+        rectangulos.maximumObservations = 5
+        rectangulos.minimumSize = 0.3
+        if (try? manejador.perform([rectangulos])) != nil, let observaciones = rectangulos.results {
+            return observaciones.map(Self.cuadrilatero)
+                .filter { $0.esBordeCreible(proporcionDeLaImagen: imagen.proporcion) }
+                .max { $0.superficie < $1.superficie }
         }
         return nil
     }

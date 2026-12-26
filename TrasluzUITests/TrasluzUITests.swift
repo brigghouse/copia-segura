@@ -160,10 +160,8 @@ final class TrasluzUITests: XCTestCase {
     /// Las mismas pantallas en inglés, en oscuro y con letra grande: para mirarlas, no solo pasarlas.
     @MainActor
     func testPantallasEnInglesConLetraGrande() {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
         let app = XCUIApplication()
-        app.launchArguments = ["-pruebasInterfaz", "-reiniciar", "-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB",
+        app.launchArguments = ["-pruebasInterfaz", "-reiniciar", "-oscuro", "-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB",
                                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
         app.launch()
         XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 60))
@@ -205,6 +203,7 @@ final class TrasluzUITests: XCTestCase {
         pulsar(app, "inicio.documento", espera: 60)
         pulsar(app, "origen.prueba")
         XCTAssertTrue(elemento(app, "encuadre.continuar").waitForExistence(timeout: 120))
+        sleep(1)
         captura("30-encuadre-foto")
         pulsar(app, "encuadre.continuar", espera: 120)
 

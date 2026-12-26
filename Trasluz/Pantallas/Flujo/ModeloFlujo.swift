@@ -143,7 +143,9 @@ final class ModeloFlujo: Identifiable {
         let girada = await motor.girar(imagen)
         imagenEncuadre = girada
         original = Entrada(imagen: girada, metadatos: entrada.metadatos, muestra: nil, claseSugerida: entrada.claseSugerida)
-        cuadro = (await motor.esquinas(en: girada)) ?? .porDefecto
+        let halladas = await motor.esquinas(en: girada)
+        cuadro = halladas ?? .porDefecto
+        esquinasHalladas = halladas != nil
     }
 
     func confirmarEncuadre() async {
@@ -198,6 +200,12 @@ final class ModeloFlujo: Identifiable {
     var datosMarca: DatosMarca {
         DatosMarca(destinatario: destinatarioLimpio, finalidad: proposito?.nombre ?? "", fecha: fecha, codigo: codigo,
                    fuerza: fuerza, grises: grises, enIngles: Prefs.marcaEnIngles)
+    }
+
+    /// La imagen enderezada no tiene la forma del documento elegido.
+    var encajeDudoso: Bool {
+        guard modo == .documento, let trabajo else { return false }
+        return !motor.formaEsperada(trabajo.imagen, clase: clase)
     }
 
     var textoMarca: String { motor.textoMarca(datosMarca) }

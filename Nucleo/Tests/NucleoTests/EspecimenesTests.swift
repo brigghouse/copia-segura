@@ -188,4 +188,16 @@ final class EspecimenesTests: XCTestCase {
         XCTAssertFalse(texto.contains("iOS") || texto.contains("Quartz") || texto.contains("2026"))
         XCTAssertTrue(texto.contains("/Producer (") && texto.hasSuffix(") >>\nendobj"))
     }
+
+    /// La foto entera no es el borde de la tarjeta, salvo que ya venga recortada.
+    func testBordesYFormaDelDocumento() {
+        XCTAssertEqual(Cuadrilatero.completo.superficie, 1, accuracy: 1e-9)
+        XCTAssertFalse(Cuadrilatero.completo.esBordeCreible(proporcionDeLaImagen: 4.0 / 3))
+        XCTAssertTrue(Cuadrilatero.completo.esBordeCreible(proporcionDeLaImagen: 1.6))
+        XCTAssertTrue(Cuadrilatero.marco(margen: 0.1).esBordeCreible(proporcionDeLaImagen: 4.0 / 3))
+        XCTAssertTrue(Zonificador.formaEsperada(proporcion: 1.60, tipo: .dniAnverso))
+        XCTAssertFalse(Zonificador.formaEsperada(proporcion: 4.0 / 3, tipo: .dniAnverso))
+        XCTAssertFalse(Zonificador.formaEsperada(proporcion: 1 / 1.586, tipo: .dniAnverso), "de pie")
+        XCTAssertTrue(Zonificador.formaEsperada(proporcion: 3, tipo: .otro))
+    }
 }

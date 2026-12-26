@@ -16,6 +16,13 @@ public struct Referencia: Hashable, Sendable {
 public enum Zonificador {
     static let categoriasDeFecha: [CategoriaCampo] = [.fechaNacimiento, .fechaExpedicion, .fechaValidez]
 
+    /// ¿Tiene la imagen la forma del documento? Si no, el encuadre o el tipo están mal y ninguna
+    /// zona de plantilla caerá en su sitio. Sin plantilla no hay con qué comparar.
+    public static func formaEsperada(proporcion: Double, tipo: TipoDocumento) -> Bool {
+        guard let plantilla = Catalogo.plantilla(tipo) else { return true }
+        return abs(proporcion / plantilla.proporcion - 1) <= 0.06
+    }
+
     /// Zonas de un documento: plantilla del tipo, corregida con lo leído por el OCR, más las
     /// caras y los códigos de barras. `finalidad` decide cuáles salen activas. Si el tipo tiene
     /// varios modelos se usa el que mejor casa con lo leído.

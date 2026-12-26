@@ -21,6 +21,7 @@ struct TrasluzApp: App {
             RaizView()
                 .environment(estado)
                 .tint(Tema.Color.acento)
+                .preferredColorScheme(ModoPrueba.oscuro ? .dark : nil)
         }
     }
 }
@@ -34,6 +35,9 @@ enum ModoPrueba {
         return false
         #endif
     }
+
+    /// Las capturas en oscuro: cambiar el aspecto del simulador desde la prueba no surte efecto.
+    static var oscuro: Bool { activo && ProcessInfo.processInfo.arguments.contains("-oscuro") }
 
     /// Imagen que la prueba de interfaz trae en sus recursos (ruta o datos en base64).
     static var imagenDePrueba: Data? {

@@ -290,6 +290,8 @@ protocol Motor: Sendable {
     func girar(_ imagen: CGImage) async -> CGImage
     // Zonas
     func propositos(region: String) -> [Proposito]
+    /// `false` si la imagen no tiene la forma de ese documento: encuadre o tipo equivocados.
+    func formaEsperada(_ imagen: CGImage, clase: ClaseDocumento) -> Bool
     func zonasDocumento(en carga: Entrada, clase: ClaseDocumento) async -> [ZonaLienzo]
     func zonasFoto(en carga: Entrada) async -> [ZonaLienzo]
     /// Solo caras (para la extensión de compartir, que no lee texto).

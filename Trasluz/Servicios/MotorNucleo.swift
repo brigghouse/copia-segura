@@ -108,6 +108,11 @@ final class MotorNucleo: Motor, @unchecked Sendable {
         }
     }
 
+    func formaEsperada(_ imagen: CGImage, clase: ClaseDocumento) -> Bool {
+        guard imagen.height > 0, let tipo = TipoDocumento(rawValue: clase.rawValue) else { return true }
+        return Zonificador.formaEsperada(proporcion: Double(imagen.width) / Double(imagen.height), tipo: tipo)
+    }
+
     func zonasDocumento(en carga: Entrada, clase: ClaseDocumento) async -> [ZonaLienzo] {
         let deteccion = await analizar(carga)
         let tipo = TipoDocumento(rawValue: clase.rawValue) ?? .otro
