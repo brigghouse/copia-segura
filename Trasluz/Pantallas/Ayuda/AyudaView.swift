@@ -80,6 +80,7 @@ struct AyudaView: View {
                 L("No impide el fraude. Dificulta el uso indebido y deja constancia de para qué era la copia."),
                 L("Las posiciones de los campos son aproximadas y la lectura puede fallar. Revisa siempre la copia antes de enviarla."),
                 L("No guarda fotos ni copias, ni se conecta a internet."),
+                L("No crea ni imita documentos. Úsala con documentos tuyos o que tengas permiso para compartir."),
                 L("No comprueba si un documento es auténtico."),
                 L("No es una app oficial ni está avalada por ningún organismo.")
             ], conBarra: true)
@@ -158,8 +159,9 @@ struct PrivacidadView: View {
                 L("No recoge ningún dato. No hay cuentas, anuncios, analítica ni servidores."),
                 L("Las imágenes solo viven en memoria y en un archivo temporal que se borra al cerrar el flujo y al arrancar la app."),
                 L("El texto que se lee de la imagen sirve para situar las zonas y para la comprobación, y se descarta al terminar."),
-                L("El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes ni números de documento."),
-                L("Los permisos de cámara, de añadir a Fotos y de Face ID se piden solo cuando usas esa función.")
+                L("El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes, y tampoco números de documento salvo que los escribas tú en las notas."),
+                L("Tus ajustes y los últimos 10 destinatarios sí pueden ir en la copia de seguridad del iPhone, si la tienes activada."),
+                L("Los permisos de cámara, de añadir a Fotos, de Face ID y de avisos se piden solo cuando usas esa función.")
             ], conBarra: true)
         }
     }

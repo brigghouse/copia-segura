@@ -76,12 +76,9 @@ struct AjustesView: View {
                         .accessibilityIdentifier("ajustes.licencias")
                     NavigationLink { PrivacidadView() } label: { Label(L("Privacidad"), systemImage: "hand.raised") }
                         .accessibilityIdentifier("ajustes.privacidad")
-                    Button {
-                        if let url = URL(string: "https://github.com/brigghouse/copia-segura") { abrir(url) }
-                    } label: {
-                        Label(L("Código fuente"), systemImage: "arrow.up.right")
-                    }
-                    .accessibilityIdentifier("ajustes.codigo")
+                    enlaceWeb(L("Política de privacidad"), PaginasWeb.privacidad, id: "ajustes.politica")
+                    enlaceWeb(L("Soporte"), PaginasWeb.soporte, id: "ajustes.soporte")
+                    enlaceWeb(L("Código fuente"), PaginasWeb.codigo, id: "ajustes.codigo")
                 } header: {
                     Etiqueta(L("Sobre Trasluz"))
                 } footer: {
@@ -108,6 +105,27 @@ struct AjustesView: View {
             }
         }
     }
+
+    private func enlaceWeb(_ titulo: String, _ direccion: String, id: String) -> some View {
+        Button {
+            if let url = URL(string: direccion) { abrir(url) }
+        } label: {
+            Label(titulo, systemImage: "arrow.up.right")
+        }
+        .accessibilityHint(L("Se abre en Safari"))
+        .accessibilityIdentifier(id)
+    }
+}
+
+/// Páginas públicas de la app (carpeta `docs/`, servida por GitHub Pages). App Review exige que la
+/// política de privacidad se pueda abrir desde la app (directriz 5.1.1).
+enum PaginasWeb {
+    private static let base = "https://brigghouse.github.io/copia-segura/"
+    private static var enEspanol: Bool { Bundle.main.preferredLocalizations.first?.hasPrefix("es") ?? true }
+
+    static var privacidad: String { base + (enEspanol ? "privacidad.html" : "privacy.html") }
+    static let soporte = base + "soporte.html"
+    static let codigo = "https://github.com/brigghouse/copia-segura"
 }
 
 extension Bundle {

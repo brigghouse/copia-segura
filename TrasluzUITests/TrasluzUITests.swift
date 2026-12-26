@@ -195,6 +195,63 @@ final class TrasluzUITests: XCTestCase {
         captura("27-en-envio-3")
     }
 
+    // MARK: Capturas para la ficha de la App Store
+
+    /// Solo corren en el flujo manual `capturas`, que define CAPTURAS_TIENDA; en el `ci` normal se
+    /// saltan para no gastar Mac. Usan las muestras de la app: ningún dato es de nadie.
+    private func soloParaLaTienda() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTURAS_TIENDA"] == "1", "Solo en el flujo capturas")
+    }
+
+    @MainActor
+    func testTiendaEspanol() throws {
+        try soloParaLaTienda()
+        capturasDeTienda("tienda-es", idioma: "es", region: "es_ES", muestra: "dniAnverso", destinatario: "Inmobiliaria Prueba")
+    }
+
+    @MainActor
+    func testTiendaIngles() throws {
+        try soloParaLaTienda()
+        capturasDeTienda("tienda-en", idioma: "en-GB", region: "en_GB", muestra: "pasaporteGB", destinatario: "Sample Lettings")
+    }
+
+    @MainActor
+    private func capturasDeTienda(_ prefijo: String, idioma: String, region: String, muestra: String, destinatario texto: String) {
+        let app = XCUIApplication()
+        app.launchArguments = ["-pruebasInterfaz", "-reiniciar", "-AppleLanguages", "(\(idioma))", "-AppleLocale", region]
+        app.launch()
+        pulsar(app, "inicio.documento", espera: 60)
+        pulsar(app, "origen.muestra")
+        pulsar(app, "muestra.documento.\(muestra)")
+        pulsar(app, "encuadre.continuar")
+        let destinatario = app.textFields["marca.destinatario"]
+        XCTAssertTrue(destinatario.waitForExistence(timeout: 30))
+        destinatario.tap()
+        destinatario.typeText(texto + "\n")
+        pulsar(app, "finalidad.alquiler")
+        sleep(1)
+        captura(prefijo + "-3-para-quien")
+        pulsar(app, "paraQuien.continuar")
+        let comprobar = app.buttons["editor.comprobar"]
+        XCTAssertTrue(comprobar.waitForExistence(timeout: 30))
+        esperarActivo(comprobar, 120)
+        sleep(1)
+        captura(prefijo + "-1-editor")
+        comprobar.tap()
+        XCTAssertTrue(elemento(app, "informe.metadatos").waitForExistence(timeout: 180))
+        darPorRevisada(app)
+        sleep(1)
+        captura(prefijo + "-2-comprobacion")
+        pulsar(app, "envio.compartir", espera: 60)
+        pulsar(app, "registro.guardar")
+        XCTAssertTrue(app.buttons["inicio.documento"].waitForExistence(timeout: 30))
+        sleep(1)
+        captura(prefijo + "-5-inicio")
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        sleep(1)
+        captura(prefijo + "-4-registro")
+    }
+
     /// Flujo A con la imagen de los recursos de prueba (una tarjeta ficticia fotografiada sobre
     /// una mesa, con ubicación en sus metadatos): encuadre, zona manual y comprobación.
     @MainActor

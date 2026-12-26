@@ -1937,24 +1937,24 @@
         }
       }
     },
-    "El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes ni números de documento.": {
+    "El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes, y tampoco números de documento salvo que los escribas tú en las notas.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The log is stored only on this iPhone, protected and excluded from backups. It holds no images or document numbers."
+            "value": "The log is stored only on this iPhone, protected and excluded from backups. It holds no images, and no document numbers unless you type them in the notes."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The log is stored only on this iPhone, protected and excluded from backups. It holds no images or document numbers."
+            "value": "The log is stored only on this iPhone, protected and excluded from backups. It holds no images, and no document numbers unless you type them in the notes."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes ni números de documento."
+            "value": "El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes, y tampoco números de documento salvo que los escribas tú en las notas."
           }
         }
       }
@@ -3587,24 +3587,24 @@
         }
       }
     },
-    "Los permisos de cámara, de añadir a Fotos y de Face ID se piden solo cuando usas esa función.": {
+    "Los permisos de cámara, de añadir a Fotos, de Face ID y de avisos se piden solo cuando usas esa función.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camera, add-to-Photos and Face ID permissions are requested only when you use that feature."
+            "value": "Camera, add-to-Photos, Face ID and notification permissions are requested only when you use that feature."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camera, add-to-Photos and Face ID permissions are requested only when you use that feature."
+            "value": "Camera, add-to-Photos, Face ID and notification permissions are requested only when you use that feature."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los permisos de cámara, de añadir a Fotos y de Face ID se piden solo cuando usas esa función."
+            "value": "Los permisos de cámara, de añadir a Fotos, de Face ID y de avisos se piden solo cuando usas esa función."
           }
         }
       }
@@ -4001,6 +4001,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "No comprueba si un documento es auténtico."
+          }
+        }
+      }
+    },
+    "No crea ni imita documentos. Úsala con documentos tuyos o que tengas permiso para compartir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It does not create or imitate documents. Use it with your own documents or ones you are allowed to share."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It does not create or imitate documents. Use it with your own documents or ones you are allowed to share."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No crea ni imita documentos. Úsala con documentos tuyos o que tengas permiso para compartir."
           }
         }
       }
@@ -4907,6 +4929,28 @@
         }
       }
     },
+    "Política de privacidad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        }
+      }
+    },
     "Posible matrícula": {
       "localizations": {
         "en": {
@@ -5589,6 +5633,28 @@
         }
       }
     },
+    "Soporte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soporte"
+          }
+        }
+      }
+    },
     "Sutil": {
       "localizations": {
         "en": {
@@ -5959,6 +6025,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trasluz solo recibe la foto que elijas."
+          }
+        }
+      }
+    },
+    "Tus ajustes y los últimos 10 destinatarios sí pueden ir en la copia de seguridad del iPhone, si la tienes activada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your settings and the last 10 recipients can be part of your iPhone backup, if you have it turned on."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your settings and the last 10 recipients can be part of your iPhone backup, if you have it turned on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus ajustes y los últimos 10 destinatarios sí pueden ir en la copia de seguridad del iPhone, si la tienes activada."
           }
         }
       }

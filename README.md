@@ -4,8 +4,8 @@ App de iPhone para preparar una copia de un documento de identidad antes de envi
 los campos que no hacen falta y estampa una marca de agua con el destinatario, la finalidad
 y la fecha. Todo ocurre en el dispositivo: sin red, sin cuentas, sin analítica.
 
-Estado: **esqueleto**. La app arranca con tres pestañas vacías; las funciones todavía no
-están hechas. No es una app oficial ni está avalada por ningún organismo.
+Estado: funciona completa en el simulador; falta probarla con documentos reales en un iPhone y
+publicarla. No es una app oficial ni está avalada por ningún organismo.
 
 El repositorio se llama `copia-segura`; el producto y el identificador son `Trasluz` y
 `com.brighouse.trasluz`.
@@ -17,7 +17,8 @@ El repositorio se llama `copia-segura`; el producto y el identificador son `Tras
 | `project.yml` | Definición del proyecto para [XcodeGen](https://github.com/yonaskolb/XcodeGen). El `.xcodeproj` y los `Info.plist` se generan y no están en el repo. |
 | `Trasluz/` | La app (SwiftUI): `App/`, `Pantallas/`, `Componentes/`, `Recursos/`. |
 | `Nucleo/` | Paquete Swift local con toda la lógica, sin interfaz. Se prueba solo. |
-| `Compartir/` | Extensión de compartir (vacía por ahora). |
+| `Compartir/` | Extensión de compartir: quita metadatos, tapa caras y añade la marca. |
+| `docs/` | Política de privacidad y soporte (GitHub Pages). |
 | `TrasluzTests/`, `TrasluzUITests/` | Pruebas unitarias de la app y pruebas de interfaz. |
 | `Diseno/` | Material de diseño. |
 | `.github/workflows/` | `ci.yml` (compila y pasa las pruebas) e `iphone-lab.yml` (abre la app en un simulador remoto). |

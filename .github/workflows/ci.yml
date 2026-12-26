@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths-ignore:
       - "Diseno/**"
+      - "docs/**"
+      - ".github/workflows/capturas.yml"
       - "**/*.md"
       - "LICENSE"
       - ".github/workflows/iphone-lab.yml"

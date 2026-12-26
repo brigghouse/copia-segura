@@ -1,0 +1,88 @@
+# Capturas para la ficha de la App Store. SOLO a mano: Actions → capturas → Run workflow, o
+#   gh workflow run capturas -R brigghouse/copia-segura
+# Hace dos tamaños de iPhone con Dynamic Island, que son los que pide Apple (consultado el 2026-12-26):
+#   grande (1320 x 2868, iPhone 17 Pro Max) y medio (1206 x 2622, iPhone 17). En español e inglés.
+# Salen en JPEG, sin canal alfa, con la barra de estado a las 9:41. No sube nada a Apple.
+name: capturas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capturas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capturas:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Generar el proyecto
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Crear los simuladores y compilar
+        run: |
+          set -o pipefail
+          GRANDE=$(xcrun simctl create tienda-grande "iPhone 17 Pro Max")
+          MEDIO=$(xcrun simctl create tienda-medio "iPhone 17")
+          echo "GRANDE=$GRANDE" >> "$GITHUB_ENV"
+          echo "MEDIO=$MEDIO" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -project Trasluz.xcodeproj -scheme Trasluz \
+            -destination "id=$GRANDE" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
+            > "$RUNNER_TEMP/compilar.log" 2>&1 || { grep -nE "error:" "$RUNNER_TEMP/compilar.log" | head -40; exit 1; }
+
+      - name: Hacer las capturas
+        env:
+          # xcodebuild pasa a las pruebas las variables con este prefijo, sin el prefijo.
+          TEST_RUNNER_CAPTURAS_TIENDA: "1"
+        run: |
+          for PAR in "grande:$GRANDE:1320x2868" "medio:$MEDIO:1206x2622"; do
+            IFS=: read -r NOMBRE UDID MEDIDA <<< "$PAR"
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4
+            xcodebuild test-without-building -project Trasluz.xcodeproj -scheme Trasluz \
+              -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO \
+              -only-testing:TrasluzUITests/TrasluzUITests/testTiendaEspanol -only-testing:TrasluzUITests/TrasluzUITests/testTiendaIngles \
+              -resultBundlePath "$RUNNER_TEMP/$NOMBRE.xcresult" > "$RUNNER_TEMP/$NOMBRE.log" 2>&1 \
+              || { grep -E "error:|Test Case" "$RUNNER_TEMP/$NOMBRE.log" | tail -30; exit 1; }
+            xcrun simctl shutdown "$UDID"
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$NOMBRE.xcresult" --output-path "$RUNNER_TEMP/$NOMBRE"
+            python3 - "$RUNNER_TEMP/$NOMBRE" "$RUNNER_TEMP/tienda/$MEDIDA" "$MEDIDA" <<'PY'
+          import json, os, re, subprocess, sys
+          origen, destino, medida = sys.argv[1:]
+          ancho, alto = medida.split("x")
+          hechas = 0
+          for prueba in json.load(open(os.path.join(origen, "manifest.json"))):
+              for a in prueba["attachments"]:
+                  m = re.match(r"tienda-(es|en)-(.+?)_\d+_", a["suggestedHumanReadableName"])
+                  if not m:
+                      continue
+                  carpeta = os.path.join(destino, {"es": "es-ES", "en": "en-GB"}[m[1]])
+                  os.makedirs(carpeta, exist_ok=True)
+                  sale = os.path.join(carpeta, m[2] + ".jpg")
+                  subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "95", os.path.join(origen, a["exportedFileName"]), "--out", sale], check=True, stdout=subprocess.DEVNULL)
+                  datos = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", sale], check=True, capture_output=True, text=True).stdout
+                  assert ancho in datos and alto in datos, datos
+                  hechas += 1
+          print(medida, hechas, "capturas")
+          assert hechas >= 8, "faltan capturas"
+          PY
+          done
+
+      - name: Guardar las capturas
+        uses: actions/upload-artifact@v4
+        with:
+          name: tienda
+          path: ${{ runner.temp }}/tienda
+          retention-days: 30
+          if-no-files-found: error

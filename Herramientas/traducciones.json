@@ -91,8 +91,6 @@
 "No recoge ningún dato. No hay cuentas, anuncios, analítica ni servidores.": "It collects no data. There are no accounts, ads, analytics or servers.",
 "Las imágenes solo viven en memoria y en un archivo temporal que se borra al cerrar el flujo y al arrancar la app.": "Images live only in memory and in a temporary file that is deleted when you close the flow and when the app starts.",
 "El texto que se lee de la imagen sirve para situar las zonas y para la comprobación, y se descarta al terminar.": "Text read from the image is used to place the areas and for the check, and is discarded when you finish.",
-"El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes ni números de documento.": "The log is stored only on this iPhone, protected and excluded from backups. It holds no images or document numbers.",
-"Los permisos de cámara, de añadir a Fotos y de Face ID se piden solo cuando usas esa función.": "Camera, add-to-Photos and Face ID permissions are requested only when you use that feature.",
 "Todo pasa en tu iPhone. Trasluz no se conecta a internet.": "Everything happens on your iPhone. Trasluz never goes online.",
 "No guarda ninguna imagen. Al terminar, la copia se borra de la app.": "It keeps no images. When you finish, the copy is removed from the app.",
 "No hace milagros. Dificulta el uso indebido y deja escrito para quién era.": "It works no miracles. It makes misuse harder and states who the copy was for.",
@@ -298,5 +296,11 @@
 "Posición aproximada, sin confirmar. Mira que el negro cubra el dato entero.": "Approximate position, not confirmed. Make sure the black covers the whole detail.",
 "Aquí solo busco caras, y puede escaparse alguna. Para un documento, una matrícula o un texto, abre la app Trasluz.": "Here I only look for faces, and I may miss some. For a document, a number plate or text, open the Trasluz app.",
 "Las posiciones de los campos son aproximadas y la lectura puede fallar. Revisa siempre la copia antes de enviarla.": "Field positions are approximate and reading can fail. Always check the copy before you send it.",
-"La imagen no tiene la forma de este documento: el encuadre o el tipo no son correctos y los recuadros no caerán en su sitio. Vuelve atrás y ajusta las esquinas.": "The image does not have the shape of this document: the framing or the type is wrong, and the boxes will not land in the right place. Go back and adjust the corners."
+"La imagen no tiene la forma de este documento: el encuadre o el tipo no son correctos y los recuadros no caerán en su sitio. Vuelve atrás y ajusta las esquinas.": "The image does not have the shape of this document: the framing or the type is wrong, and the boxes will not land in the right place. Go back and adjust the corners.",
+"Los permisos de cámara, de añadir a Fotos, de Face ID y de avisos se piden solo cuando usas esa función.": "Camera, add-to-Photos, Face ID and notification permissions are requested only when you use that feature.",
+"El registro se guarda solo en este iPhone, protegido y fuera de la copia de seguridad. No contiene imágenes, y tampoco números de documento salvo que los escribas tú en las notas.": "The log is stored only on this iPhone, protected and excluded from backups. It holds no images, and no document numbers unless you type them in the notes.",
+"Tus ajustes y los últimos 10 destinatarios sí pueden ir en la copia de seguridad del iPhone, si la tienes activada.": "Your settings and the last 10 recipients can be part of your iPhone backup, if you have it turned on.",
+"No crea ni imita documentos. Úsala con documentos tuyos o que tengas permiso para compartir.": "It does not create or imitate documents. Use it with your own documents or ones you are allowed to share.",
+"Política de privacidad": "Privacy policy",
+"Soporte": "Support"
 }
