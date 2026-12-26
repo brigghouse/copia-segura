@@ -22,26 +22,36 @@ struct MarcaPrevia: View {
             let lado = min(tamano.width, tamano.height)
             let cuerpo = max(lado * MotorMarca.fraccionLetra, 5)
             let fuente = Font.system(size: cuerpo, weight: .semibold)
-            let claro = contexto.resolve(Text(texto + "   ·   ").font(fuente).foregroundStyle(Color.white.opacity(opacidad)))
-            let oscuro = contexto.resolve(Text(texto + "   ·   ").font(fuente).foregroundStyle(Color.black.opacity(opacidad)))
+            let claro = contexto.resolve(Text(texto + "   ·   ").font(fuente).foregroundStyle(Color.white))
+            let oscuro = contexto.resolve(Text(texto + "   ·   ").font(fuente).foregroundStyle(Color.black))
             let ancho = max(claro.measure(in: CGSize(width: 10_000, height: 100)).width, 10)
             let renglon = cuerpo * MotorMarca.interlinea
             let diagonal = hypot(tamano.width, tamano.height)
-            let borde = max(cuerpo * 0.06, 0.5)
-            contexto.translateBy(x: tamano.width / 2, y: tamano.height / 2)
-            contexto.rotate(by: .degrees(-30))
-            var fila = 0
-            var y = -diagonal / 2
-            while y < diagonal / 2 {
-                var x = -diagonal / 2 - (fila % 2 == 0 ? 0 : ancho / 2)
-                while x < diagonal / 2 {
-                    contexto.draw(oscuro, at: CGPoint(x: x + borde, y: y + borde), anchor: .topLeading)
-                    contexto.draw(oscuro, at: CGPoint(x: x - borde, y: y - borde), anchor: .topLeading)
-                    contexto.draw(claro, at: CGPoint(x: x, y: y), anchor: .topLeading)
-                    x += ancho
+            let borde = max(cuerpo * MotorMarca.contorno, 0.4)
+            // Como en el archivo final: contorno negro, relleno blanco y la opacidad sobre el conjunto.
+            contexto.opacity = opacidad
+            contexto.drawLayer { capa in
+                capa.translateBy(x: tamano.width / 2, y: tamano.height / 2)
+                capa.rotate(by: .degrees(-MotorMarca.grados))
+                var fila = 0
+                var y = -diagonal / 2
+                while y < diagonal / 2 {
+                    let inicio = -diagonal / 2 - (fila % 2 == 0 ? 0 : ancho / 2)
+                    for (dx, dy) in [(-borde, 0), (borde, 0), (0, -borde), (0, borde)] {
+                        var x = inicio
+                        while x < diagonal / 2 {
+                            capa.draw(oscuro, at: CGPoint(x: x + dx, y: y + dy), anchor: .topLeading)
+                            x += ancho
+                        }
+                    }
+                    var x = inicio
+                    while x < diagonal / 2 {
+                        capa.draw(claro, at: CGPoint(x: x, y: y), anchor: .topLeading)
+                        x += ancho
+                    }
+                    y += renglon
+                    fila += 1
                 }
-                y += renglon
-                fila += 1
             }
         }
         .clipped()
