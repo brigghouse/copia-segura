@@ -1,0 +1,44 @@
+# La app entera con una cámara simulada: abre, escanea cada escena y comprueba lo que enseña.
+# Nadie sostiene un iPhone. Las escenas y el guion están en Pruebas/.
+name: escenas
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["Pruebas/**", ".github/workflows/escenas.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: escenas
+  cancel-in-progress: false
+jobs:
+  camara:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Compilar para el simulador
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec project.yml
+          xcodebuild build -project Trasluz.xcodeproj -scheme Trasluz -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO -quiet
+      - name: Encender el iPhone
+        run: |
+          UDID=$(xcrun simctl create escenas "iPhone 13"); echo "UDID=$UDID" >> "$GITHUB_ENV"
+          P="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Preferences"; mkdir -p "$P"
+          defaults write "$P/.GlobalPreferences.plist" AppleLanguages -array es-ES
+          defaults write "$P/.GlobalPreferences.plist" AppleLocale -string es_ES
+          xcrun simctl bootstatus "$UDID" -b >/dev/null
+          xcrun simctl install "$UDID" "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/Trasluz.app
+          UDID=$UDID bash Pruebas/simulador/camara.sh preparar
+          serve-sim --detach "$UDID"
+      - name: Escanear cada escena
+        run: python3 Pruebas/simulador/probar.py Pruebas/simulador/guion.json Pruebas/escenas salida
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: escenas, path: salida, retention-days: 7 }

@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Maneja la app en el simulador con la cámara simulada y comprueba qué lee.
+
+    UDID=... probar.py guion.json carpeta-de-escenas carpeta-de-salida
+
+Guion: {"bundle": "com...", "antes": ["id a tocar", ...], "despues": ["id a tocar", ...],
+        "listo": "id que aparece al leer", "casos": {"escena": "texto que debe verse" | null}}
+En cada caso abre la app de cero con esa escena, toca «antes», y espera.
+null: no debe llegar a «listo».
+"""
+import json, os, subprocess, sys, time
+from pathlib import Path
+
+U = os.environ["UDID"]; AQUI = Path(__file__).parent
+
+
+def orden(*a, falla=False):
+    r = subprocess.run(["serve-sim", *a, "-d", U], capture_output=True, text=True, timeout=60)
+    if falla and r.returncode:
+        raise RuntimeError(r.stderr.strip() or r.stdout.strip())
+    return r.stdout
+
+
+def nodos():
+    try:
+        pila = json.loads(orden("ax"))
+    except (json.JSONDecodeError, subprocess.TimeoutExpired):
+        return []
+    if isinstance(pila, dict):
+        pila = pila.get("elements") or pila.get("children") or [pila]
+    pila, sal = list(pila), []
+    while pila:
+        n = pila.pop(0); sal.append(n); pila[:0] = n.get("children") or []
+    return sal
+
+
+def de(n, *claves):
+    return next((str(n[c]) for c in claves if n.get(c)), "")
+
+
+def busca(ident):
+    for n in nodos():
+        if ident in (de(n, "AXUniqueId", "identifier", "id"), de(n, "AXLabel", "label")):
+            return n
+
+
+def espera(ident, seg):
+    fin = time.time() + seg
+    while time.time() < fin:
+        n = busca(ident)
+        if n: return n
+        time.sleep(.7)
+
+
+def toca(ident):
+    """Un «?» delante: si no está, se sigue (una bienvenida que ya se vio)."""
+    quiza = ident.startswith("?"); ident = ident.lstrip("?")
+    n = espera(ident, 6 if quiza else 25)
+    if quiza and not n: return
+    if not n: raise RuntimeError(f"no aparece «{ident}»")
+    m = n["frame"]; p = nodos()[0]["frame"]
+    orden("tap", str((m["x"] + m["width"] / 2) / p["width"]), str((m["y"] + m["height"] / 2) / p["height"]), falla=True)
+    time.sleep(1.2)
+
+
+def foto(f): subprocess.run(["xcrun", "simctl", "io", U, "screenshot", str(f)], capture_output=True)
+
+
+def main():
+    g = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")); esc, sal = Path(sys.argv[2]).resolve(), Path(sys.argv[3])
+    sal.mkdir(parents=True, exist_ok=True); mal = 0
+    for nombre, debe in g["casos"].items():
+        archivo = next(esc.glob(nombre + ".*"))
+        try:
+            subprocess.run(["xcrun", "simctl", "terminate", U, g["bundle"]], capture_output=True)
+            subprocess.run(["bash", str(AQUI / "camara.sh"), "abrir", g["bundle"], str(archivo)], check=True, capture_output=True, text=True, timeout=150)
+            for i in g.get("antes", []): toca(i)
+            time.sleep(1); foto(sal / f"{nombre}-1-camara.png")
+            n = espera(g["listo"], 25 if debe else 9)
+            for i in g.get("despues", []) if n else []: toca(i)
+            foto(sal / f"{nombre}-2-fin.png")
+            if debe is None:
+                ok, nota = not n, "no debía leer nada"
+            else:
+                visto = " ".join(de(x, "AXLabel", "label") + " " + de(x, "AXValue", "value") for x in nodos())
+                ok, nota = bool(n) and debe.lower() in visto.lower(), visto[:300]
+        except (RuntimeError, subprocess.SubprocessError) as e:
+            foto(sal / f"{nombre}-error.png"); ok, nota = False, f"{e} {getattr(e, 'stderr', '') or ''}"
+        mal += not ok; print("bien" if ok else "MAL ", nombre, "" if ok else nota, flush=True)
+    sys.exit(bool(mal))
+
+
+if __name__ == "__main__":
+    main()

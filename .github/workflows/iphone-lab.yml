@@ -120,8 +120,15 @@ jobs:
           APP=$(find lab-app -maxdepth 1 -name '*.app' | head -1)
           [ -n "$APP" ] || { echo "::error::la compilación no dejó ninguna .app"; exit 1; }
           BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          echo "BUNDLE=$BUNDLE" >> "$GITHUB_ENV"
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" "$BUNDLE" -AppleLanguages "($IDIOMA)" -AppleLocale "${IDIOMA/-/_}"
+
+      # Lo que el simulador no trae: cámara, fotos y ficheros con los que probar.
+      - name: Poner las escenas delante
+        run: |
+          E="$GITHUB_WORKSPACE/Pruebas/escenas"
+          bash Pruebas/simulador/guardia.sh preparar "$E"
 
       - name: Abrir el visor
         env:
@@ -129,7 +136,7 @@ jobs:
         run: |
           command -v cloudflared >/dev/null || brew install cloudflared
           mkdir -p enlace
-          nohup npx --yes serve-sim@0.1.50 "$UDID" --tunnel --codec mjpeg > "$RUNNER_TEMP/visor.log" 2>&1 &
+          nohup "$(command -v serve-sim || echo npx)" $(command -v serve-sim >/dev/null || echo --yes serve-sim@0.1.50) "$UDID" --tunnel --codec mjpeg > "$RUNNER_TEMP/visor.log" 2>&1 &
           echo "VISOR=$!" >> "$GITHUB_ENV"
           for _ in $(seq 1 60); do
             URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$RUNNER_TEMP/visor.log" | head -1 || true)
@@ -151,5 +158,6 @@ jobs:
           FIN=$(( $(date +%s) + MINUTOS * 60 ))
           while [ "$(date +%s)" -lt "$FIN" ]; do
             kill -0 "$VISOR" 2>/dev/null || { echo "::error::el visor se cerró"; tail -40 "$RUNNER_TEMP/visor.log"; exit 1; }
-            sleep 10
+            bash Pruebas/simulador/guardia.sh vigilar Pruebas/escenas
+            sleep 3
           done
