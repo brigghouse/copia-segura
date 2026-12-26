@@ -1,0 +1,36 @@
+name: release
+# Compila la configuración que va a la App Store, sin firmar ni subir nada.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/release.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compilar:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generar el proyecto
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec project.yml
+      - name: Compilar en Release para iPhone
+        run: |
+          set -o pipefail
+          xcodebuild build -project Trasluz.xcodeproj -scheme Trasluz -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO \
+            > "$RUNNER_TEMP/release.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/release.log" | sort -u | head -40; tail -20 "$RUNNER_TEMP/release.log"; exit 1; }
+          grep -E "warning:" "$RUNNER_TEMP/release.log" | sort -u | head -20 || true
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -path '*Release-iphoneos/Trasluz.app' -type d | head -1)
+          test -n "$APP"; du -sh "$APP"
+          for A in -reiniciar -ejemplo -pruebasUI -pruebas-perfil -pruebas-autenticador; do
+            if strings -a "$APP/Trasluz" | grep -qx -- "$A"; then echo "::error::argumento de prueba en Release: $A"; exit 1; fi
+          done
