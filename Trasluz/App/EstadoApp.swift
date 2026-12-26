@@ -125,6 +125,7 @@ final class EstadoApp {
     private(set) var registroDesbloqueado = false
     /// El documento de muestra ya tapado y marcado, para enseñar el resultado cuando no hay copias.
     private(set) var ejemplo: CGImage?
+    private var muestraDelEjemplo: String?
 
     init(motor: any Motor = MotorNucleo(), autenticador: any Autenticador = AutenticadorDelSistema()) {
         self.motor = motor
@@ -144,13 +145,14 @@ final class EstadoApp {
     }
 
     func prepararEjemplo() async {
-        guard ejemplo == nil, let muestra = muestraDeEjemplo, let clase = muestra.clase,
+        guard let muestra = muestraDeEjemplo, muestra.id != muestraDelEjemplo, let clase = muestra.clase,
               let entrada = try? await motor.cargarMuestra(muestra),
               let proposito = motor.propositos(region: Prefs.region).first else { return }
         var zonas = await motor.zonasDocumento(en: entrada, clase: clase)
         for i in zonas.indices { zonas[i].activa = proposito.tapa.contains(zonas[i].campo) }
         let marca = DatosMarca(destinatario: L("Inmobiliaria Ejemplo"), finalidad: proposito.nombre, fecha: Date(),
                                codigo: motor.nuevoCodigo(), fuerza: .normal, grises: false, enIngles: Prefs.marcaEnIngles)
+        muestraDelEjemplo = muestra.id
         ejemplo = await motor.componer(PaginaCopia(carga: entrada, zonas: zonas, marca: marca, grises: false, clase: clase), ladoMayor: 1600)
     }
 

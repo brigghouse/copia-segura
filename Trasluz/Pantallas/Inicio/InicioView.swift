@@ -106,7 +106,7 @@ struct InicioView: View {
             .presentationDetents(tamano.isAccessibilitySize ? [.large] : [.medium, .large])
         }
         .fullScreenCover(item: $flujo, onDismiss: { Task { await estado.recargar() } }) { FlujoView(modelo: $0) }
-        .sheet(isPresented: $verAjustes) { AjustesView() }
+        .sheet(isPresented: $verAjustes, onDismiss: { Task { await estado.prepararEjemplo() } }) { AjustesView() }
         .sheet(item: $csv) { archivo in
             HojaCompartir(elementos: [archivo.url]) { _ in csv = nil }
         }
@@ -271,7 +271,7 @@ private struct BotonGrande: View {
 private struct EstiloBotonGrande: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(Color(configuration.isPressed ? .tertiarySystemGroupedBackground : .secondarySystemGroupedBackground),
+            .background(Color(uiColor: configuration.isPressed ? .tertiarySystemGroupedBackground : .secondarySystemGroupedBackground),
                         in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
