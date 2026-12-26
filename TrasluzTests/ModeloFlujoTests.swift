@@ -282,4 +282,18 @@ final class BloqueoTests: XCTestCase {
         UserDefaults.standard.set(false, forKey: Prefs.Clave.bloqueo)
         XCTAssertFalse(denegado.registroBloqueado, "sin bloqueo activado el registro está abierto")
     }
+
+    /// Abrir la app con `-registro.bloqueo NO` no puede quitar el bloqueo guardado.
+    func testUnArgumentoDeArranqueNoQuitaElBloqueo() {
+        let defaults = UserDefaults.standard
+        defaults.set(true, forKey: Prefs.Clave.bloqueo)
+        let previos = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        defaults.setVolatileDomain(
+            previos.merging([Prefs.Clave.bloqueo: "NO"]) { _, nuevo in nuevo },
+            forName: UserDefaults.argumentDomain
+        )
+        defer { defaults.setVolatileDomain(previos, forName: UserDefaults.argumentDomain) }
+        XCTAssertFalse(defaults.bool(forKey: Prefs.Clave.bloqueo), "el argumento sí tapa la lectura normal")
+        XCTAssertTrue(Prefs.bloqueo)
+    }
 }

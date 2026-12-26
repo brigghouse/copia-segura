@@ -46,7 +46,12 @@ enum Prefs {
         }
     }
 
-    static var bloqueo: Bool { almacen.bool(forKey: Clave.bloqueo) }
+    /// Se lee solo de lo guardado por la app: `UserDefaults` deja que un argumento de arranque
+    /// (`-registro.bloqueo NO`) tape el valor guardado, y con él se abriría el registro sin Face ID.
+    static var bloqueo: Bool {
+        guard let id = Bundle.main.bundleIdentifier else { return almacen.bool(forKey: Clave.bloqueo) }
+        return almacen.persistentDomain(forName: id)?[Clave.bloqueo] as? Bool ?? false
+    }
 
     static var recientes: [String] { almacen.stringArray(forKey: Clave.recientes) ?? [] }
 
