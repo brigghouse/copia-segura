@@ -106,6 +106,10 @@ jobs:
           xcrun simctl bootstatus "$U" -b >/dev/null
           xcrun simctl spawn "$U" defaults write -g AppleLanguages -array "$IDIOMA"
           xcrun simctl spawn "$U" defaults write -g AppleLocale -string "${IDIOMA/-/_}"
+          # Sin esto las apps no dan nombres a sus controles (es lo que activa VoiceOver o una prueba).
+          for k in AccessibilityEnabled ApplicationAccessibilityEnabled AutomationEnabled; do
+            xcrun simctl spawn "$U" defaults write com.apple.Accessibility $k -bool true
+          done
           xcrun simctl ui "$U" appearance "$ASPECTO"; xcrun simctl ui "$U" content_size "$LETRA"
           xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100
           # Con el teclado del Mac conectado, el del iPhone no sale en pantalla.

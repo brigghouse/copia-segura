@@ -42,7 +42,7 @@ class Sim:
         self.salida.mkdir(parents=True, exist_ok=True)
         self.ancho = self.alto = 0
         self.app = None        # nombre con el que el sistema ve la app
-        self.fotos = []; self.lecturas = []; self.ciegas = 0
+        self.fotos = []; self.lecturas = []; self.ciegas = 0; self.muestra = False
         self.inicio = time.time()
 
     # ---- órdenes
@@ -50,7 +50,7 @@ class Sim:
     def simctl(self, *a, plazo=90): return corre("xcrun", "simctl", *a, plazo=plazo)
 
     def nodos(self):
-        """Lo que hay en pantalla. Un árbol con solo la app es una lectura fallida, no una pantalla vacía."""
+        """Lo que hay en pantalla. Un árbol sin ningún nombre es una lectura fallida, no una pantalla vacía."""
         for vez in range(4):
             t = time.time(); r = self.serve("ax"); self.lecturas.append(time.time() - t)
             try:
@@ -67,7 +67,9 @@ class Sim:
             for n in raiz: baja(n, None)
             if sal and sal[0].w:
                 self.ancho, self.alto = sal[0].w, sal[0].h
-                if len(sal) > 1: self.ciegas = 0; return sal
+                if not self.muestra:
+                    self.muestra = True; (self.salida / "arbol.json").write_text(r.stdout)
+                if any(n.nombre for n in sal[1:]): self.ciegas = 0; return sal
             time.sleep(1 + vez)
         self.ciegas += 1
         if self.ciegas in (1, 5):
