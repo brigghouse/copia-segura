@@ -1,10 +1,11 @@
 """Pasos escritos: una orden por línea, con identificadores o textos de la app.
 
-    abre | toca X | quiza X (toca solo si está) | espera X | falta X | escribe X = texto | baja | sube
+    abre | toca X | quiza X (toca solo si está) | espera X | falta X | escribe X = texto | ve X = A, B (toca A y B hasta ver X) | baja | sube
     captura nombre | defectos | fondo 3 | memoria | aspecto dark | letra accessibility-large
-    permiso camera quita | aviso Título = Texto | escena nombre (foto delante de la cámara) | gira landscape_left | url https://...
+    permiso camera quita | aviso Título = Texto | escena nombre (foto delante de la cámara) | fichero nombre (en Archivos) | gira landscape_left | url https://...
 """
-import json, time
+import json, shutil, time
+from pathlib import Path
 from mirar import defectos, solapes, tapado
 from sim import LENTO
 
@@ -49,6 +50,11 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
         n = s.espera(todo, 3)
         if n: s.toca(n); s.quieto(5)
         else: return "no estaba"
+    elif orden == "ve":        # ve X = A, B: toca A y luego B, hasta que X esté a la vista
+        for paso in [""] + [x.strip() for x in b.split(",")]:
+            if paso and (n := s.espera(paso, 4)): s.toca(n); s.quieto(4)
+            if s.espera(a, 4): return
+        raise RuntimeError(f"no llego a «{a}»")
     elif orden == "espera":
         if not s.espera(todo, 30): raise RuntimeError(f"no aparece «{todo}»")
     elif orden == "falta":
@@ -79,6 +85,15 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
         f = next((x for x in (escenas or s.salida).glob(todo + ".*")), None)
         if not f: raise RuntimeError(f"no hay escena {todo}")
         s.escena(f)
+    elif orden == "fichero":   # lo deja en Archivos, «En mi iPhone»
+        f = next((x for x in (escenas or s.salida).glob("*") if todo in (x.name, x.stem)), None)
+        if not f: raise RuntimeError(f"no hay fichero {todo}")
+        raiz = Path.home() / f"Library/Developer/CoreSimulator/Devices/{s.u}/data/Containers/Shared/AppGroup"
+        sitios = list(raiz.glob("*/File Provider Storage"))
+        if not sitios:         # se crea la primera vez que se abre Archivos
+            s.simctl("launch", s.u, "com.apple.DocumentsApp"); time.sleep(8 * LENTO); sitios = list(raiz.glob("*/File Provider Storage"))
+        if not sitios: raise RuntimeError("Archivos no tiene todavía «En mi iPhone»")
+        for d in sitios: shutil.copy(f, d / f.name)
     elif orden == "gira": s.serve("rotate", todo); s.quieto(4)
     elif orden == "url": s.simctl("openurl", s.u, todo); s.quieto(6)
     else: raise RuntimeError(f"no conozco la orden «{orden}»")

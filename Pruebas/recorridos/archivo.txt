@@ -1,0 +1,10 @@
+fichero documento-anverso
+abre -pruebasInterfaz -reiniciar
+toca inicio.documento
+toca origen.archivos
+ve documento-anverso = Explorar, En mi iPhone
+pausa 2
+toca documento-anverso
+quiza encuadre.continuar
+espera editor.comprobar
+captura editor
