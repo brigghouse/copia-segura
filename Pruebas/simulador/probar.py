@@ -75,6 +75,11 @@ def toca(ident, siguiente=None):
 def foto(f): subprocess.run(["xcrun", "simctl", "io", U, "screenshot", str(f)], capture_output=True)
 
 
+def junto(t):
+    """VoiceOver deletrea códigos y nombres («M U E S T R A»): se compara sin espacios."""
+    return "".join(t.lower().split())
+
+
 def main():
     g = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")); esc, sal = Path(sys.argv[2]).resolve(), Path(sys.argv[3])
     sal.mkdir(parents=True, exist_ok=True); mal = 0
@@ -91,13 +96,13 @@ def main():
             visto, fin = "", time.time() + 20 * LENTO
             while debe and n:
                 visto = " ".join(de(x, "AXLabel", "label") + " " + de(x, "AXValue", "value") for x in nodos())
-                if debe.lower() in visto.lower() or time.time() > fin: break
+                if junto(debe) in junto(visto) or time.time() > fin: break
                 time.sleep(1)
             foto(sal / f"{nombre}-2-fin.png")
             if debe is None:
                 ok, nota = not n, "no debía leer nada"
             else:
-                ok, nota = bool(n) and debe.lower() in visto.lower(), visto[:300] or f"no aparece «{g['listo']}»"
+                ok, nota = bool(n) and junto(debe) in junto(visto), visto[:300] or f"no aparece «{g['listo']}»"
         except (RuntimeError, subprocess.SubprocessError) as e:
             foto(sal / f"{nombre}-error.png"); ok, nota = False, f"{e} {getattr(e, 'stderr', '') or ''}"
         mal += not ok; print("bien" if ok else "MAL ", nombre, "" if ok else nota, flush=True)
