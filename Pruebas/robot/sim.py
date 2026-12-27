@@ -1,0 +1,145 @@
+"""Un iPhone simulado que se maneja con órdenes sencillas (serve-sim + simctl)."""
+import json, os, re, subprocess, time
+from pathlib import Path
+
+LENTO = float(os.environ.get("LENTO", "1"))
+# Cosas del sistema que nunca son la app.
+AJENAS = {"SpringBoard"}
+
+
+def corre(*a, plazo=60, entrada=None):
+    try:
+        return subprocess.run(a, capture_output=True, text=True, timeout=plazo * LENTO, input=entrada)
+    except subprocess.TimeoutExpired as e:
+        return subprocess.CompletedProcess(a, 124, "", f"sin respuesta en {plazo * LENTO:.0f} s: {e.cmd[:3]}")
+
+
+class Nodo:
+    def __init__(self, n, padre=None):
+        self.id = (n.get("AXUniqueId") or "").strip()
+        self.label = (n.get("AXLabel") or "").strip()
+        self.valor = str(n.get("AXValue") or "").strip()
+        self.tipo = n.get("type") or ""
+        self.rol = (n.get("role_description") or "").lower()
+        self.activo = n.get("enabled", True)
+        f = n.get("frame") or {}
+        self.x, self.y, self.w, self.h = (float(f.get(k) or 0) for k in ("x", "y", "width", "height"))
+        self.padre = padre
+
+    @property
+    def centro(self): return self.x + self.w / 2, self.y + self.h / 2
+
+    @property
+    def nombre(self): return self.id or self.label
+
+    def __repr__(self): return f"{self.tipo}:{self.nombre[:50]}"
+
+
+class Sim:
+    def __init__(self, udid, bundle, salida, args=()):
+        self.u, self.bundle, self.salida = udid, bundle, Path(salida)
+        self.args = list(args)
+        self.salida.mkdir(parents=True, exist_ok=True)
+        self.ancho = self.alto = 0
+        self.app = None        # nombre con el que el sistema ve la app
+        self.fotos = []
+        self.inicio = time.time()
+
+    # ---- órdenes
+    def serve(self, *a, plazo=60): return corre("serve-sim", *a, "-d", self.u, plazo=plazo)
+    def simctl(self, *a, plazo=90): return corre("xcrun", "simctl", *a, plazo=plazo)
+
+    def nodos(self):
+        for _ in range(3):
+            r = self.serve("ax")
+            try:
+                raiz = json.loads(r.stdout)
+            except json.JSONDecodeError:
+                time.sleep(1); continue
+            if isinstance(raiz, dict):
+                raiz = raiz.get("elements") or raiz.get("children") or [raiz]
+            sal = []
+
+            def baja(n, p):
+                x = Nodo(n, p); sal.append(x)
+                for h in n.get("children") or []: baja(h, x)
+            for n in raiz: baja(n, None)
+            if sal and sal[0].w:
+                self.ancho, self.alto = sal[0].w, sal[0].h
+                return sal
+            time.sleep(1)
+        return []
+
+    def delante(self, nodos=None):
+        """Qué app está delante, según el árbol de accesibilidad."""
+        nodos = nodos if nodos is not None else self.nodos()
+        return next((n.label for n in nodos if n.tipo == "Application"), "")
+
+    def visible(self, n):
+        cx, cy = n.centro
+        return n.w > 0 and n.h > 0 and 0 <= cx <= self.ancho and 0 <= cy <= self.alto
+
+    def busca(self, que, nodos=None):
+        nodos = nodos if nodos is not None else self.nodos()
+        for prueba in (lambda n: n.id == que, lambda n: n.label == que, lambda n: que.lower() in n.label.lower()):
+            hay = [n for n in nodos if prueba(n) and self.visible(n)]
+            if hay: return hay[0]
+
+    def espera(self, que, seg=20):
+        fin = time.time() + seg * LENTO
+        while time.time() < fin:
+            n = self.busca(que)
+            if n: return n
+            time.sleep(.4)
+
+    def quieto(self, seg=6):
+        """Espera a que la pantalla deje de cambiar y dice cuánto ha tardado."""
+        t = time.time(); antes = None
+        while time.time() - t < seg * LENTO:
+            ahora = [(n.tipo, n.label, round(n.x), round(n.y)) for n in self.nodos()]
+            if ahora and ahora == antes: break
+            antes = ahora; time.sleep(.25)
+        return time.time() - t
+
+    def toca(self, n):
+        x, y = n.centro if isinstance(n, Nodo) else n
+        r = self.serve("tap", f"{x / self.ancho:.4f}", f"{y / self.alto:.4f}")
+        if r.returncode: raise RuntimeError(f"no pude tocar: {(r.stderr or r.stdout)[:200]}")
+
+    def desliza(self, x1, y1, x2, y2, pasos=9):
+        p = [(x1 + (x2 - x1) * i / pasos, y1 + (y2 - y1) * i / pasos) for i in range(pasos + 1)]
+        fases = ["begin"] + ["move"] * (pasos - 1) + ["end"]
+        for (x, y), f in zip(p, fases):
+            self.serve("gesture", json.dumps({"type": f, "x": round(x, 4), "y": round(y, 4)}))
+
+    def escribe(self, texto):
+        r = self.serve("type", texto) if texto.isascii() else self.serve("paste", texto)
+        if r.returncode: raise RuntimeError(f"no pude escribir: {(r.stderr or r.stdout)[:200]}")
+
+    # ---- app
+    def abre(self, extra=()):
+        self.simctl("terminate", self.u, self.bundle)
+        r = self.simctl("launch", self.u, self.bundle, *self.args, *extra)
+        if r.returncode: raise RuntimeError(f"la app no abre: {r.stderr[:300]}")
+        time.sleep(1.5 * LENTO); self.quieto(12)
+        if not self.app: self.app = self.delante()
+
+    def viva(self):
+        r = self.simctl("spawn", self.u, "launchctl", "list")
+        return r.returncode != 0 or f"UIKitApplication:{self.bundle}" in r.stdout
+
+    def cierres(self):
+        """Informes de cierre de esta app escritos desde que empezó la prueba."""
+        d = Path.home() / "Library/Logs/DiagnosticReports"; hay = []
+        for f in d.glob("**/*.ips") if d.exists() else []:
+            if f.stat().st_mtime >= self.inicio and self.bundle in f.read_text(errors="replace")[:3000]:
+                hay.append(f)
+        return hay
+
+    def foto(self, nombre):
+        nombre = re.sub(r"[^\w-]+", "-", nombre)[:60].strip("-")
+        f = self.salida / f"{len(self.fotos):03}-{nombre}.jpg"
+        self.simctl("io", self.u, "screenshot", "--type=jpeg", str(f))
+        if f.exists():
+            corre("sips", "-Z", "1100", str(f)); self.fotos.append(f.name)
+        return f.name

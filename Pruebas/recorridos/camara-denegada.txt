@@ -1,0 +1,7 @@
+permiso camera quita
+abre -pruebasInterfaz -reiniciar
+toca inicio.documento
+quiza origen.escanear
+captura camara sin permiso
+defectos
+permiso camera olvida

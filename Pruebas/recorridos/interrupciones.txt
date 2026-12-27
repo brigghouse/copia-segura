@@ -1,0 +1,12 @@
+abre -pruebasInterfaz -reiniciar
+espera inicio.documento
+fondo 3
+espera inicio.documento
+memoria
+aspecto dark
+captura oscuro en caliente
+letra accessibility-extra-extra-extra-large
+captura letra maxima
+espera inicio.documento
+letra large
+aspecto light

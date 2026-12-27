@@ -1,0 +1,131 @@
+# Usa la app en iPhone simulados, sin Mac ni móvil propios. Copia maestra: iphone-lab/nube.
+# Explora sola la app, repite los recorridos escritos y deja un informe con todas las pantallas.
+name: robot
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: "rama o commit", default: "main" }
+      perfiles: { description: "modelo|idioma|aspecto|letra, separados por comas", default: "iPhone 13|es-ES|light|large" }
+      explorar: { description: "minutos de exploración (0: no)", default: "8" }
+      args: { description: "argumentos de arranque de la app", default: "" }
+      mac: { description: "macos-26 (rápido, con cola) o macos-26-intel (lento, sin cola)", default: "macos-26-intel" }
+
+run-name: "robot · ${{ inputs.perfiles }}"
+permissions: { contents: read }
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    outputs:
+      perfiles: ${{ steps.p.outputs.perfiles }}
+    steps:
+      - id: p
+        env: { PERFILES: "${{ inputs.perfiles }}", REF: "${{ inputs.ref }}", MIN: "${{ inputs.explorar }}" }
+        run: |
+          [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ && "$MIN" =~ ^[0-9]{1,2}$ ]] || { echo "::error::datos no válidos"; exit 1; }
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          sal = []
+          for t in os.environ["PERFILES"].split(","):
+              c = [x.strip() for x in t.split("|")] + ["", "", ""]
+              modelo, idioma, aspecto, letra = c[0], c[1] or "es-ES", c[2] or "light", c[3] or "large"
+              assert re.fullmatch(r"[A-Za-z0-9 ()-]+", modelo) and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", idioma)
+              assert aspecto in ("light", "dark") and re.fullmatch(r"[a-z-]+", letra)
+              nombre = " ".join([modelo, idioma[:2], "oscuro" if aspecto == "dark" else "claro"] + (["letra grande"] if "access" in letra else []))
+              sal.append({"nombre": nombre, "id": re.sub(r"\W+", "-", nombre), "modelo": modelo, "idioma": idioma, "aspecto": aspecto, "letra": letra})
+          print("perfiles=" + json.dumps(sal))
+          PY
+
+  compilar:
+    needs: preparar
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}", persist-credentials: false }
+      - id: h
+        run: echo "h=$(git ls-tree HEAD | grep -vE '\.github$|docs$|Diseno$|Pruebas$' | shasum -a 256 | cut -c1-40)" >> "$GITHUB_OUTPUT"
+      - id: c
+        uses: actions/cache@v4
+        with: { path: lab, key: "robot-${{ steps.h.outputs.h }}" }
+      - name: Compilar para los dos tipos de Mac
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen >/dev/null
+          xcodegen generate --spec project.yml >/dev/null
+          P=$(ls -d *.xcodeproj | head -1); E=${P%.xcodeproj}
+          xcodebuild build -project "$P" -scheme "$E" -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO -quiet
+          mkdir -p lab; cp -R "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/$E.app" lab/
+      - name: Reunir la app y sus pruebas
+        run: |
+          mkdir -p paquete; tar -czf paquete/app.tgz -C lab .
+          if [ -d Pruebas/recorridos ]; then cp -R Pruebas/recorridos paquete/; fi
+          if [ -d Pruebas/escenas ]; then cp -R Pruebas/escenas paquete/; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: paquete, retention-days: 2 }
+
+  iphone:
+    needs: [preparar, compilar]
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: { perfil: "${{ fromJSON(needs.preparar.outputs.perfiles) }}" }
+    name: ${{ matrix.perfil.nombre }}
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 150
+    env:
+      LENTO: ${{ contains(inputs.mac, 'intel') && '3' || '1' }}
+      MODELO: ${{ matrix.perfil.modelo }}
+      IDIOMA: ${{ matrix.perfil.idioma }}
+      ASPECTO: ${{ matrix.perfil.aspecto }}
+      LETRA: ${{ matrix.perfil.letra }}
+      NOMBRE: ${{ matrix.perfil.nombre }}
+      ARGS: ${{ inputs.args }}
+      MIN: ${{ inputs.explorar }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: paquete }
+      - name: Encender el iPhone
+        run: |
+          mkdir app && tar -xzf paquete/app.tgz -C app; APP=$(find app -maxdepth 1 -name '*.app' | head -1)
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          U=$(xcrun simctl create prueba "$MODELO") || { xcrun simctl list devicetypes | grep iPhone; exit 1; }
+          P="$HOME/Library/Developer/CoreSimulator/Devices/$U/data/Library/Preferences"; mkdir -p "$P"
+          defaults write "$P/.GlobalPreferences.plist" AppleLanguages -array "$IDIOMA"
+          defaults write "$P/.GlobalPreferences.plist" AppleLocale -string "${IDIOMA/-/_}"
+          xcrun simctl bootstatus "$U" -b >/dev/null
+          xcrun simctl spawn "$U" defaults write -g AppleLanguages -array "$IDIOMA"
+          xcrun simctl spawn "$U" defaults write -g AppleLocale -string "${IDIOMA/-/_}"
+          xcrun simctl ui "$U" appearance "$ASPECTO"; xcrun simctl ui "$U" content_size "$LETRA"
+          xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100
+          # Con el teclado del Mac conectado, el del iPhone no sale en pantalla.
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl install "$U" "$APP"
+          echo "UDID=$U" >> "$GITHUB_ENV"; echo "BUNDLE=$BUNDLE" >> "$GITHUB_ENV"
+          npm i -g serve-sim@0.1.50 >/dev/null; serve-sim --detach "$U"
+      - name: Probar
+        run: |
+          python3 Pruebas/robot/probar.py --udid "$UDID" --bundle "$BUNDLE" --salida "salida" --perfil "$NOMBRE" \
+            --idioma "$IDIOMA" --explorar "$MIN" --guiones paquete/recorridos --escenas paquete/escenas --args="$ARGS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "iphone-${{ matrix.perfil.id }}", path: salida, retention-days: 7, if-no-files-found: ignore }
+
+  informe:
+    needs: iphone
+    if: always() && needs.iphone.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "iphone-*", path: resultados }
+      - run: |
+          pip install -q pillow; python3 Pruebas/robot/informe.py resultados informe; cat informe/informe.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: informe, path: informe, retention-days: 30 }
