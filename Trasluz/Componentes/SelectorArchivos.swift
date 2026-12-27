@@ -24,18 +24,31 @@ private struct ConSelectorDeArchivos: ViewModifier {
     let tipos: [UTType]
     let alElegir: (URL) -> Void
     @State private var elegido: URL?
+    @State private var cerrado = false
 
     func body(content: Content) -> some View {
-        content.sheet(isPresented: $mostrar, onDismiss: entregar) {
-            SelectorArchivos(tipos: tipos) { url in
-                elegido = url
-                mostrar = false
+        content
+            .onChange(of: mostrar) { _, abierto in
+                if abierto { cerrado = false; elegido = nil }
             }
-            .ignoresSafeArea()
+            .sheet(isPresented: $mostrar, onDismiss: alCerrar) {
+                SelectorArchivos(tipos: tipos, alTerminar: alTerminar)
+                    .ignoresSafeArea()
+            }
+    }
+
+    // iOS cierra el selector y entrega el fichero en cualquier orden: se espera a las dos cosas.
+    private func alTerminar(_ url: URL?) {
+        if cerrado {
+            if let url { alElegir(url) }
+        } else {
+            elegido = url
+            mostrar = false
         }
     }
 
-    private func entregar() {
+    private func alCerrar() {
+        cerrado = true
         guard let url = elegido else { return }
         elegido = nil
         alElegir(url)
