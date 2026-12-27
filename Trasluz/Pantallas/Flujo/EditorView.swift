@@ -139,10 +139,12 @@ struct EditorView: View {
     private var seccionDatos: some View {
         Section {
             if modelo.encajeDudoso {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
                     Aviso(clase: .fallo, texto: L("La imagen no tiene la forma de este documento, así que los recuadros no caerán en su sitio. Revisa el recorte o el tipo."),
                           identificador: "editor.encaje")
-                    Button(L("Recortar")) { recortando = true }
+                    Button { recortando = true } label: {
+                        Text(L("Recortar")).frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                    }
                 }
             }
             if !modelo.analizando {

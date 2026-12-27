@@ -1,0 +1,10 @@
+# De la cámara a la copia lista, con un documento inventado.
+permiso camera da
+escena documento-anverso
+abre -pruebasInterfaz -reiniciar
+toca inicio.documento
+toca origen.escanear
+pausa 6
+quiza camara.disparo
+espera editor.comprobar
+captura editor
