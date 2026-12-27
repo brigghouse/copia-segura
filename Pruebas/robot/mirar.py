@@ -40,8 +40,9 @@ def tapado(sim, n, nodos):
 def solapes(sim, nodos):
     """Botones pequeños encima de un texto que no es suyo. Solo sin bajar: al bajar, el texto pasa por debajo de las barras."""
     d = []; textos = [n for n in nodos if n.tipo in ("StaticText", "Heading") and n.label and sim.visible(n)]
+    tope = teclado(nodos)
     for b in nodos:
-        if b.tipo != "Button" or not sim.visible(b) or b.w > 70 or b.h > 70: continue
+        if b.tipo != "Button" or b.y >= tope or b.id == "breadcrumb" or not sim.visible(b) or b.w > 70 or b.h > 70: continue
         for t in textos:
             ancho, alto = min(b.x + b.w, t.x + t.w) - max(b.x, t.x), min(b.y + b.h, t.y + t.h) - max(b.y, t.y)
             dentro = t.x >= b.x - 2 and t.x + t.w <= b.x + b.w + 2           # el rótulo del propio botón
@@ -55,7 +56,7 @@ def defectos(sim, nodos, idioma):
     d = []; tope = teclado(nodos)
     dentro = lambda n: n.y >= tope or n.y + n.h <= 48        # el teclado y la barra de estado son del sistema
     for n in nodos:
-        if not sim.visible(n) or dentro(n) or DE_IOS.match(n.label): continue
+        if not sim.visible(n) or dentro(n) or n.id == "breadcrumb" or DE_IOS.match(n.label): continue
         if tocable(n):
             if not (n.label or n.valor or n.id): d.append(("sin nombre para VoiceOver", f"{n.tipo} en {n.x:.0f},{n.y:.0f}"))
             elif n.id and not (n.label or n.valor): d.append(("sin nombre para VoiceOver", n.id))

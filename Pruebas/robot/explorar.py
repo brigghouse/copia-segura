@@ -63,7 +63,7 @@ class Explorador:
             if not k[1] or k in vistas or k in p["hechas"]: continue
             vistas.add(k)
             if n.y >= tope or n.y + n.h <= 48: continue               # teclado y barra de estado
-            if VOLVER.match(n.label) or n.id == "BackButton" or DE_IOS.match(n.label): continue   # se usan para salir
+            if VOLVER.match(n.label) or n.id in ("BackButton", "breadcrumb") or DE_IOS.match(n.label): continue   # se usan para salir
             if bool(PELIGRO.search(n.label + " " + n.id)) != peligro: continue
             sal.append((k, n))
         if de_ios(nodos):      # selector de Apple: una foto una vez, y fuera
@@ -115,7 +115,7 @@ class Explorador:
                     if p.get("bajada", 0) < 12:     # mirar más abajo antes de irse, hasta que la lista ya no se mueva
                         p["bajada"] = p.get("bajada", 0) + 1; self.bajado = True
                         self.s.desliza(.5, .72, .5, .30); self.s.quieto(3)
-                        if lugar(self.s.nodos()) == lugar(nodos): p["bajada"] = 99
+                        if lugar(self.s.nodos()) == lugar(nodos): p["bajada"] += 6      # dos veces quieta: es el final
                         continue
                     pestana = self.pestana(nodos, peligro)
                     if pestana: self.s.toca(pestana); camino = [pestana.nombre]; self.s.quieto(4); atascos += 1; continue

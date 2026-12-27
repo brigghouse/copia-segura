@@ -32,11 +32,13 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
     def encuentra(x, seg=15):
         n = s.espera(x, seg / 3)
         for arriba, abajo in ((.7, .3), (.3, .75)):      # baja hasta el final y luego sube
+            quieta = 0
             for _ in range(20):
                 if n: break
                 antes = [(q.nombre, round(q.y)) for q in s.nodos()]
                 s.desliza(.5, arriba, .5, abajo); s.quieto(2); ahora = s.nodos(); n = s.busca(x, ahora)
-                if [(q.nombre, round(q.y)) for q in ahora] == antes: break
+                quieta = quieta + 1 if [(q.nombre, round(q.y)) for q in ahora] == antes else 0
+                if quieta == 2: break      # el final de la lista
         if not n: raise RuntimeError(f"no aparece «{x}»")
         for _ in range(3):      # detrás de la barra de abajo: se sube un poco, como haría cualquiera
             if not tapado(s, n, s.nodos()): break

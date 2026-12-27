@@ -123,7 +123,7 @@ class Sim:
         r = self.serve("tap", f"{x / self.ancho:.4f}", f"{y / self.alto:.4f}")
         if r.returncode: raise RuntimeError(f"no pude tocar: {(r.stderr or r.stdout)[:200]}")
 
-    def desliza(self, x1, y1, x2, y2, pasos=9):
+    def desliza(self, x1, y1, x2, y2, pasos=5):
         p = [(x1 + (x2 - x1) * i / pasos, y1 + (y2 - y1) * i / pasos) for i in range(pasos + 1)]
         fases = ["begin"] + ["move"] * (pasos - 1) + ["end"]
         for (x, y), f in zip(p, fases):
