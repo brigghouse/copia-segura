@@ -69,8 +69,8 @@ class Explorador:
         if not self.s.viva():
             self.apunta("cierre", tras); self.s.abre(); return False
         nodos = self.s.nodos()
-        if not nodos:
-            self.apunta("sin respuesta", tras); self.s.abre(); return False
+        if not nodos:      # la app sigue viva: puede ser la lectura y no la app
+            self.apunta("pantalla ilegible", tras); self.s.abre(); return False
         quien = self.s.delante(nodos)
         if self.s.app and quien and quien != self.s.app:
             self.fuera.setdefault(quien, []).append(tras); self.s.abre(); return False

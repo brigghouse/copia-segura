@@ -31,6 +31,10 @@ if o.explorar:
         e.apunta("motor", repr(x)[:300])
     r["explorado"] = {"toques": e.toques, "sucesos": e.sucesos, "lentas": e.lentas, "fuera": e.fuera,
                       "pantallas": [{k: p[k] for k in ("titulo", "foto", "camino", "defectos")} for p in e.pantallas]}
-    mal += any(x["clase"] in ("cierre", "sin respuesta", "informe de cierre") for x in e.sucesos)
+    mal += any(x["clase"] in ("cierre", "informe de cierre") for x in e.sucesos)
+    if not e.toques:      # no haber mirado no es estar bien
+        r["explorado"]["fallida"] = "no se pudo tocar nada: esta exploración no dice nada de la app"; mal += 1
+lee = sorted(s.lecturas); r["lectura"] = round(lee[len(lee) // 2], 1) if lee else None
+print(f"leer la pantalla: {r['lectura']} s de mediana, {len(lee)} lecturas", flush=True)
 (s.salida / "resultado.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
 sys.exit(1 if mal else 0)

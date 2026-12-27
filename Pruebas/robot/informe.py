@@ -16,6 +16,7 @@ for f in sorted(d.glob("**/resultado.json")):
     e = r["explorado"]; fotos = [p["foto"] for ps in r["recorridos"].values() for p in ps if p["foto"]]
     if e:
         graves = [x for x in e["sucesos"]]
+        if e.get("fallida"): L.append(f"- **Exploración sin valor**: {e['fallida']}")
         L.append(f"- Explorado: {len(e['pantallas'])} pantallas, {e['toques']} toques, " + (f"**{len(graves)} sucesos**" if graves else "ningún cierre ni bloqueo"))
         L += [f"  - {x['clase']}: {x['que']}" for x in graves[:12]]
         L += [f"  - lento ({t} s): {q}" for q, t in e["lentas"][:6]]

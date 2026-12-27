@@ -42,7 +42,7 @@ class Sim:
         self.salida.mkdir(parents=True, exist_ok=True)
         self.ancho = self.alto = 0
         self.app = None        # nombre con el que el sistema ve la app
-        self.fotos = []
+        self.fotos = []; self.lecturas = []; self.ciegas = 0
         self.inicio = time.time()
 
     # ---- órdenes
@@ -50,8 +50,9 @@ class Sim:
     def simctl(self, *a, plazo=90): return corre("xcrun", "simctl", *a, plazo=plazo)
 
     def nodos(self):
-        for _ in range(3):
-            r = self.serve("ax")
+        """Lo que hay en pantalla. Un árbol con solo la app es una lectura fallida, no una pantalla vacía."""
+        for vez in range(4):
+            t = time.time(); r = self.serve("ax"); self.lecturas.append(time.time() - t)
             try:
                 raiz = json.loads(r.stdout)
             except json.JSONDecodeError:
@@ -66,8 +67,12 @@ class Sim:
             for n in raiz: baja(n, None)
             if sal and sal[0].w:
                 self.ancho, self.alto = sal[0].w, sal[0].h
-                return sal
-            time.sleep(1)
+                if len(sal) > 1: self.ciegas = 0; return sal
+            time.sleep(1 + vez)
+        self.ciegas += 1
+        if self.ciegas in (1, 5):
+            (self.salida / f"lectura-fallida-{self.ciegas}.txt").write_text(f"{r.returncode}\n{r.stdout[:4000]}\n{r.stderr[:4000]}")
+            print(f"!! no leo la pantalla ({self.lecturas[-1]:.0f} s): {(r.stderr or r.stdout)[:300]}", flush=True)
         return []
 
     def delante(self, nodos=None):
