@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   camara:
-    runs-on: macos-26
+    runs-on: macos-26-intel   # hay cola aparte y casi siempre libre
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
           xcodegen generate --spec project.yml
           xcodebuild build -project Trasluz.xcodeproj -scheme Trasluz -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO -quiet
+            ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO -quiet
       - name: Encender el iPhone
         run: |
           UDID=$(xcrun simctl create escenas "iPhone 13"); echo "UDID=$UDID" >> "$GITHUB_ENV"
