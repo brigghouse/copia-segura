@@ -5,7 +5,7 @@
     permiso camera quita | aviso Título = Texto | escena nombre (foto delante de la cámara) | gira landscape_left | url https://...
 """
 import json, time
-from mirar import defectos, solapes
+from mirar import defectos, solapes, tapado
 from sim import LENTO
 
 
@@ -38,6 +38,9 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
             if n: return n
             s.desliza(.5, .35, .5, .75); s.quieto(2); n = s.busca(x)
         if not n: raise RuntimeError(f"no aparece «{x}»")
+        for _ in range(3):      # detrás de la barra de abajo: se sube un poco, como haría cualquiera
+            if not tapado(s, n, s.nodos()): break
+            s.desliza(.5, .6, .5, .42); s.quieto(2); n = s.busca(x) or n
         return n
     if orden == "abre": s.abre(todo.split())
     elif orden == "toca": s.toca(encuentra(todo)); s.quieto(5)

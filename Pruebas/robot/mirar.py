@@ -30,6 +30,13 @@ def teclado(nodos):
     return min(teclas) - 50 if len(teclas) >= 15 else float("inf")
 
 
+def tapado(sim, n, nodos):
+    """El centro del control queda detrás de una barra flotante de abajo: tocarlo pulsaría la barra."""
+    if n.centro[1] < sim.alto * .84: return None
+    return next((m for m in nodos if m is not n and tocable(m) and m.nombre != n.nombre and m.y > sim.alto * .82 and m.y > n.y + 2
+                 and m.x <= n.centro[0] <= m.x + m.w and m.y <= n.centro[1] <= m.y + m.h), None)
+
+
 def solapes(sim, nodos):
     """Botones pequeños encima de un texto que no es suyo. Solo sin bajar: al bajar, el texto pasa por debajo de las barras."""
     d = []; textos = [n for n in nodos if n.tipo in ("StaticText", "Heading") and n.label and sim.visible(n)]

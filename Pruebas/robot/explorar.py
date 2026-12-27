@@ -31,7 +31,7 @@ class Explorador:
     def __init__(self, sim, idioma, minutos, tope=80):
         self.s, self.idioma, self.fin, self.tope = sim, idioma, time.time() + minutos * 60, tope
         self.pantallas = []   # {firma, foto, titulo, camino, hechas:set, defectos}
-        self.sucesos = []; self.toques = 0; self.lentas = []; self.fuera = {}; self.permisos = []; self.tocadas = Counter(); self.bajado = False
+        self.sucesos = []; self.toques = 0; self.lentas = []; self.fuera = {}; self.permisos = []; self.tocadas = Counter(); self.bajado = False; self.actual = None
 
     def apunta(self, clase, que, foto=True):
         self.sucesos.append({"clase": clase, "que": que, "foto": self.s.foto(clase) if foto else None})
@@ -41,6 +41,9 @@ class Explorador:
         f = firma(nodos, self.s)
         for p in self.pantallas:
             if parecidas(p["firma"], f): return p
+        if self.bajado and self.actual:       # más abajo en la misma pantalla no es otra pantalla
+            self.actual["defectos"] = sorted(set(self.actual["defectos"]) | set(defectos(self.s, nodos, self.idioma)))
+            return self.actual
         titulo = next((n.label for n in nodos if n.rol == "heading" and n.y < 200 and n.label), "") or \
             next((n.label for n in nodos if n.y > 48 and n.label), "pantalla")
         p = {"firma": f, "titulo": titulo[:60], "camino": list(camino), "hechas": set(), "foto": self.s.foto(titulo),
@@ -101,7 +104,7 @@ class Explorador:
                     if not self.comprueba("leer la pantalla"): camino = []
                     atascos += 1; continue
                 p = self.reconoce(nodos, camino)
-                quedan = self.acciones(nodos, p, peligro)
+                self.actual = p; quedan = self.acciones(nodos, p, peligro)
                 if not quedan and de_ios(nodos):
                     if not self.vuelve(nodos) or atascos > 2: self.s.abre(); camino = []
                     self.s.quieto(4); atascos += 1; continue
