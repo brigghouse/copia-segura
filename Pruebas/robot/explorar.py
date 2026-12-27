@@ -4,6 +4,7 @@ En cada pantalla nueva guarda una foto y busca defectos. Después de cada toque 
 sigue viva, delante y respondiendo. Lo que borra datos lo deja para el final.
 """
 import re, time
+from collections import Counter
 from mirar import ALERTA, DE_IOS, de_ios, tocable, teclado, defectos
 from sim import LENTO
 
@@ -30,7 +31,7 @@ class Explorador:
     def __init__(self, sim, idioma, minutos, tope=80):
         self.s, self.idioma, self.fin, self.tope = sim, idioma, time.time() + minutos * 60, tope
         self.pantallas = []   # {firma, foto, titulo, camino, hechas:set, defectos}
-        self.sucesos = []; self.toques = 0; self.lentas = []; self.fuera = {}; self.permisos = []
+        self.sucesos = []; self.toques = 0; self.lentas = []; self.fuera = {}; self.permisos = []; self.tocadas = Counter()
 
     def apunta(self, clase, que, foto=True):
         self.sucesos.append({"clase": clase, "que": que, "foto": self.s.foto(clase) if foto else None})
@@ -111,7 +112,8 @@ class Explorador:
                     else: camino = camino[:-1]
                     self.s.quieto(4); atascos += 1; continue
                 atascos = 0
-                k, n = quedan[0]; p["hechas"].add(k); self.toques += 1
+                # Antes lo que no se ha tocado en ninguna pantalla: así llega a todas las pestañas.
+                k, n = min(quedan, key=lambda a: self.tocadas[a[0]]); p["hechas"].add(k); self.tocadas[k] += 1; self.toques += 1
                 try:
                     self.s.toca(n)
                     if n.tipo in CAMPOS:

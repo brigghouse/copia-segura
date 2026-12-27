@@ -14,7 +14,7 @@ for x in ("udid", "bundle", "salida"): a.add_argument("--" + x, required=True)
 a.add_argument("--explorar", type=float, default=0); a.add_argument("--guiones"); a.add_argument("--escenas")
 a.add_argument("--idioma", default="es-ES"); a.add_argument("--args", default=""); a.add_argument("--perfil", default="")
 o = a.parse_args()
-s = Sim(o.udid, o.bundle, o.salida, ["-AppleLanguages", f"({o.idioma})", "-AppleLocale", o.idioma.replace("-", "_"), *shlex.split(o.args)])
+s = Sim(o.udid, o.bundle, o.salida, ["-AppleLanguages", f"({o.idioma})", "-AppleLocale", o.idioma.replace("-", "_")])
 r = {"perfil": o.perfil, "idioma": o.idioma, "recorridos": {}, "explorado": None}
 mal = 0
 # Con fotos para la cámara, la app se abre siempre con ella: sin cámara muchas esconden el botón.
@@ -29,6 +29,7 @@ for g in sorted(Path(o.guiones).glob("*.txt")) if o.guiones and Path(o.guiones).
     r["recorridos"][g.stem] = p; mal += not all(x["ok"] for x in p)
 if o.explorar:
     print("== explorar", flush=True)
+    s.args += shlex.split(o.args)      # los recorridos traen los suyos
     e = Explorador(s, o.idioma, o.explorar)
     try:
         e.explora()

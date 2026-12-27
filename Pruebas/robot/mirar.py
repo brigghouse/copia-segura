@@ -16,7 +16,7 @@ ALERTA = re.compile(r"^(permitir|allow|permitir al usar la app|allow while using
 
 def de_ios(nodos):
     """La pantalla es un selector de Fotos o de Archivos de Apple."""
-    return sum(bool(SELECTOR.match(n.label)) for n in nodos if n.tipo in ("Button", "RadioButton", "Tab", "")) >= 2 or \
+    return any(n.id.startswith("DOC.") for n in nodos) or sum(bool(SELECTOR.match(n.label)) for n in nodos if n.tipo in ("Button", "RadioButton", "Tab", "")) >= 2 or \
         any(re.search(r"acceso privado a las fotos|private access to photos", n.label, re.I) for n in nodos)
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Junta los resultados de todos los iPhone en un informe corto y una hoja de pantallas por iPhone."""
-import json, sys
+import json, re, shutil, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from PIL import Image
@@ -12,6 +12,10 @@ for f in sorted(d.glob("**/resultado.json")):
     L += [f"## {nombre}", ""]
     if r.get("camara"): L.append(f"- **Sin cámara simulada**: {r['camara']}")
     for g, pasos in r["recorridos"].items():
+        for p in pasos:      # para comparar con la próxima prueba
+            if p["paso"].startswith("captura ") and p["foto"] and (c / p["foto"]).exists():
+                k = sale / "capturas" / re.sub(r"\W+", "-", nombre); k.mkdir(parents=True, exist_ok=True)
+                shutil.copy(c / p["foto"], k / (re.sub(r"\W+", "-", g + "-" + p["paso"][8:]) + ".jpg"))
         malos = [p for p in pasos if not p["ok"]]
         L.append(f"- Recorrido {g}: " + ("bien" if not malos else f"**falla en «{malos[0]['paso']}»**: {malos[0]['nota']}"))
     e = r["explorado"]; fotos = [p["foto"] for ps in r["recorridos"].values() for p in ps if p["foto"]]

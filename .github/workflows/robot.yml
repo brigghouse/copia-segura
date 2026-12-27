@@ -13,7 +13,7 @@ on:
       ios: { description: "versión de iOS, por ejemplo 18 (vacío: la más nueva)", default: "" }
 
 run-name: "robot · ${{ inputs.perfiles }}"
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 
 jobs:
   preparar:
@@ -129,12 +129,21 @@ jobs:
   informe:
     needs: iphone
     if: always() && needs.iphone.result != 'skipped'
+    env: { PERFILES: "${{ inputs.perfiles }}" }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: "iphone-*", path: resultados }
-      - run: |
-          pip install -q pillow; python3 Pruebas/robot/informe.py resultados informe; cat informe/informe.md >> "$GITHUB_STEP_SUMMARY"
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          pip install -q pillow; python3 Pruebas/robot/informe.py resultados informe
+          # La prueba anterior de los mismos iPhone, si todavía se guarda.
+          for r in $(gh run list -R "$GITHUB_REPOSITORY" -w robot.yml -L 15 --json databaseId,displayTitle \
+              --jq ".[]|select(.databaseId < $GITHUB_RUN_ID and .displayTitle == \"robot · $PERFILES\").databaseId"); do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -n informe -D "antes-$r" 2>/dev/null || continue
+            [ -d "antes-$r/capturas" ] && { python3 Pruebas/robot/comparar.py "antes-$r" informe; break; }
+          done
+          cat informe/informe.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: { name: informe, path: informe, retention-days: 30 }
