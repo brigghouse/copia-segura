@@ -51,7 +51,7 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
         if n: s.toca(n); s.quieto(5)
         else: return "no estaba"
     elif orden == "ve":        # ve X = A, B: toca A y luego B, hasta que X esté a la vista
-        for paso in [""] + [x.strip() for x in b.split(",")]:
+        for paso in ([""] + [x.strip() for x in b.split(",")]) * 3:
             if paso and (n := s.espera(paso, 4)): s.toca(n); s.quieto(4)
             if s.espera(a, 4): return
         raise RuntimeError(f"no llego a «{a}»")

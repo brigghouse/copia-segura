@@ -42,7 +42,7 @@ class Sim:
         self.args = list(args)
         self.salida.mkdir(parents=True, exist_ok=True)
         self.ancho = self.alto = 0
-        self.fotos = []; self.lecturas = []; self.ciegas = 0; self.muestra = False
+        self.fotos = []; self.lecturas = []; self.ciegas = 0; self.muestra = False; self.calentado = False
         self.entorno = None    # con qué se abre la app para que vea la cámara simulada
         self.inicio = time.time()
 
@@ -125,6 +125,8 @@ class Sim:
 
     def desliza(self, x1, y1, x2, y2, pasos=5):
         p = [(x1 + (x2 - x1) * i / pasos, y1 + (y2 - y1) * i / pasos) for i in range(pasos + 1)]
+        if not self.calentado:
+            self.calentado = True; self.serve("gesture", json.dumps({"type": "end", "x": .5, "y": .5})); time.sleep(LENTO)
         fases = ["begin"] + ["move"] * (pasos - 1) + ["end"]
         for (x, y), f in zip(p, fases):
             self.serve("gesture", json.dumps({"type": f, "x": round(x, 4), "y": round(y, 4)}))
@@ -137,7 +139,10 @@ class Sim:
     def escena(self, foto):
         """Pone una foto delante de la cámara. La primera vez reinicia la app, que luego se abre siempre con cámara."""
         if self.entorno:
-            r = self.serve("camera", "switch", str(foto))
+            for _ in range(3):
+                r = self.serve("camera", "switch", str(foto))
+                if not r.returncode: break
+                time.sleep(4)
         else:
             for _ in range(2):     # el ayudante a veces tarda más de lo que espera
                 r = self.serve("camera", self.bundle, "--file", str(foto), "--no-mirror")
