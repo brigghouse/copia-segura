@@ -31,12 +31,12 @@ def recorre(s, lineas, idioma, escenas=None):
 def _haz(s, orden, todo, a, b, idioma, escenas):
     def encuentra(x, seg=15):
         n = s.espera(x, seg / 3)
-        for _ in range(6):
-            if n: return n
-            s.desliza(.5, .7, .5, .35); s.quieto(2); n = s.busca(x)
-        for _ in range(8):
-            if n: return n
-            s.desliza(.5, .35, .5, .75); s.quieto(2); n = s.busca(x)
+        for arriba, abajo in ((.7, .3), (.3, .75)):      # baja hasta el final y luego sube
+            for _ in range(20):
+                if n: break
+                antes = [(q.nombre, round(q.y)) for q in s.nodos()]
+                s.desliza(.5, arriba, .5, abajo); s.quieto(2); ahora = s.nodos(); n = s.busca(x, ahora)
+                if [(q.nombre, round(q.y)) for q in ahora] == antes: break
         if not n: raise RuntimeError(f"no aparece «{x}»")
         for _ in range(3):      # detrás de la barra de abajo: se sube un poco, como haría cualquiera
             if not tapado(s, n, s.nodos()): break
