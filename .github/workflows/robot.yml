@@ -40,7 +40,7 @@ jobs:
 
   compilar:
     needs: preparar
-    runs-on: macos-15
+    runs-on: macos-26-intel      # tarda más, pero siempre hay; luego queda guardada
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
