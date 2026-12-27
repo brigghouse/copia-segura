@@ -53,9 +53,9 @@ class Sim:
     def nodos(self):
         """Lo que hay en pantalla. Un árbol sin ningún nombre es una lectura fallida, no una pantalla vacía."""
         for vez in range(4):
-            t = time.time(); r = self.serve("ax"); self.lecturas.append(time.time() - t)
+            t = time.time(); texto = self.pide("ax") or self.serve("ax").stdout; self.lecturas.append(time.time() - t)
             try:
-                raiz = json.loads(r.stdout)
+                raiz = json.loads(texto)
             except json.JSONDecodeError:
                 time.sleep(1); continue
             if isinstance(raiz, dict):
@@ -68,21 +68,28 @@ class Sim:
             if pant.get("width", 0) > 1:
                 self.ancho, self.alto = float(pant["width"]), float(pant["height"])
                 if not self.muestra:
-                    self.muestra = True; (self.salida / "arbol.json").write_text(r.stdout)
-                if any(n.nombre for n in sal): self.ciegas = 0; return sal
+                    self.muestra = True; (self.salida / "arbol.json").write_text(texto)
+                if any(n.nombre for n in sal if n.tipo not in ("Application", "Window")): self.ciegas = 0; return sal
             time.sleep(1 + vez)
         self.ciegas += 1
         if self.ciegas in (1, 5):
-            (self.salida / f"lectura-fallida-{self.ciegas}.txt").write_text(f"{r.returncode}\n{r.stdout[:4000]}\n{r.stderr[:4000]}")
-            print(f"!! no leo la pantalla ({self.lecturas[-1]:.0f} s): {(r.stderr or r.stdout)[:300]}", flush=True)
+            (self.salida / f"lectura-fallida-{self.ciegas}.txt").write_text(texto[:8000])
+            print(f"!! no leo la pantalla ({self.lecturas[-1]:.0f} s): {texto[:200]}", flush=True)
         return []
+
+    def pide(self, que):
+        """Pregunta directamente al servidor: se ahorra arrancar un programa en cada lectura."""
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{PUERTO}/helper/{self.u}/{que}", timeout=30 * LENTO) as r:
+                return r.read().decode()
+        except (OSError, ValueError):
+            return ""
 
     def delante(self):
         """El identificador de la app que está delante, o vacío si no se sabe."""
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{PUERTO}/helper/{self.u}/foreground", timeout=10 * LENTO) as r:
-                return json.load(r).get("bundleId") or ""
-        except (OSError, ValueError, AttributeError):
+            return json.loads(self.pide("foreground") or "{}").get("bundleId") or ""
+        except (ValueError, AttributeError):
             return ""
 
     def visible(self, n):

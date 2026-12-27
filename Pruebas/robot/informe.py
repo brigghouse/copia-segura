@@ -22,6 +22,7 @@ for f in sorted(d.glob("**/resultado.json")):
         L += [f"  - {x['clase']}: {x['que']}" for x in graves[:12]]
         L += [f"  - lento ({t} s): {q}" for q, t in e["lentas"][:6]]
         L += [f"  - sale a {q}: {v[0]}" for q, v in e["fuera"].items()]
+        L += [f"  - iOS pide permiso: {q}" for q in dict.fromkeys(e.get("permisos", []))]
         for p in e["pantallas"]:
             for a, b in p["defectos"]: defectos[(a, b)].add(f"{nombre}, «{p['titulo']}»")
         fotos += [p["foto"] for p in e["pantallas"]]

@@ -34,7 +34,7 @@ if o.explorar:
         e.explora()
     except Exception as x:
         e.apunta("motor", repr(x)[:300])
-    r["explorado"] = {"toques": e.toques, "sucesos": e.sucesos, "lentas": e.lentas, "fuera": e.fuera,
+    r["explorado"] = {"toques": e.toques, "sucesos": e.sucesos, "lentas": e.lentas, "fuera": e.fuera, "permisos": e.permisos,
                       "pantallas": [{k: p[k] for k in ("titulo", "foto", "camino", "defectos")} for p in e.pantallas]}
     mal += any(x["clase"] in ("cierre", "informe de cierre") for x in e.sucesos)
     if not e.toques:      # no haber mirado no es estar bien

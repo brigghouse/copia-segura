@@ -4,7 +4,7 @@ En cada pantalla nueva guarda una foto y busca defectos. Después de cada toque 
 sigue viva, delante y respondiendo. Lo que borra datos lo deja para el final.
 """
 import re, time
-from mirar import tocable, teclado, defectos
+from mirar import ALERTA, DE_IOS, de_ios, tocable, teclado, defectos
 from sim import LENTO
 
 VOLVER = re.compile(r"^(atrás|volver|back|cancelar|cancel|cerrar|close|hecho|done|listo|ok|aceptar|entendido|ahora no|not now|todavía no|not yet)$", re.I)
@@ -30,7 +30,7 @@ class Explorador:
     def __init__(self, sim, idioma, minutos, tope=80):
         self.s, self.idioma, self.fin, self.tope = sim, idioma, time.time() + minutos * 60, tope
         self.pantallas = []   # {firma, foto, titulo, camino, hechas:set, defectos}
-        self.sucesos = []; self.toques = 0; self.lentas = []; self.fuera = {}
+        self.sucesos = []; self.toques = 0; self.lentas = []; self.fuera = {}; self.permisos = []
 
     def apunta(self, clase, que, foto=True):
         self.sucesos.append({"clase": clase, "que": que, "foto": self.s.foto(clase) if foto else None})
@@ -51,14 +51,16 @@ class Explorador:
     def acciones(self, nodos, p, peligro):
         vistas = set(); sal = []; tope = teclado(nodos)
         for n in nodos:
-            if not tocable(n) or not n.activo or not self.s.visible(n): continue
+            if not (tocable(n) or n.tipo == "Image" and re.match(r"(foto|photo)[,. ]", n.label, re.I)) or not n.activo or not self.s.visible(n): continue
             k = (n.tipo, n.id or re.sub(r"\d+", "#", n.label)[:60])
             if not k[1] or k in vistas or k in p["hechas"]: continue
             vistas.add(k)
             if n.y >= tope or n.y + n.h <= 48: continue               # teclado y barra de estado
-            if VOLVER.match(n.label): continue                       # se usan para salir
+            if VOLVER.match(n.label) or n.id == "BackButton" or DE_IOS.match(n.label): continue   # se usan para salir
             if bool(PELIGRO.search(n.label + " " + n.id)) != peligro: continue
             sal.append((k, n))
+        if de_ios(nodos):      # selector de Apple: una foto o un fichero, y fuera
+            return [] if p["hechas"] else [a for a in sal if a[1].tipo in ("Cell", "Image") or re.match(r"(foto|photo)[,. ]", a[1].label, re.I)][:1]
         # Una lista larga de filas iguales: con tres basta.
         filas = [a for a in sal if a[1].tipo == "Cell"]
         return [a for a in sal if a[1].tipo != "Cell"] + filas[:max(0, 3 - sum(1 for h in p["hechas"] if h[0] == "Cell"))]
@@ -72,12 +74,16 @@ class Explorador:
             self.apunta("pantalla ilegible", tras); self.s.abre(); return False
         quien = self.s.delante()
         if quien and quien != self.s.bundle:
+            permiso = next((n for n in nodos if n.tipo == "Button" and ALERTA.match(n.label)), None)
+            if permiso:        # iOS pide un permiso: se da y se sigue donde estaba
+                pide = max((n.label for n in nodos if n.tipo != "Button"), key=len, default="")
+                self.permisos.append(pide[:160]); self.s.foto("permiso"); self.s.toca(permiso); self.s.quieto(4); return True
             self.fuera.setdefault(quien, []).append(tras); self.s.abre(); return False
         return True
 
     def vuelve(self, nodos):
         for n in nodos:
-            if tocable(n) and VOLVER.match(n.label) and self.s.visible(n):
+            if tocable(n) and (VOLVER.match(n.label) or n.id == "BackButton") and self.s.visible(n):
                 self.s.toca(n); return True
         for n in nodos:     # la flecha de arriba a la izquierda
             if n.tipo == "Button" and n.x < 60 and 40 < n.y < 110 and n.w < 140:

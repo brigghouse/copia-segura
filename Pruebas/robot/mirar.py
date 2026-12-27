@@ -8,6 +8,17 @@ FORMATO = re.compile(r"%(\d+\$)?(@|lld|d|\.\d+f)|\bOptional\(|\bnil\b|\bNaN\b")
 INGLES = re.compile(r"\b(the|your|you|with|this|that|have|from|delete|settings|cancel|save|share|close|back)\b", re.I)
 ESPANOL = re.compile(r"\b(los|las|una|para|con|que|tus?|ajustes|cancelar|guardar|borrar|cerrar|está|más)\b", re.I)
 
+# Piezas de iOS que aparecen dentro de la app y que la app no puede cambiar.
+DE_IOS = re.compile(r"^(tirador de la hoja|sheet grabber|acceso privado a las fotos|private access to photos|colecciones|collections|cerrar|close)$", re.I)
+SELECTOR = re.compile(r"^(colecciones|collections|recientes|recents|explorar|browse|compartidos|shared)$", re.I)
+ALERTA = re.compile(r"^(permitir|allow|permitir al usar la app|allow while using app|permitir una vez|allow once|ok|aceptar|permitir acceso completo|allow full access)$", re.I)
+
+
+def de_ios(nodos):
+    """La pantalla es un selector de Fotos o de Archivos de Apple."""
+    return sum(bool(SELECTOR.match(n.label)) for n in nodos if n.tipo in ("Button", "RadioButton", "Tab", "")) >= 2 or \
+        any(re.search(r"acceso privado a las fotos|private access to photos", n.label, re.I) for n in nodos)
+
 
 def tocable(n):
     return n.tipo in TOCABLES or n.rol in ("button", "link", "tab", "switch", "botón", "enlace", "pestaña")
@@ -20,10 +31,11 @@ def teclado(nodos):
 
 
 def defectos(sim, nodos, idioma):
+    if de_ios(nodos): return []
     d = []; tope = teclado(nodos)
     dentro = lambda n: n.y >= tope or n.y + n.h <= 48        # el teclado y la barra de estado son del sistema
     for n in nodos:
-        if not sim.visible(n) or dentro(n): continue
+        if not sim.visible(n) or dentro(n) or DE_IOS.match(n.label): continue
         if tocable(n):
             if not (n.label or n.valor or n.id): d.append(("sin nombre para VoiceOver", f"{n.tipo} en {n.x:.0f},{n.y:.0f}"))
             elif n.id and not (n.label or n.valor): d.append(("sin nombre para VoiceOver", n.id))
