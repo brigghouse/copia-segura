@@ -116,8 +116,8 @@ class Explorador:
                     else: camino = camino[:-1]
                     self.s.quieto(4); atascos += 1; continue
                 atascos = 0; self.bajado = False
-                # Antes lo que no se ha tocado en ninguna pantalla: así llega a todas las pestañas.
-                k, n = min(quedan, key=lambda a: self.tocadas[a[0]]); p["hechas"].add(k); self.tocadas[k] += 1; self.tocadas["selector"] += de_ios(nodos); self.toques += 1
+                # Antes lo que no se ha tocado en ninguna pantalla, y de eso las pestañas.
+                k, n = min(quedan, key=lambda a: (self.tocadas[a[0]], a[1].y < self.s.alto * .86)); p["hechas"].add(k); self.tocadas[k] += 1; self.tocadas["selector"] += de_ios(nodos); self.toques += 1
                 try:
                     self.s.toca(n)
                     if n.tipo in CAMPOS:

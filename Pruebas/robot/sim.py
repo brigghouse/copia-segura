@@ -67,7 +67,7 @@ class Sim:
                 n = pila.pop(0); sal.append(Nodo(n)); pila[:0] = n.get("children") or []
             if pant.get("width", 0) > 1:
                 self.ancho, self.alto = float(pant["width"]), float(pant["height"])
-                if not self.muestra:
+                if not self.muestra and len(sal) > 3:
                     self.muestra = True; (self.salida / "arbol.json").write_text(texto)
                 if any(n.nombre for n in sal if n.tipo not in ("Application", "Window")): self.ciegas = 0; return sal
             time.sleep(1 + vez)
