@@ -1,10 +1,9 @@
 """Un iPhone simulado que se maneja con órdenes sencillas (serve-sim + simctl)."""
-import hashlib, json, os, re, subprocess, time
+import hashlib, json, os, re, subprocess, time, urllib.request
 from pathlib import Path
 
 LENTO = float(os.environ.get("LENTO", "1"))
-# Cosas del sistema que nunca son la app.
-AJENAS = {"SpringBoard"}
+PUERTO = os.environ.get("PUERTO_SERVE", "3100")
 
 
 def corre(*a, plazo=60, entrada=None, entorno=None):
@@ -16,16 +15,17 @@ def corre(*a, plazo=60, entrada=None, entorno=None):
 
 
 class Nodo:
-    def __init__(self, n, padre=None):
-        self.id = (n.get("AXUniqueId") or "").strip()
-        self.label = (n.get("AXLabel") or "").strip()
-        self.valor = str(n.get("AXValue") or "").strip()
+    """Un control de la pantalla. Entiende las dos formas de serve-sim: la suya y el árbol en bruto (AX…)."""
+    def __init__(self, n):
+        self.id = str(n.get("AXUniqueId") or n.get("id") or "").strip()
+        if self.id == n.get("path"): self.id = ""          # sin identificador, serve-sim pone el camino
+        self.label = str(n.get("AXLabel") or n.get("label") or "").strip()
+        self.valor = str(n.get("AXValue") or n.get("value") or "").strip()
         self.tipo = n.get("type") or ""
-        self.rol = (n.get("role_description") or "").lower()
+        self.rol = (n.get("role_description") or n.get("role") or "").lower()
         self.activo = n.get("enabled", True)
         f = n.get("frame") or {}
         self.x, self.y, self.w, self.h = (float(f.get(k) or 0) for k in ("x", "y", "width", "height"))
-        self.padre = padre
 
     @property
     def centro(self): return self.x + self.w / 2, self.y + self.h / 2
@@ -42,7 +42,6 @@ class Sim:
         self.args = list(args)
         self.salida.mkdir(parents=True, exist_ok=True)
         self.ancho = self.alto = 0
-        self.app = None        # nombre con el que el sistema ve la app
         self.fotos = []; self.lecturas = []; self.ciegas = 0; self.muestra = False
         self.entorno = None    # con qué se abre la app para que vea la cámara simulada
         self.inicio = time.time()
@@ -60,18 +59,17 @@ class Sim:
             except json.JSONDecodeError:
                 time.sleep(1); continue
             if isinstance(raiz, dict):
-                raiz = raiz.get("elements") or raiz.get("children") or [raiz]
+                pant, pila = raiz.get("screen") or {}, list(raiz.get("elements") or [])
+            else:
+                pant, pila = (raiz[0].get("frame") if raiz else None) or {}, list(raiz)
             sal = []
-
-            def baja(n, p):
-                x = Nodo(n, p); sal.append(x)
-                for h in n.get("children") or []: baja(h, x)
-            for n in raiz: baja(n, None)
-            if sal and sal[0].w:
-                self.ancho, self.alto = sal[0].w, sal[0].h
+            while pila:
+                n = pila.pop(0); sal.append(Nodo(n)); pila[:0] = n.get("children") or []
+            if pant.get("width", 0) > 1:
+                self.ancho, self.alto = float(pant["width"]), float(pant["height"])
                 if not self.muestra:
                     self.muestra = True; (self.salida / "arbol.json").write_text(r.stdout)
-                if any(n.nombre for n in sal[1:]): self.ciegas = 0; return sal
+                if any(n.nombre for n in sal): self.ciegas = 0; return sal
             time.sleep(1 + vez)
         self.ciegas += 1
         if self.ciegas in (1, 5):
@@ -79,10 +77,13 @@ class Sim:
             print(f"!! no leo la pantalla ({self.lecturas[-1]:.0f} s): {(r.stderr or r.stdout)[:300]}", flush=True)
         return []
 
-    def delante(self, nodos=None):
-        """Qué app está delante, según el árbol de accesibilidad."""
-        nodos = nodos if nodos is not None else self.nodos()
-        return next((n.label for n in nodos if n.tipo == "Application"), "")
+    def delante(self):
+        """El identificador de la app que está delante, o vacío si no se sabe."""
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{PUERTO}/helper/{self.u}/foreground", timeout=10 * LENTO) as r:
+                return json.load(r).get("bundleId") or ""
+        except (OSError, ValueError, AttributeError):
+            return ""
 
     def visible(self, n):
         cx, cy = n.centro
@@ -148,7 +149,6 @@ class Sim:
         r = self.simctl("launch", self.u, self.bundle, *self.args, *extra, entorno=self.entorno)
         if r.returncode: raise RuntimeError(f"la app no abre: {r.stderr[:300]}")
         time.sleep(1.5 * LENTO); self.quieto(12)
-        if not self.app: self.app = self.delante()
 
     def viva(self):
         r = self.simctl("spawn", self.u, "launchctl", "list")

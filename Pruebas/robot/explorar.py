@@ -4,7 +4,7 @@ En cada pantalla nueva guarda una foto y busca defectos. Después de cada toque 
 sigue viva, delante y respondiendo. Lo que borra datos lo deja para el final.
 """
 import re, time
-from mirar import tocable, defectos
+from mirar import tocable, teclado, defectos
 from sim import LENTO
 
 VOLVER = re.compile(r"^(atrás|volver|back|cancelar|cancel|cerrar|close|hecho|done|listo|ok|aceptar|entendido|ahora no|not now|todavía no|not yet)$", re.I)
@@ -14,9 +14,9 @@ CAMPOS = {"TextField", "SecureTextField", "SearchField", "TextArea", "TextView"}
 
 def firma(nodos, sim):
     """Identidad de una pantalla: sus controles y títulos, sin números ni posiciones finas."""
-    p = set()
+    p = set(); tope = teclado(nodos)
     for n in nodos:
-        if not sim.visible(n) or n.tipo in ("Application", "Window", "Image", "Keyboard", "Key"): continue
+        if not sim.visible(n) or n.y >= tope or n.y + n.h <= 48 or n.tipo in ("Application", "Window", "Image", "Keyboard", "Key"): continue
         t = n.id or re.sub(r"[\d.,:/%]+", "#", n.label)[:40]
         if t and (tocable(n) or n.rol == "heading" or n.y < 160): p.add((n.tipo, t))
     return frozenset(p)
@@ -41,7 +41,7 @@ class Explorador:
         for p in self.pantallas:
             if parecidas(p["firma"], f): return p
         titulo = next((n.label for n in nodos if n.rol == "heading" and n.y < 200 and n.label), "") or \
-            next((n.label for n in nodos if n.tipo == "StaticText" and n.y > 40 and n.label), "pantalla")
+            next((n.label for n in nodos if n.y > 48 and n.label), "pantalla")
         p = {"firma": f, "titulo": titulo[:60], "camino": list(camino), "hechas": set(), "foto": self.s.foto(titulo),
              "defectos": sorted(set(defectos(self.s, nodos, self.idioma)))}
         self.pantallas.append(p)
@@ -49,16 +49,15 @@ class Explorador:
         return p
 
     def acciones(self, nodos, p, peligro):
-        vistas = set(); sal = []
+        vistas = set(); sal = []; tope = teclado(nodos)
         for n in nodos:
             if not tocable(n) or not n.activo or not self.s.visible(n): continue
             k = (n.tipo, n.id or re.sub(r"\d+", "#", n.label)[:60])
             if not k[1] or k in vistas or k in p["hechas"]: continue
             vistas.add(k)
-            if n.y < 44 and n.h < 30: continue                        # barra de estado
+            if n.y >= tope or n.y + n.h <= 48: continue               # teclado y barra de estado
             if VOLVER.match(n.label): continue                       # se usan para salir
             if bool(PELIGRO.search(n.label + " " + n.id)) != peligro: continue
-            if any(q.tipo == "Keyboard" or q.rol == "keyboard" for q in _padres(n)): continue
             sal.append((k, n))
         # Una lista larga de filas iguales: con tres basta.
         filas = [a for a in sal if a[1].tipo == "Cell"]
@@ -71,8 +70,8 @@ class Explorador:
         nodos = self.s.nodos()
         if not nodos:      # la app sigue viva: puede ser la lectura y no la app
             self.apunta("pantalla ilegible", tras); self.s.abre(); return False
-        quien = self.s.delante(nodos)
-        if self.s.app and quien and quien != self.s.app:
+        quien = self.s.delante()
+        if quien and quien != self.s.bundle:
             self.fuera.setdefault(quien, []).append(tras); self.s.abre(); return False
         return True
 
@@ -131,6 +130,3 @@ class Explorador:
                 self._t[(peligro, n.label)] = self._t.get((peligro, n.label), 0) + 1
                 return n
 
-
-def _padres(n):
-    while n.padre: n = n.padre; yield n

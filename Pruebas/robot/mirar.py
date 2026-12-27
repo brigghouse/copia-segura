@@ -13,10 +13,15 @@ def tocable(n):
     return n.tipo in TOCABLES or n.rol in ("button", "link", "tab", "switch", "botón", "enlace", "pestaña")
 
 
+def teclado(nodos):
+    """Altura a la que empieza el teclado (infinito si no hay): son muchas teclas de una letra."""
+    teclas = [n.y for n in nodos if len(n.label) == 1 and n.label.isalpha() and n.w < 60 and n.h < 70]
+    return min(teclas) - 50 if len(teclas) >= 15 else float("inf")
+
+
 def defectos(sim, nodos, idioma):
-    d = []
-    teclado = [n for n in nodos if n.tipo == "Keyboard" or n.rol == "keyboard"]
-    dentro = lambda n: any(k.x <= n.x and k.y <= n.y and n.y + n.h <= k.y + k.h + 1 for k in teclado)
+    d = []; tope = teclado(nodos)
+    dentro = lambda n: n.y >= tope or n.y + n.h <= 48        # el teclado y la barra de estado son del sistema
     for n in nodos:
         if not sim.visible(n) or dentro(n): continue
         if tocable(n):

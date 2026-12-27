@@ -17,7 +17,7 @@ def recorre(s, lineas, idioma, escenas=None):
         t = time.time(); ok, nota = True, ""
         try:
             nota = _haz(s, orden, resto.strip(), a, b, idioma, escenas) or ""
-            if not s.viva() and orden not in ("permiso",): ok, nota = False, "la app se ha cerrado"
+            if not s.viva() and orden not in ("permiso", "escena"): ok, nota = False, "la app se ha cerrado"
         except Exception as e:
             ok, nota = False, str(e)[:300]
         foto = s.foto(("mal-" if not ok else "") + linea) if (not ok or orden == "captura") else None
