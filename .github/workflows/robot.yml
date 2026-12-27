@@ -9,7 +9,7 @@ on:
       perfiles: { description: "modelo|idioma|aspecto|letra, separados por comas", default: "iPhone 13|es-ES|light|large" }
       explorar: { description: "minutos de exploración (0: no)", default: "8" }
       args: { description: "argumentos de arranque de la app", default: "" }
-      mac: { description: "macos-26 (iOS 26), macos-15 (también iOS 18) o macos-26-intel (lento)", default: "macos-26" }
+      mac: { description: "macos-15 (iOS 26 y 18, casi sin cola), macos-26 (con cola) o macos-26-intel (lento)", default: "macos-15" }
       ios: { description: "versión de iOS, por ejemplo 18 (vacío: la más nueva)", default: "" }
 
 run-name: "robot · ${{ inputs.perfiles }}"
@@ -40,7 +40,7 @@ jobs:
 
   compilar:
     needs: preparar
-    runs-on: macos-26-intel
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -53,6 +53,7 @@ jobs:
       - name: Compilar para los dos tipos de Mac
         if: steps.c.outputs.cache-hit != 'true'
         run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           command -v xcodegen >/dev/null || brew install xcodegen >/dev/null
           xcodegen generate --spec project.yml >/dev/null
           P=$(ls -d *.xcodeproj | head -1); E=${P%.xcodeproj}
@@ -116,7 +117,7 @@ jobs:
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           xcrun simctl install "$U" "$APP"
           echo "UDID=$U" >> "$GITHUB_ENV"; echo "BUNDLE=$BUNDLE" >> "$GITHUB_ENV"
-          npm i -g serve-sim@0.1.50 >/dev/null; serve-sim --detach "$U"
+          npm i -g serve-sim@0.1.50 >/dev/null; serve-sim --detach "$U" || { sleep 20; serve-sim --detach "$U"; }
       - name: Probar
         run: |
           python3 Pruebas/robot/probar.py --udid "$UDID" --bundle "$BUNDLE" --salida "salida" --perfil "$NOMBRE" \
