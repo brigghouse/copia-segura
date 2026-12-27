@@ -57,6 +57,21 @@ final class MuestrasPurasTests: XCTestCase {
         XCTAssertNil(Zonificador.tipoProbable(deteccion: Deteccion(textos: [TextoDetectado(texto: "Factura 1234", rect: .completo)])))
     }
 
+    func testDocumentoDeOtroPaisNoSeQuedaComoDNI() {
+        func tipo(_ lineas: String...) -> TipoDocumento? {
+            Zonificador.tipoProbable(deteccion: Deteccion(textos: lineas.enumerated().map { i, l in
+                TextoDetectado(texto: l, rect: RectNorm(x: 0.03, y: 0.8 + 0.06 * Double(i), ancho: 0.9, alto: 0.05))
+            }))
+        }
+        let relleno = String(repeating: "<", count: 25)
+        XCTAssertEqual(tipo("P<UTOEJEMPLO<<LUCIA" + relleno), .otro)
+        XCTAssertEqual(tipo("P<D<<EJEMPLO<<LUCIA" + relleno), .otro)
+        XCTAssertEqual(tipo("I<UTOX9041027A5" + String(repeating: "<", count: 15)), .otro)
+        // Una línea de apellidos suelta no dice de qué país es.
+        XCTAssertNil(tipo("PADILLA<<JUAN" + String(repeating: "<", count: 17)))
+        XCTAssertNil(tipo("IBARRA<<ANA" + String(repeating: "<", count: 19)))
+    }
+
     func testMetadatosSensibles() {
         let limpio: [String: Any] = [
             "ColorModel": "RGB", "PixelWidth": 2000, "Orientation": 1, "ProfileName": "sRGB IEC61966-2.1",

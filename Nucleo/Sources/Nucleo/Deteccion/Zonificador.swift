@@ -34,13 +34,27 @@ public enum Zonificador {
             if empieza(["P<GBR", "PPGBR"]) { return .pasaporteGB }
             if empieza(["IDESP"]) { return .dniReverso }
             if empieza(["IRESP", "IXESP", "I<ESP"]) { return .tieReverso }
-            return nil
+            // Bien leída y de otro país: ninguna plantilla vale, y dejar puesta la del DNI taparía donde no es.
+            return lineas.contains(where: esDeOtroPais) ? .otro : nil
         }
         if !Analizadores.buscar(.permisoGB, en: textos).isEmpty { return .permisoGBAnverso }
         // La tarjeta de extranjero lleva NIE; el DNI, número con letra y ningún NIE.
         if !Analizadores.buscar(.nie, en: textos).isEmpty { return .tieAnverso }
         if !Analizadores.buscar(.dni, en: textos).isEmpty { return .dniAnverso }
         return nil
+    }
+
+    /// Primera línea de una MRZ (tipo de documento y país) que no es ni de España ni del Reino Unido.
+    static func esDeOtroPais(_ linea: String) -> Bool {
+        let c = Array(linea)
+        guard c.count >= 28, c[1] == "<" || c[1].isLetter else { return false }
+        // Que no sea una línea de apellidos: la del pasaporte es más larga y la de una tarjeta lleva el número.
+        guard c[0] == "P" ? c.count >= 36 : "IAC".contains(c[0]) && c.contains(where: \.isNumber) else { return false }
+        let pais = String(c[2..<5])
+        let letras = pais.prefix { $0.isLetter }
+        // Alemania es «D<<»; el resto, tres letras.
+        guard letras.count == 3 || pais == "D<<" else { return false }
+        return pais != "ESP" && pais != "GBR"
     }
 
     /// Zonas de un documento: plantilla del tipo, corregida con lo leído por el OCR, más las
