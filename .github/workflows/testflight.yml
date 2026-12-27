@@ -107,7 +107,7 @@ jobs:
 
   subir:
     needs: comprobar
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       VERSION: ${{ inputs.version }}

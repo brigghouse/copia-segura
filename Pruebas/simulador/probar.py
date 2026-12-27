@@ -91,7 +91,7 @@ def main():
             antes = g.get("antes", [])
             for k, i in enumerate(antes): toca(i, (antes + [None])[k + 1])
             time.sleep(1); foto(sal / f"{nombre}-1-camara.png")
-            n = espera(g["listo"], (30 if debe else 10) * LENTO)
+            n = espera(g["listo"], (60 if debe else 10) * LENTO)
             for i in g.get("despues", []) if n else []: toca(i)
             visto, fin = "", time.time() + 20 * LENTO
             while debe and n:
