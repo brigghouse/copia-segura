@@ -92,11 +92,9 @@ struct OrigenView: View {
                 return await modelo.usar(datos: datos)
             }
         }
-        .fileImporter(isPresented: $verArchivos, allowedContentTypes: [.jpeg, .png, .heic, .pdf, .image]) { resultado in
-            guard case .success(let url) = resultado else { return }
-            let conAmbito = url.startAccessingSecurityScopedResource()
+        .selectorDeArchivos(mostrar: $verArchivos, tipos: [.jpeg, .png, .heic, .pdf, .image]) { url in
             let datos = try? Data(contentsOf: url)
-            if conAmbito { url.stopAccessingSecurityScopedResource() }
+            CopiaTemporal.borrar(url)
             guard let datos else {
                 modelo.falloDeLectura()
                 return
