@@ -169,6 +169,12 @@ class Sim:
                 hay.append(f)
         return hay
 
+    def huella(self):
+        """Resumen de lo que se ve, para saber si la pantalla se ha movido."""
+        f = self.salida / ".huella.png"; self.simctl("io", self.u, "screenshot", "--type=png", str(f))
+        if not f.exists(): return None
+        h = hashlib.md5(f.read_bytes()).hexdigest(); f.unlink(); return h
+
     def foto(self, nombre):
         nombre = re.sub(r"[^\w-]+", "-", nombre)[:60].strip("-")
         f = self.salida / f"{len(self.fotos):03}-{nombre}.jpg"

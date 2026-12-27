@@ -23,9 +23,6 @@ def firma(nodos, sim):
     return frozenset(p)
 
 
-def lugar(nodos): return [(n.nombre, round(n.y)) for n in nodos]
-
-
 def parecidas(a, b):
     return bool(a or b) and len(a & b) / max(1, len(a | b)) > .8
 
@@ -112,10 +109,10 @@ class Explorador:
                     if not self.vuelve(nodos) or atascos > 2: self.s.abre(); camino = []
                     self.s.quieto(4); atascos += 1; continue
                 if not quedan:
-                    if p.get("bajada", 0) < 12:     # mirar más abajo antes de irse, hasta que la lista ya no se mueva
+                    if p.get("bajada", 0) < 20:     # mirar más abajo antes de irse, hasta que la lista ya no se mueva
                         p["bajada"] = p.get("bajada", 0) + 1; self.bajado = True
-                        self.s.desliza(.5, .72, .5, .30); self.s.quieto(3)
-                        if lugar(self.s.nodos()) == lugar(nodos): p["bajada"] += 6      # dos veces quieta: es el final
+                        antes = self.s.huella(); self.s.desliza(.5, .72, .5, .30); self.s.quieto(3)
+                        if self.s.huella() == antes: p["bajada"] += 10      # dos veces quieta: es el final
                         continue
                     pestana = self.pestana(nodos, peligro)
                     if pestana: self.s.toca(pestana); camino = [pestana.nombre]; self.s.quieto(4); atascos += 1; continue
