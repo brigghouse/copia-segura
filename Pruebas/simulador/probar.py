@@ -12,10 +12,11 @@ import json, os, subprocess, sys, time
 from pathlib import Path
 
 U = os.environ["UDID"]; AQUI = Path(__file__).parent; PANTALLA = {}
+LENTO = float(os.environ.get("LENTO", "1"))   # un Mac Intel de GitHub va unas cuatro veces más lento
 
 
 def orden(*a, falla=False):
-    r = subprocess.run(["serve-sim", *a, "-d", U], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(["serve-sim", *a, "-d", U], capture_output=True, text=True, timeout=60 * LENTO)
     if falla and r.returncode:
         raise RuntimeError(r.stderr.strip() or r.stdout.strip())
     return r.stdout
@@ -61,7 +62,7 @@ def pantalla():
 def toca(ident, siguiente=None):
     """Un «?» delante: si no está, se sigue (una bienvenida que ya se vio)."""
     quiza = ident.startswith("?"); ident = ident.lstrip("?")
-    fin = time.time() + 40; n = None
+    fin = time.time() + 40 * LENTO; n = None
     while not n and time.time() < fin:
         n = busca(ident)
         if not n and quiza and siguiente and busca(siguiente): return
@@ -81,18 +82,22 @@ def main():
         archivo = next(esc.glob(nombre + ".*"))
         try:
             subprocess.run(["xcrun", "simctl", "terminate", U, g["bundle"]], capture_output=True)
-            subprocess.run(["bash", str(AQUI / "camara.sh"), "abrir", g["bundle"], str(archivo)], check=True, capture_output=True, text=True, timeout=150)
+            subprocess.run(["bash", str(AQUI / "camara.sh"), "abrir", g["bundle"], str(archivo)], check=True, capture_output=True, text=True, timeout=150 * LENTO)
             antes = g.get("antes", [])
             for k, i in enumerate(antes): toca(i, (antes + [None])[k + 1])
             time.sleep(1); foto(sal / f"{nombre}-1-camara.png")
-            n = espera(g["listo"], 25 if debe else 9)
+            n = espera(g["listo"], (30 if debe else 10) * LENTO)
             for i in g.get("despues", []) if n else []: toca(i)
+            visto, fin = "", time.time() + 20 * LENTO
+            while debe and n:
+                visto = " ".join(de(x, "AXLabel", "label") + " " + de(x, "AXValue", "value") for x in nodos())
+                if debe.lower() in visto.lower() or time.time() > fin: break
+                time.sleep(1)
             foto(sal / f"{nombre}-2-fin.png")
             if debe is None:
                 ok, nota = not n, "no debía leer nada"
             else:
-                visto = " ".join(de(x, "AXLabel", "label") + " " + de(x, "AXValue", "value") for x in nodos())
-                ok, nota = bool(n) and debe.lower() in visto.lower(), visto[:300]
+                ok, nota = bool(n) and debe.lower() in visto.lower(), visto[:300] or f"no aparece «{g['listo']}»"
         except (RuntimeError, subprocess.SubprocessError) as e:
             foto(sal / f"{nombre}-error.png"); ok, nota = False, f"{e} {getattr(e, 'stderr', '') or ''}"
         mal += not ok; print("bien" if ok else "MAL ", nombre, "" if ok else nota, flush=True)

@@ -13,8 +13,17 @@ concurrency:
   cancel-in-progress: false
 jobs:
   camara:
-    runs-on: macos-26-intel   # hay cola aparte y casi siempre libre
-    timeout-minutes: 50
+    # El de Apple va más rápido, pero a veces no hay ninguno libre; el Intel tiene cola aparte.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-26, lento: 1 }
+          - { mac: macos-26-intel, lento: 5 }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 120
+    env:
+      LENTO: ${{ matrix.lento }}
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -41,4 +50,4 @@ jobs:
         run: python3 Pruebas/simulador/probar.py Pruebas/simulador/guion.json Pruebas/escenas salida
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: escenas, path: salida, retention-days: 7 }
+        with: { name: "escenas-${{ matrix.mac }}", path: salida, retention-days: 7 }
