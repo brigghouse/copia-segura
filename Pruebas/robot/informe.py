@@ -10,6 +10,7 @@ L = ["# Prueba en iPhone simulado", ""]; defectos = defaultdict(set); ident = 0
 for f in sorted(d.glob("**/resultado.json")):
     r = json.loads(f.read_text(encoding="utf-8")); c = f.parent; ident += 1; nombre = r["perfil"] or c.name
     L += [f"## {nombre}", ""]
+    if r.get("camara"): L.append(f"- **Sin cámara simulada**: {r['camara']}")
     for g, pasos in r["recorridos"].items():
         malos = [p for p in pasos if not p["ok"]]
         L.append(f"- Recorrido {g}: " + ("bien" if not malos else f"**falla en «{malos[0]['paso']}»**: {malos[0]['nota']}"))

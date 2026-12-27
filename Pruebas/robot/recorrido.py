@@ -2,7 +2,7 @@
 
     abre | toca X | quiza X (toca solo si está) | espera X | falta X | escribe X = texto | baja | sube
     captura nombre | defectos | fondo 3 | memoria | aspecto dark | letra accessibility-large
-    permiso camera quita | aviso Título = Texto | escena nombre | gira landscape_left | url https://...
+    permiso camera quita | aviso Título = Texto | escena nombre (foto delante de la cámara) | gira landscape_left | url https://...
 """
 import json, time
 from mirar import defectos
@@ -74,9 +74,7 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
     elif orden == "escena":
         f = next((x for x in (escenas or s.salida).glob(todo + ".*")), None)
         if not f: raise RuntimeError(f"no hay escena {todo}")
-        r = s.serve("camera", "switch", str(f))
-        if r.returncode: raise RuntimeError((r.stderr or r.stdout)[:200])
-        time.sleep(LENTO)
+        s.escena(f)
     elif orden == "gira": s.serve("rotate", todo); s.quieto(4)
     elif orden == "url": s.simctl("openurl", s.u, todo); s.quieto(6)
     else: raise RuntimeError(f"no conozco la orden «{orden}»")

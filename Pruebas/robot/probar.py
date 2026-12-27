@@ -17,6 +17,11 @@ o = a.parse_args()
 s = Sim(o.udid, o.bundle, o.salida, ["-AppleLanguages", f"({o.idioma})", "-AppleLocale", o.idioma.replace("-", "_"), *shlex.split(o.args)])
 r = {"perfil": o.perfil, "idioma": o.idioma, "recorridos": {}, "explorado": None}
 mal = 0
+# Con fotos para la cámara, la app se abre siempre con ella: sin cámara muchas esconden el botón.
+fotos = sorted(Path(o.escenas).glob("*.jpg")) if o.escenas and Path(o.escenas).is_dir() else []
+if fotos:
+    try: s.simctl("privacy", s.u, "grant", "camera", s.bundle); s.escena(fotos[0])
+    except RuntimeError as x: print("!!", x, flush=True); r["camara"] = str(x)
 for g in sorted(Path(o.guiones).glob("*.txt")) if o.guiones and Path(o.guiones).is_dir() else []:
     print(f"== {g.stem}", flush=True)
     s.abre()

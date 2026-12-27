@@ -1,5 +1,5 @@
 """Un iPhone simulado que se maneja con órdenes sencillas (serve-sim + simctl)."""
-import json, os, re, subprocess, time
+import hashlib, json, os, re, subprocess, time
 from pathlib import Path
 
 LENTO = float(os.environ.get("LENTO", "1"))
@@ -7,9 +7,10 @@ LENTO = float(os.environ.get("LENTO", "1"))
 AJENAS = {"SpringBoard"}
 
 
-def corre(*a, plazo=60, entrada=None):
+def corre(*a, plazo=60, entrada=None, entorno=None):
     try:
-        return subprocess.run(a, capture_output=True, text=True, timeout=plazo * LENTO, input=entrada)
+        return subprocess.run(a, capture_output=True, text=True, timeout=plazo * LENTO, input=entrada,
+                              env={**os.environ, **entorno} if entorno else None)
     except subprocess.TimeoutExpired as e:
         return subprocess.CompletedProcess(a, 124, "", f"sin respuesta en {plazo * LENTO:.0f} s: {e.cmd[:3]}")
 
@@ -43,11 +44,12 @@ class Sim:
         self.ancho = self.alto = 0
         self.app = None        # nombre con el que el sistema ve la app
         self.fotos = []; self.lecturas = []; self.ciegas = 0; self.muestra = False
+        self.entorno = None    # con qué se abre la app para que vea la cámara simulada
         self.inicio = time.time()
 
     # ---- órdenes
     def serve(self, *a, plazo=60): return corre("serve-sim", *a, "-d", self.u, plazo=plazo)
-    def simctl(self, *a, plazo=90): return corre("xcrun", "simctl", *a, plazo=plazo)
+    def simctl(self, *a, plazo=90, entorno=None): return corre("xcrun", "simctl", *a, plazo=plazo, entorno=entorno)
 
     def nodos(self):
         """Lo que hay en pantalla. Un árbol sin ningún nombre es una lectura fallida, no una pantalla vacía."""
@@ -123,10 +125,27 @@ class Sim:
         r = self.serve("type", texto) if texto.isascii() else self.serve("paste", texto)
         if r.returncode: raise RuntimeError(f"no pude escribir: {(r.stderr or r.stdout)[:200]}")
 
+    # ---- cámara
+    def escena(self, foto):
+        """Pone una foto delante de la cámara. La primera vez reinicia la app, que luego se abre siempre con cámara."""
+        if self.entorno:
+            r = self.serve("camera", "switch", str(foto))
+        else:
+            for _ in range(2):     # el ayudante a veces tarda más de lo que espera
+                r = self.serve("camera", self.bundle, "--file", str(foto), "--no-mirror")
+                if not r.returncode: break
+                time.sleep(3)
+            lib = next(iter(Path(corre("npm", "root", "-g").stdout.strip()).glob("serve-sim/dist/simcam/*.dylib")), None)
+            if not r.returncode and lib:
+                self.entorno = {"SIMCTL_CHILD_DYLD_INSERT_LIBRARIES": str(lib), "SIMCTL_CHILD_SIMCAM_MIRROR_MODE": "off",
+                                "SIMCTL_CHILD_SIMCAM_SHM_NAME": "/serve-sim-cam-" + hashlib.sha1(self.u.encode()).hexdigest()[:8]}
+        if r.returncode: raise RuntimeError(f"sin cámara: {(r.stderr or r.stdout)[:200]}")
+        time.sleep(LENTO)
+
     # ---- app
     def abre(self, extra=()):
         self.simctl("terminate", self.u, self.bundle)
-        r = self.simctl("launch", self.u, self.bundle, *self.args, *extra)
+        r = self.simctl("launch", self.u, self.bundle, *self.args, *extra, entorno=self.entorno)
         if r.returncode: raise RuntimeError(f"la app no abre: {r.stderr[:300]}")
         time.sleep(1.5 * LENTO); self.quieto(12)
         if not self.app: self.app = self.delante()
