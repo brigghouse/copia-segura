@@ -25,9 +25,22 @@ def tocable(n):
 
 
 def teclado(nodos):
-    """Altura a la que empieza el teclado (infinito si no hay): son muchas teclas de una letra."""
-    teclas = [n.y for n in nodos if len(n.label) == 1 and n.label.isalpha() and n.w < 60 and n.h < 70]
+    """Altura a la que empieza el teclado (infinito si no hay): son muchas teclas de una letra, un número o un emoji."""
+    teclas = [n.y for n in nodos if 0 < len(n.label) <= 2 and n.w < 60 and n.h < 70 and n.y > 200]
     return min(teclas) - 50 if len(teclas) >= 15 else float("inf")
+
+
+def solapes(sim, nodos):
+    """Botones pequeños encima de un texto que no es suyo. Solo sin bajar: al bajar, el texto pasa por debajo de las barras."""
+    d = []; textos = [n for n in nodos if n.tipo in ("StaticText", "Heading") and n.label and sim.visible(n)]
+    for b in nodos:
+        if b.tipo != "Button" or not sim.visible(b) or b.w > 70 or b.h > 70: continue
+        for t in textos:
+            ancho, alto = min(b.x + b.w, t.x + t.w) - max(b.x, t.x), min(b.y + b.h, t.y + t.h) - max(b.y, t.y)
+            dentro = t.x >= b.x - 2 and t.x + t.w <= b.x + b.w + 2           # el rótulo del propio botón
+            if ancho > 6 and alto > 6 and ancho * alto > .2 * b.w * b.h and not dentro and t.label != b.label:
+                d.append(("un botón pisa un texto", f"{b.nombre[:30]} sobre «{t.label[:40]}»"))
+    return d
 
 
 def defectos(sim, nodos, idioma):

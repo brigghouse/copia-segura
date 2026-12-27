@@ -15,7 +15,7 @@ def corre(*a, plazo=60, entrada=None, entorno=None):
 
 
 class Nodo:
-    """Un control de la pantalla. Entiende las dos formas de serve-sim: la suya y el árbol en bruto (AX…)."""
+    """Un control de la pantalla. Entiende las tres formas de serve-sim: rápida, completa y en bruto (AX…)."""
     def __init__(self, n):
         self.id = str(n.get("AXUniqueId") or n.get("id") or "").strip()
         if self.id == n.get("path"): self.id = ""          # sin identificador, serve-sim pone el camino
@@ -25,7 +25,7 @@ class Nodo:
         self.rol = (n.get("role_description") or n.get("role") or "").lower()
         self.activo = n.get("enabled", True)
         f = n.get("frame") or {}
-        self.x, self.y, self.w, self.h = (float(f.get(k) or 0) for k in ("x", "y", "width", "height"))
+        self.x, self.y, self.w, self.h = (float(f.get(a) or f.get(b) or 0) for a, b in (("x", "x"), ("y", "y"), ("width", "w"), ("height", "h")))
 
     @property
     def centro(self): return self.x + self.w / 2, self.y + self.h / 2
@@ -53,13 +53,13 @@ class Sim:
     def nodos(self):
         """Lo que hay en pantalla. Un árbol sin ningún nombre es una lectura fallida, no una pantalla vacía."""
         for vez in range(4):
-            t = time.time(); texto = self.pide("ax") or self.serve("ax").stdout; self.lecturas.append(time.time() - t)
+            t = time.time(); texto = (self.pide("ax/snapshot?all=1") if vez < 2 else "") or self.pide("ax") or self.serve("ax").stdout; self.lecturas.append(time.time() - t)
             try:
                 raiz = json.loads(texto)
             except json.JSONDecodeError:
                 time.sleep(1); continue
             if isinstance(raiz, dict):
-                pant, pila = raiz.get("screen") or {}, list(raiz.get("elements") or [])
+                pant, pila = raiz.get("screen") or {}, list(raiz.get("nodes") or raiz.get("elements") or [])
             else:
                 pant, pila = (raiz[0].get("frame") if raiz else None) or {}, list(raiz)
             sal = []

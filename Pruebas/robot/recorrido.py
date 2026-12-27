@@ -5,7 +5,7 @@
     permiso camera quita | aviso Título = Texto | escena nombre (foto delante de la cámara) | gira landscape_left | url https://...
 """
 import json, time
-from mirar import defectos
+from mirar import defectos, solapes
 from sim import LENTO
 
 
@@ -54,7 +54,7 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
     elif orden == "sube": s.desliza(.5, .30, .5, .75); s.quieto(3)
     elif orden == "captura": s.quieto(3)
     elif orden == "defectos":
-        d = sorted(set(defectos(s, s.nodos(), idioma)))
+        n = s.nodos(); d = sorted(set(defectos(s, n, idioma) + solapes(s, n)))
         if d: raise RuntimeError("; ".join(f"{x}: {y}" for x, y in d[:6]))
     elif orden == "pausa": time.sleep(float(todo))
     elif orden == "fondo":

@@ -5,7 +5,7 @@ sigue viva, delante y respondiendo. Lo que borra datos lo deja para el final.
 """
 import re, time
 from collections import Counter
-from mirar import ALERTA, DE_IOS, de_ios, tocable, teclado, defectos
+from mirar import ALERTA, DE_IOS, de_ios, solapes, tocable, teclado, defectos
 from sim import LENTO
 
 VOLVER = re.compile(r"^(atrás|volver|back|cancelar|cancel|cerrar|close|hecho|done|listo|ok|aceptar|entendido|ahora no|not now|todavía no|not yet)$", re.I)
@@ -31,7 +31,7 @@ class Explorador:
     def __init__(self, sim, idioma, minutos, tope=80):
         self.s, self.idioma, self.fin, self.tope = sim, idioma, time.time() + minutos * 60, tope
         self.pantallas = []   # {firma, foto, titulo, camino, hechas:set, defectos}
-        self.sucesos = []; self.toques = 0; self.lentas = []; self.fuera = {}; self.permisos = []; self.tocadas = Counter()
+        self.sucesos = []; self.toques = 0; self.lentas = []; self.fuera = {}; self.permisos = []; self.tocadas = Counter(); self.bajado = False
 
     def apunta(self, clase, que, foto=True):
         self.sucesos.append({"clase": clase, "que": que, "foto": self.s.foto(clase) if foto else None})
@@ -44,7 +44,7 @@ class Explorador:
         titulo = next((n.label for n in nodos if n.rol == "heading" and n.y < 200 and n.label), "") or \
             next((n.label for n in nodos if n.y > 48 and n.label), "pantalla")
         p = {"firma": f, "titulo": titulo[:60], "camino": list(camino), "hechas": set(), "foto": self.s.foto(titulo),
-             "defectos": sorted(set(defectos(self.s, nodos, self.idioma)))}
+             "defectos": sorted(set(defectos(self.s, nodos, self.idioma) + ([] if self.bajado or de_ios(nodos) else solapes(self.s, nodos))))}
         self.pantallas.append(p)
         print(f"-- pantalla {len(self.pantallas)}: {titulo[:60]}" + "".join(f"\n     {a}: {b}" for a, b in p["defectos"]), flush=True)
         return p
@@ -60,8 +60,8 @@ class Explorador:
             if VOLVER.match(n.label) or n.id == "BackButton" or DE_IOS.match(n.label): continue   # se usan para salir
             if bool(PELIGRO.search(n.label + " " + n.id)) != peligro: continue
             sal.append((k, n))
-        if de_ios(nodos):      # selector de Apple: una foto o un fichero, y fuera
-            return [] if p["hechas"] else [a for a in sal if a[1].tipo in ("Cell", "Image") or re.match(r"(foto|photo)[,. ]", a[1].label, re.I)][:1]
+        if de_ios(nodos):      # selector de Apple: una foto una vez, y fuera
+            return [a for a in sal if re.match(r"(foto|photo)[,. ]", a[1].label, re.I) and not self.tocadas["selector"]][:1]
         # Una lista larga de filas iguales: con tres basta.
         filas = [a for a in sal if a[1].tipo == "Cell"]
         return [a for a in sal if a[1].tipo != "Cell"] + filas[:max(0, 3 - sum(1 for h in p["hechas"] if h[0] == "Cell"))]
@@ -95,25 +95,29 @@ class Explorador:
         for peligro in (False, True):
             camino, atascos = [], 0
             self.s.abre()
-            while time.time() < self.fin and len(self.pantallas) < self.tope and atascos < 6:
+            while time.time() < self.fin and len(self.pantallas) < self.tope and atascos < 9:
                 nodos = self.s.nodos()
                 if not nodos:
                     if not self.comprueba("leer la pantalla"): camino = []
                     atascos += 1; continue
                 p = self.reconoce(nodos, camino)
                 quedan = self.acciones(nodos, p, peligro)
+                if not quedan and de_ios(nodos):
+                    if not self.vuelve(nodos) or atascos > 2: self.s.abre(); camino = []
+                    self.s.quieto(4); atascos += 1; continue
                 if not quedan:
                     if not p.get("bajada", 0) >= 3:     # mirar más abajo antes de irse
-                        p["bajada"] = p.get("bajada", 0) + 1
+                        p["bajada"] = p.get("bajada", 0) + 1; self.bajado = True
                         self.s.desliza(.5, .72, .5, .30); self.s.quieto(3); continue
                     pestana = self.pestana(nodos, peligro)
                     if pestana: self.s.toca(pestana); camino = [pestana.nombre]; self.s.quieto(4); atascos += 1; continue
+                    self.bajado = False
                     if not self.vuelve(nodos): self.s.abre(); camino = []
                     else: camino = camino[:-1]
                     self.s.quieto(4); atascos += 1; continue
-                atascos = 0
+                atascos = 0; self.bajado = False
                 # Antes lo que no se ha tocado en ninguna pantalla: así llega a todas las pestañas.
-                k, n = min(quedan, key=lambda a: self.tocadas[a[0]]); p["hechas"].add(k); self.tocadas[k] += 1; self.toques += 1
+                k, n = min(quedan, key=lambda a: self.tocadas[a[0]]); p["hechas"].add(k); self.tocadas[k] += 1; self.tocadas["selector"] += de_ios(nodos); self.toques += 1
                 try:
                     self.s.toca(n)
                     if n.tipo in CAMPOS:
