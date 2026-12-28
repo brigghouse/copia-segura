@@ -33,7 +33,8 @@ def teclado(nodos):
 def tapado(sim, n, nodos):
     """El centro del control queda detrás de una barra flotante de abajo: tocarlo pulsaría la barra."""
     if n.centro[1] < sim.alto * .84: return None
-    return next((m for m in nodos if m is not n and tocable(m) and m.nombre != n.nombre and m.y > sim.alto * .82 and m.y > n.y + 2
+    return next((m for m in nodos if m is not n and tocable(m) and m.nombre != n.nombre and m.y > sim.alto * .82
+                 and not (m.x <= n.x and m.x + m.w >= n.x + n.w)      # lo que lo contiene no lo tapa
                  and m.x <= n.centro[0] <= m.x + m.w and m.y <= n.centro[1] <= m.y + m.h), None)
 
 

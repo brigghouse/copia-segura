@@ -47,7 +47,11 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
         return n
     if orden == "abre": s.abre(todo.split())
     elif orden == "toca":
-        n = encuentra(todo); s.toca(n); s.quieto(5)
+        n = encuentra(todo); punto = n.centro
+        if n.tipo == "StaticText" and de_ios(s.nodos()): punto = (n.centro[0], n.y - 40)   # en Archivos, la miniatura
+        antes = s.huella(); s.toca(punto); s.quieto(5)
+        if antes and s.huella() == antes:      # el primer toque se pierde a veces si la app aún se está abriendo
+            time.sleep(LENTO); s.toca(punto); s.quieto(5); return "hicieron falta dos toques"
         return f"{n.tipo} en {n.centro[0]:.0f},{n.centro[1]:.0f} de {s.ancho:.0f}x{s.alto:.0f}"
     elif orden == "quiza":
         n = s.espera(todo, 3)
