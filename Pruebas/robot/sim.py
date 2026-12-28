@@ -42,7 +42,7 @@ class Sim:
         self.args = list(args)
         self.salida.mkdir(parents=True, exist_ok=True)
         self.ancho = self.alto = 0
-        self.fotos = []; self.lecturas = []; self.ciegas = 0; self.muestra = False; self.calentado = False
+        self.fotos = []; self.lecturas = []; self.ciegas = 0; self.muestra = False
         self.entorno = None    # con qué se abre la app para que vea la cámara simulada
         self.inicio = time.time()
 
@@ -123,13 +123,13 @@ class Sim:
         r = self.serve("tap", f"{x / self.ancho:.4f}", f"{y / self.alto:.4f}")
         if r.returncode: raise RuntimeError(f"no pude tocar: {(r.stderr or r.stdout)[:200]}")
 
-    def desliza(self, x1, y1, x2, y2, pasos=5):
-        p = [(x1 + (x2 - x1) * i / pasos, y1 + (y2 - y1) * i / pasos) for i in range(pasos + 1)]
-        if not self.calentado:
-            self.calentado = True; self.serve("gesture", json.dumps({"type": "end", "x": .5, "y": .5})); time.sleep(LENTO)
-        fases = ["begin"] + ["move"] * (pasos - 1) + ["end"]
-        for (x, y), f in zip(p, fases):
-            self.serve("gesture", json.dumps({"type": f, "x": round(x, 4), "y": round(y, 4)}))
+    def desliza(self, x1, y1, x2, y2):
+        ws = f"ws://127.0.0.1:{PUERTO}/helper/{self.u}/ws"
+        for _ in range(2):
+            r = corre("node", str(Path(__file__).with_name("dedo.mjs")), ws, *(f"{v:.4f}" for v in (x1, y1, x2, y2)), plazo=25)
+            if not r.returncode: return
+            time.sleep(1)
+        print(f"!! no pude deslizar: {r.stderr[:200]}", flush=True)
 
     def escribe(self, texto):
         r = self.serve("type", texto) if texto.isascii() else self.serve("paste", texto)

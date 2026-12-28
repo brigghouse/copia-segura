@@ -113,7 +113,7 @@ jobs:
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           xcrun simctl install "$U" "$APP"
           echo "UDID=$U" >> "$GITHUB_ENV"; echo "BUNDLE=$BUNDLE" >> "$GITHUB_ENV"
-          npm i -g serve-sim@0.1.50 >/dev/null
+          for i in 1 2 3 4; do npm i -g serve-sim@0.1.50 >/dev/null && break; sleep 20; done
           # La cámara simulada da 1280x720 apaisado: en vertical no se lee nada. Se fija a 1080x1920.
           C="$(npm root -g)/serve-sim/dist/simcam/serve-sim-camera-helper"; mv "$C" "$C.real"
           printf '#!/bin/bash\nexec "%s" "$@" --width 1080 --height 1920\n' "$C.real" > "$C"; chmod +x "$C"
