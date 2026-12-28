@@ -6,7 +6,7 @@
 """
 import json, shutil, time
 from pathlib import Path
-from mirar import defectos, solapes, tapado
+from mirar import de_ios, defectos, solapes, tapado
 from sim import LENTO
 
 
@@ -32,7 +32,8 @@ def recorre(s, lineas, idioma, escenas=None):
 def _haz(s, orden, todo, a, b, idioma, escenas):
     def encuentra(x, seg=15):
         n = s.espera(x, seg / 3)
-        for arriba, abajo in ((.7, .3), (.3, .75)):      # baja hasta el final y luego sube
+        cerraria = de_ios(s.nodos())      # en una hoja de iOS, tirar hacia abajo la cierra
+        for arriba, abajo in ((.7, .3),) if cerraria else ((.7, .3), (.3, .75)):      # baja hasta el final y luego sube
             quieta, antes = 0, s.huella()
             for _ in range(30):
                 if n: break
@@ -45,7 +46,9 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
             s.desliza(.5, .6, .5, .42); s.quieto(2); n = s.busca(x) or n
         return n
     if orden == "abre": s.abre(todo.split())
-    elif orden == "toca": s.toca(encuentra(todo)); s.quieto(5)
+    elif orden == "toca":
+        n = encuentra(todo); s.toca(n); s.quieto(5)
+        return f"{n.tipo} en {n.centro[0]:.0f},{n.centro[1]:.0f} de {s.ancho:.0f}x{s.alto:.0f}"
     elif orden == "quiza":
         n = s.espera(todo, 3)
         if n: s.toca(n); s.quieto(5)
