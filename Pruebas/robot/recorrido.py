@@ -39,7 +39,7 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
                 if n: break
                 s.desliza(.5, arriba, .5, abajo); s.quieto(2); n = s.busca(x); ahora = s.huella()
                 quieta = quieta + 1 if ahora == antes else 0; antes = ahora
-                if quieta == 2: break      # el final de la lista
+                if quieta == 3: break      # el final de la lista
         if not n: raise RuntimeError(f"no aparece «{x}»")
         for _ in range(3):      # detrás de la barra de abajo: se sube un poco, como haría cualquiera
             if not tapado(s, n, s.nodos()): break
@@ -48,7 +48,7 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
     if orden == "abre": s.abre(todo.split())
     elif orden == "toca":
         n = encuentra(todo); punto = n.centro
-        if n.tipo == "StaticText" and de_ios(s.nodos()): punto = (n.centro[0], n.y - 40)   # en Archivos, la miniatura
+        if n.tipo == "StaticText" and de_ios(s.nodos()): punto = (n.centro[0], n.y + min(45, n.h / 2))   # en Archivos el marco incluye la miniatura, arriba
         antes = s.huella(); s.toca(punto); s.quieto(5)
         if antes and s.huella() == antes:      # el primer toque se pierde a veces si la app aún se está abriendo
             time.sleep(LENTO); s.toca(punto); s.quieto(5); return "hicieron falta dos toques"
