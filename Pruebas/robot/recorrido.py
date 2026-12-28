@@ -56,7 +56,7 @@ def _haz(s, orden, todo, a, b, idioma, escenas):
             if s.espera(a, 4): return
         raise RuntimeError(f"no llego a «{a}»")
     elif orden == "espera":
-        if not s.espera(todo, 30): raise RuntimeError(f"no aparece «{todo}»")
+        if not s.espera(todo, 25): encuentra(todo)      # puede estar más abajo
     elif orden == "falta":
         if s.busca(todo): raise RuntimeError(f"«{todo}» no debía estar")
     elif orden == "escribe": s.toca(encuentra(a)); time.sleep(LENTO); s.escribe(b); s.quieto(3)
