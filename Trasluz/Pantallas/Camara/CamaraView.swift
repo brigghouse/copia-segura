@@ -96,6 +96,8 @@ struct CamaraView: View {
                     BotonPrincipal(L("Abrir Ajustes")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { abrir(url) }
                     }
+                    // Fuera de una barra, el tamaño normal se queda en unos 34 puntos de alto.
+                    .controlSize(.large)
                     .accessibilityIdentifier("camara.ajustes")
                 }
             case .sinCamara:
