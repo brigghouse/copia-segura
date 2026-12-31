@@ -1,0 +1,59 @@
+# Deja en `lab/` la app y sus pruebas, compiladas para el simulador (chip de Apple e Intel).
+# Si otro flujo ya compiló este mismo código, lo descarga. Si no, compila una vez y lo deja para los demás.
+name: app
+description: Descarga la app ya compilada o la compila y la guarda
+inputs:
+  raiz: { description: "carpeta con el código de la app", default: "." }
+  pruebas: { description: "true si se van a pasar pruebas de Xcode (pide la misma versión de Xcode)", default: "true" }
+  token: { description: "para leer los artefactos del repositorio", default: "${{ github.token }}" }
+outputs:
+  app: { description: "ruta de la .app", value: "${{ steps.f.outputs.app }}" }
+  xctestrun: { description: "ruta del .xctestrun", value: "${{ steps.f.outputs.xctestrun }}" }
+runs:
+  using: composite
+  steps:
+    - id: t
+      shell: bash
+      env: { GH_TOKEN: "${{ inputs.token }}", RAIZ: "${{ inputs.raiz }}", PRUEBAS: "${{ inputs.pruebas }}" }
+      run: |
+        sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+        V=$(xcodebuild -version | awk 'NR==1{split($2,v,"."); print v[1]"."v[2]+0}'); echo "Xcode $V"
+        if [ "$PRUEBAS" = true ]; then P="$V"; else P=""; fi
+        python3 "$GITHUB_ACTION_PATH/app.py" --raiz "$RAIZ" traer "$RUNNER_TEMP/lab" --xcode "$P"
+        echo "xcode=$V" >> "$GITHUB_OUTPUT"
+    - if: steps.t.outputs.hay != 'true'
+      uses: ./.github/actions/xcodegen
+    - if: steps.t.outputs.hay != 'true'
+      shell: bash
+      working-directory: ${{ inputs.raiz }}
+      run: |
+        xcodegen generate --spec project.yml
+        P=$(ls -d *.xcodeproj | head -1); E=${P%.xcodeproj}
+        xcodebuild build-for-testing -project "$P" -scheme "$E" -configuration Debug \
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+          ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+          CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
+          > "$RUNNER_TEMP/compilar.log" 2>&1 || { grep -nE "error:" "$RUNNER_TEMP/compilar.log" | head -40; tail -20 "$RUNNER_TEMP/compilar.log"; exit 1; }
+        # Solo lo que hace falta para probar. En .tgz, porque el artefacto pierde los permisos de ejecución.
+        cd "$RUNNER_TEMP/dd/Build/Products"
+        tar -czf "$RUNNER_TEMP/app.tgz" *.xctestrun Debug-iphonesimulator/*.app
+        mkdir -p "$RUNNER_TEMP/lab"; tar -xzf "$RUNNER_TEMP/app.tgz" -C "$RUNNER_TEMP/lab"
+    - if: steps.t.outputs.hay != 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-${{ steps.t.outputs.huella }}-xcode${{ steps.t.outputs.xcode }}
+        path: ${{ runner.temp }}/app.tgz
+        compression-level: 0
+        retention-days: 14
+        overwrite: true
+    # La app descargada puede llevar un contenido anterior: se le pone el de este commit.
+    - id: f
+      shell: bash
+      env: { RAIZ: "${{ inputs.raiz }}" }
+      run: |
+        L="$RUNNER_TEMP/lab"
+        python3 "$GITHUB_ACTION_PATH/app.py" --raiz "$RAIZ" contenido "$L"
+        A=$(ls -d "$L"/Debug-iphonesimulator/*.app | grep -v -- '-Runner.app$' | head -1)
+        X=$(ls "$L"/*.xctestrun | head -1)
+        [ -n "$A" ] && [ -n "$X" ] || { echo "::error::falta la app o sus pruebas"; exit 1; }
+        echo "app=$A" >> "$GITHUB_OUTPUT"; echo "xctestrun=$X" >> "$GITHUB_OUTPUT"

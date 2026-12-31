@@ -12,7 +12,7 @@ from recorrido import recorre
 a = argparse.ArgumentParser()
 for x in ("udid", "bundle", "salida"): a.add_argument("--" + x, required=True)
 a.add_argument("--explorar", type=float, default=0); a.add_argument("--guiones"); a.add_argument("--escenas")
-a.add_argument("--idioma", default="es-ES"); a.add_argument("--args", default=""); a.add_argument("--perfil", default="")
+a.add_argument("--solo", default=""); a.add_argument("--idioma", default="es-ES"); a.add_argument("--args", default=""); a.add_argument("--perfil", default="")
 a.add_argument("--aspecto", default="light"); a.add_argument("--letra", default="large")
 o = a.parse_args()
 s = Sim(o.udid, o.bundle, o.salida, ["-AppleLanguages", f"({o.idioma})", "-AppleLocale", o.idioma.replace("-", "_")])
@@ -29,10 +29,17 @@ fotos = sorted(Path(o.escenas).glob("*.jpg")) if o.escenas and Path(o.escenas).i
 if fotos:
     try: s.simctl("privacy", s.u, "grant", "camera", s.bundle); s.escena(fotos[0])
     except RuntimeError as x: print("!!", x, flush=True); r["camara"] = str(x)
-for g in sorted(Path(o.guiones).glob("*.txt")) if o.guiones and Path(o.guiones).is_dir() else []:
+for g in sorted(Path(o.guiones).glob(o.solo + "*.txt")) if o.guiones and Path(o.guiones).is_dir() else []:
     print(f"== {g.stem}", flush=True)
-    como_nuevo(); s.abre()
-    p = recorre(s, g.read_text(encoding="utf-8").splitlines(), o.idioma, Path(o.escenas) if o.escenas else None)
+    # Tras un selector de Archivos, el lector de pantalla del simulador a veces se queda a ciegas. Se repite una
+    # vez desde el principio; lo que falla de verdad vuelve a fallar, y el primer intento queda apuntado.
+    for intento in (1, 2):
+        como_nuevo(); s.abre()
+        p = recorre(s, g.read_text(encoding="utf-8").splitlines(), o.idioma, Path(o.escenas) if o.escenas else None)
+        malo = next((x for x in p if not x["ok"]), None)
+        if not malo or malo["nota"] == "la app se ha cerrado": break      # un cierre no se repite: es un fallo
+        if intento == 1:
+            print(f"!! repito {g.stem}: {malo['paso']} ({malo['nota']})", flush=True); r.setdefault("repetidos", {})[g.stem] = f"{malo['paso']}: {malo['nota']}"
     r["recorridos"][g.stem] = p; mal += not all(x["ok"] for x in p)
 if o.explorar:
     print("== explorar", flush=True)

@@ -1,0 +1,19 @@
+# Pone xcodegen ya compilado, el mismo para chip de Apple e Intel. En los Intel, brew lo compila cada vez
+# y tarda entre 5 y 14 minutos. La versión y su huella van fijas: si el fichero cambia, el flujo se para.
+name: xcodegen
+description: Instala xcodegen sin compilarlo
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: "2.49.1"
+        HUELLA: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+      run: |
+        if command -v xcodegen >/dev/null; then xcodegen --version; exit 0; fi
+        Z="$RUNNER_TEMP/xcodegen.zip"
+        curl -fsSL --retry 3 -o "$Z" "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
+        echo "$HUELLA  $Z" | shasum -a 256 -c -
+        unzip -q "$Z" -d "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/xcodegen/bin/xcodegen" --version

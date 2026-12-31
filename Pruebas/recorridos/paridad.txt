@@ -1,0 +1,4 @@
+abre -pruebasInterfaz -reiniciar
+captura inicio
+toca @351,69
+captura ajustes

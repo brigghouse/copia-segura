@@ -31,6 +31,12 @@ class Nodo:
     def centro(self): return self.x + self.w / 2, self.y + self.h / 2
 
     @property
+    def dedo(self):
+        """Dónde lo tocaría una persona. En una fila con interruptor, tocar el texto no hace nada: hay que ir a la derecha."""
+        if self.tipo in ("CheckBox", "Switch") and self.w > 120: return self.x + self.w - 48, self.y + self.h / 2
+        return self.centro
+
+    @property
     def nombre(self): return self.id or self.label
 
     def __repr__(self): return f"{self.tipo}:{self.nombre[:50]}"
@@ -44,7 +50,7 @@ class Sim:
         self.ancho = self.alto = 0
         self.fotos = []; self.lecturas = []; self.ciegas = 0; self.muestra = False
         self.entorno = None    # con qué se abre la app para que vea la cámara simulada
-        self.inicio = time.time()
+        self.inicio = time.time(); self.punto = None
 
     # ---- órdenes
     def serve(self, *a, plazo=60): return corre("serve-sim", *a, "-d", self.u, plazo=plazo)
@@ -53,7 +59,7 @@ class Sim:
     def nodos(self):
         """Lo que hay en pantalla. Un árbol sin ningún nombre es una lectura fallida, no una pantalla vacía."""
         for vez in range(4):
-            t = time.time(); texto = (self.pide("ax/snapshot?all=1") if vez < 2 else "") or self.pide("ax") or self.serve("ax").stdout; self.lecturas.append(time.time() - t)
+            t = time.monotonic(); texto = (self.pide("ax/snapshot?all=1") if vez < 2 else "") or self.pide("ax") or self.serve("ax").stdout; self.lecturas.append(time.monotonic() - t)
             try:
                 raiz = json.loads(texto)
             except json.JSONDecodeError:
@@ -94,6 +100,7 @@ class Sim:
 
     def visible(self, n):
         cx, cy = n.centro
+        if n.h > self.alto / 3: cy = min(max(cy, 0), self.alto) if min(n.y + n.h, self.alto) - max(n.y, 0) > 90 else cy      # un texto alto: basta con ver un trozo
         return n.w > 0 and n.h > 0 and 0 <= cx <= self.ancho and 0 <= cy <= self.alto
 
     def busca(self, que, nodos=None):
@@ -103,23 +110,23 @@ class Sim:
             if hay: return hay[0]
 
     def espera(self, que, seg=20):
-        fin = time.time() + seg * LENTO
-        while time.time() < fin:
+        fin = time.monotonic() + seg * LENTO
+        while time.monotonic() < fin:
             n = self.busca(que)
             if n: return n
             time.sleep(.4)
 
     def quieto(self, seg=6):
         """Espera a que la pantalla deje de cambiar y dice cuánto ha tardado."""
-        t = time.time(); antes = None
-        while time.time() - t < seg * LENTO:
+        t = time.monotonic(); antes = None
+        while time.monotonic() - t < seg * LENTO:
             ahora = [(n.tipo, n.label, round(n.x), round(n.y)) for n in self.nodos()]
             if ahora and ahora == antes: break
             antes = ahora; time.sleep(.25)
-        return time.time() - t
+        return time.monotonic() - t
 
     def toca(self, n):
-        x, y = n.centro if isinstance(n, Nodo) else n
+        x, y = n.dedo if isinstance(n, Nodo) else n
         r = self.serve("tap", f"{x / self.ancho:.4f}", f"{y / self.alto:.4f}")
         if r.returncode: raise RuntimeError(f"no pude tocar: {(r.stderr or r.stdout)[:200]}")
 
@@ -161,6 +168,11 @@ class Sim:
         r = self.simctl("launch", self.u, self.bundle, *self.args, *extra, entorno=self.entorno)
         if r.returncode: raise RuntimeError(f"la app no abre: {r.stderr[:300]}")
         time.sleep(1.5 * LENTO); self.quieto(12)
+
+    def proceso(self):
+        """Nombre del ejecutable, que es con el que firma en el registro."""
+        r = self.simctl("get_app_container", self.u, self.bundle, "app")
+        return Path(r.stdout.strip()).stem
 
     def viva(self):
         r = self.simctl("spawn", self.u, "launchctl", "list")

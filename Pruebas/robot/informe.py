@@ -18,6 +18,7 @@ for f in sorted(d.glob("**/resultado.json")):
                 shutil.copy(c / p["foto"], k / (re.sub(r"\W+", "-", g + "-" + p["paso"][8:]) + ".jpg"))
         malos = [p for p in pasos if not p["ok"]]
         L.append(f"- Recorrido {g}: " + ("bien" if not malos else f"**falla en «{malos[0]['paso']}»**: {malos[0]['nota']}"))
+        if g in (r.get("repetidos") or {}): L.append(f"  - A la segunda. La primera: {r['repetidos'][g]}")
     e = r["explorado"]; fotos = [p["foto"] for ps in r["recorridos"].values() for p in ps if p["foto"]]
     if e:
         graves = [x for x in e["sucesos"]]

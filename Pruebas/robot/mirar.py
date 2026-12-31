@@ -32,6 +32,11 @@ def teclado(nodos):
 
 def tapado(sim, n, nodos):
     """El centro del control queda detrás de una barra flotante de abajo: tocarlo pulsaría la barra."""
+    # Dos o más pestañas en fila abajo son la barra entera, también los huecos entre ellas y su borde.
+    abajo = [m for m in nodos if m.label and m.y > sim.alto * .82 and m.h < 90 and m.w < sim.ancho * .5
+             and (m.tipo in ("RadioButton", "Tab", "TabButton") or m.rol in ("tab", "pestaña", "radio button"))]
+    if any(m.nombre == n.nombre for m in abajo): return None      # es una de las pestañas
+    if len(abajo) >= 2 and n.centro[1] > min(m.y for m in abajo) - 16: return abajo[0]
     if n.centro[1] < sim.alto * .84: return None
     return next((m for m in nodos if m is not n and tocable(m) and m.nombre != n.nombre and m.y > sim.alto * .82
                  and not (m.x <= n.x and m.x + m.w >= n.x + n.w)      # lo que lo contiene no lo tapa

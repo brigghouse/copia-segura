@@ -17,6 +17,7 @@ ws.onopen = async () => {
     await espera(Math.max(0, t + i * 16 - Date.now()));
     manda({ type: "move", x: x1 + ((x2 - x1) * i) / pasos, y: y1 + ((y2 - y1) * i) / pasos });
   }
-  await espera(60);        // quieto antes de soltar: sin inercia
+  // Quieto antes de soltar, o la lista sigue por inercia y se salta filas. En un Mac lento, 60 ms no bastaban.
+  for (let i = 0; i < 6; i++) { await espera(60); manda({ type: "move", x: x2, y: y2 + (i % 2) * 0.0005 }); }
   manda({ type: "end", x: x2, y: y2, ack: 1 });
 };
