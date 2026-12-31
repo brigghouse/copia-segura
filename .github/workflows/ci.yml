@@ -13,6 +13,9 @@ on:
       - "LICENSE"
       - ".github/workflows/iphone-lab.yml"
   workflow_dispatch:
+    inputs:
+      mac: { description: "macos-26-intel, macos-26 o macos-15", default: "macos-26-intel" }
+      forzar: { description: "aquí no cambia nada: el Mac se usa siempre", type: boolean, default: true }
 
 permissions:
   contents: read
@@ -37,8 +40,8 @@ jobs:
           exit ${PIPESTATUS[0]}
 
   pruebas:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: ${{ inputs.mac || 'macos-26-intel' }}   # macos-15 está sin máquinas
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
