@@ -124,8 +124,10 @@ struct CampoDestinatario: View {
                 }
             } label: {
                 Image(systemName: "clock.arrow.circlepath")
-                    .frame(minWidth: 32, minHeight: 32)
-                    .contentShape(Rectangle())
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
+                    // La fila ya deja aire arriba y abajo: no crece por esto.
+                    .padding(.vertical, -11)
             }
             .accessibilityLabel(L("Destinatarios recientes"))
         }

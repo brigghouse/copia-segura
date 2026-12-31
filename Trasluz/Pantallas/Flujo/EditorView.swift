@@ -128,7 +128,12 @@ struct EditorView: View {
                 if let aviso = modelo.proposito?.aviso {
                     Text(aviso).accessibilityIdentifier("finalidad.aviso")
                     if let fuente = modelo.proposito?.fuente {
-                        Button(L("Ver fuente")) { abrir(fuente) }.font(.footnote)
+                        Button { abrir(fuente) } label: {
+                            Text(L("Ver fuente"))
+                                .font(.footnote)
+                                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                                .contentShape(.rect)
+                        }
                     }
                 }
             }
