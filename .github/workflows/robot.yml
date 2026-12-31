@@ -9,8 +9,8 @@ on:
       perfiles: { description: "modelo|idioma|aspecto|letra, separados por comas", default: "iPhone 13|es-ES|light|large" }
       explorar: { description: "minutos de exploración (0: no)", default: "8" }
       args: { description: "argumentos de arranque de la app", default: "" }
-      solo: { description: "solo los recorridos que empiecen así (vacío: todos)", default: "" }
-      mac: { description: "macos-15 (iOS 26 y 18, casi sin cola), macos-26 (con cola) o macos-26-intel (lento)", default: "macos-15" }
+      solo: { description: "solo los recorridos que empiecen así (vacío: todos; _robot: el robot se prueba a sí mismo)", default: "" }
+      mac: { description: "macos-15 (iOS 18, sin máquinas desde el 31-12), macos-26 (con cola) o macos-26-intel (lento)", default: "macos-26-intel" }
       ios: { description: "versión de iOS, por ejemplo 18 (vacío: la más nueva)", default: "" }
 
 run-name: "robot · ${{ inputs.perfiles }}"
@@ -90,42 +90,33 @@ jobs:
         with: { node-version: "22" }
       - uses: actions/checkout@v4
         with: { ref: "${{ inputs.ref }}", path: codigo, persist-credentials: false }
+      # Un iPhone ya estrenado de otra vez, si este Mac es de la misma hornada. Encender uno nuevo cuesta minutos.
+      - id: m
+        run: echo "imagen=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"; echo "clase=$(echo "$MODELO-$IDIOMA-$IOS" | tr -c 'A-Za-z0-9.\n-' '-')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with: { path: "${{ runner.temp }}/iphone/caja", key: "iphone1-${{ steps.m.outputs.clase }}-${{ steps.m.outputs.imagen }}" }
+      - name: Empezar a encender
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"; mkdir -p "$RUNNER_TEMP/iphone"
+          nohup python3 Pruebas/robot/encender.py prepara > "$RUNNER_TEMP/iphone/encender.log" 2>&1 &
       - id: app
         uses: ./.github/actions/app
         with: { raiz: codigo, pruebas: "false" }
       - name: Encender el iPhone
         env: { APP: "${{ steps.app.outputs.app }}" }
-        run: |
-          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
-          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1); sudo xcode-select -s "$X"; echo "$X"; xcrun simctl list runtimes
-          R=$(xcrun simctl list runtimes -j | python3 -c "import json,os,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS' and x['version'].startswith(os.environ['IOS'])]; print(max(r,key=lambda x:[int(i) for i in x['version'].split('.')])['identifier'])")
-          U=$(xcrun simctl create prueba "$MODELO" "$R") || { xcrun simctl list devicetypes | grep iPhone; exit 1; }
-          P="$HOME/Library/Developer/CoreSimulator/Devices/$U/data/Library/Preferences"; mkdir -p "$P"
-          defaults write "$P/.GlobalPreferences.plist" AppleLanguages -array "$IDIOMA"
-          defaults write "$P/.GlobalPreferences.plist" AppleLocale -string "${IDIOMA/-/_}"
-          xcrun simctl bootstatus "$U" -b >/dev/null
-          xcrun simctl spawn "$U" defaults write -g AppleLanguages -array "$IDIOMA"
-          xcrun simctl spawn "$U" defaults write -g AppleLocale -string "${IDIOMA/-/_}"
-          # La pantalla de inicio ya arrancó en inglés, y es ella quien pide los permisos: se reinicia para que lea el idioma.
-          xcrun simctl spawn "$U" launchctl stop com.apple.SpringBoard; sleep $((8 * LENTO)); xcrun simctl bootstatus "$U" >/dev/null
-          xcrun simctl ui "$U" appearance "$ASPECTO"; xcrun simctl ui "$U" content_size "$LETRA"
-          xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100
-          # Con el teclado del Mac conectado, el del iPhone no sale en pantalla.
-          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          xcrun simctl install "$U" "$APP"
-          echo "UDID=$U" >> "$GITHUB_ENV"; echo "BUNDLE=$BUNDLE" >> "$GITHUB_ENV"
-          for i in 1 2 3 4; do npm i -g serve-sim@0.1.50 >/dev/null && break; sleep 20; done
-          # La cámara simulada da 1280x720 apaisado: en vertical no se lee nada. Se fija a 1080x1920.
-          C="$(npm root -g)/serve-sim/dist/simcam/serve-sim-camera-helper"; mv "$C" "$C.real"
-          printf '#!/bin/bash\nexec "%s" "$@" --width 1080 --height 1920\n' "$C.real" > "$C"; chmod +x "$C"
-          serve-sim --detach "$U" || { sleep 20; serve-sim --detach "$U"; }
+        run: python3 Pruebas/robot/encender.py acaba --app "$APP"
       - name: Probar
         run: |
           python3 Pruebas/robot/probar.py --udid "$UDID" --bundle "$BUNDLE" --salida "salida" --perfil "$NOMBRE" \
-            --idioma "$IDIOMA" --aspecto "$ASPECTO" --letra "$LETRA" --explorar "$MIN" --guiones codigo/Pruebas/recorridos --escenas codigo/Pruebas/escenas --args="$ARGS" --solo="$SOLO"
+            --idioma "$IDIOMA" --aspecto "$ASPECTO" --letra "$LETRA" --explorar "$MIN" --guiones "$GUIONES" --escenas codigo/Pruebas/escenas --args="$ARGS" --solo="$SOLO"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "iphone-${{ matrix.perfil.id }}", path: salida, retention-days: 7, if-no-files-found: ignore }
+      - if: ${{ !cancelled() && env.FRIO == 'si' }}
+        run: python3 Pruebas/robot/encender.py guarda
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && env.FRIO == 'si' }}
+        with: { path: "${{ runner.temp }}/iphone/caja", key: "iphone1-${{ steps.m.outputs.clase }}-${{ steps.m.outputs.imagen }}" }
 
   informe:
     needs: iphone

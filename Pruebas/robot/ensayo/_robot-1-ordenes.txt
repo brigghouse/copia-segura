@@ -1,0 +1,26 @@
+# Cada orden del robot, contra la app de ensayo. Se lanza con solo=_robot.
+abre
+captura inicio
+toca Luz apagada
+espera Luz encendida
+toca Escribir registro
+registro ENSAYO escrito
+toca Pedir internet
+espera Con red
+red quita
+toca Pedir internet
+espera Sin red
+captura sin red
+red da
+toca Pedir internet
+espera Con red
+icono Ensayo
+espera Robot de ensayo
+sistema com.apple.Preferences
+espera General
+vuelve
+espera Robot de ensayo
+fondo 2
+espera Robot de ensayo
+accesible
+espera Final de la pantalla

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Junta los resultados de todos los iPhone en un informe corto y una hoja de pantallas por iPhone."""
-import json, re, shutil, sys
+import json, re, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from PIL import Image
+from medir import mide
 
 d, sale = Path(sys.argv[1]), Path(sys.argv[2]); sale.mkdir(parents=True, exist_ok=True)
 L = ["# Prueba en iPhone simulado", ""]; defectos = defaultdict(set); ident = 0
@@ -15,11 +16,15 @@ for f in sorted(d.glob("**/resultado.json")):
         for p in pasos:      # para comparar con la próxima prueba
             if p["paso"].startswith("captura ") and p["foto"] and (c / p["foto"]).exists():
                 k = sale / "capturas" / re.sub(r"\W+", "-", nombre); k.mkdir(parents=True, exist_ok=True)
-                shutil.copy(c / p["foto"], k / (re.sub(r"\W+", "-", g + "-" + p["paso"][8:]) + ".jpg"))
+                i = Image.open(c / p["foto"]).convert("RGB"); i.thumbnail((1100, 1100), Image.LANCZOS)
+                i.save(k / (re.sub(r"\W+", "-", g + "-" + p["paso"][8:]) + ".jpg"), quality=90)
         malos = [p for p in pasos if not p["ok"]]
         L.append(f"- Recorrido {g}: " + ("bien" if not malos else f"**falla en «{malos[0]['paso']}»**: {malos[0]['nota']}"))
         if g in (r.get("repetidos") or {}): L.append(f"  - A la segunda. La primera: {r['repetidos'][g]}")
-    e = r["explorado"]; fotos = [p["foto"] for ps in r["recorridos"].values() for p in ps if p["foto"]]
+    for m in r.get("medidas") or []:      # fotos con sus textos: contraste y textos cortados
+        if not (c / m["foto"]).exists(): continue
+        for x in [tuple(d) for d in m["defectos"]] + mide(c / m["foto"], m): defectos[x].add(f"{nombre}, «{m['titulo']}», foto {m['foto'][:3]}")
+    e = r["explorado"]; fotos = [p["foto"] for ps in r["recorridos"].values() for p in ps if p["foto"]] + [m["foto"] for m in r.get("medidas") or [] if m["titulo"].startswith("accesible")]
     if e:
         graves = [x for x in e["sucesos"]]
         if e.get("fallida"): L.append(f"- **Exploración sin valor**: {e['fallida']}")

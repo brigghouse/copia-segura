@@ -21,7 +21,7 @@ mal = 0
 
 
 def como_nuevo():
-    s.simctl("ui", s.u, "appearance", o.aspecto); s.simctl("ui", s.u, "content_size", o.letra)
+    s.simctl("ui", s.u, "appearance", o.aspecto); s.simctl("ui", s.u, "content_size", o.letra); s.letra = o.letra
 
 
 # Con fotos para la cámara, la app se abre siempre con ella: sin cámara muchas esconden el botón.
@@ -56,6 +56,7 @@ if o.explorar:
     if not e.toques:      # no haber mirado no es estar bien
         r["explorado"]["fallida"] = "no se pudo tocar nada: esta exploración no dice nada de la app"; mal += 1
 lee = sorted(s.lecturas); r["lectura"] = round(lee[len(lee) // 2], 1) if lee else None
-print(f"leer la pantalla: {r['lectura']} s de mediana, {len(lee)} lecturas", flush=True)
+r["medidas"] = s.medidas
+print(f"leer la pantalla: {r['lectura']} s de mediana, {len(lee)} lecturas y {s.aciertos} ahorradas", flush=True)
 (s.salida / "resultado.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
 sys.exit(1 if mal else 0)

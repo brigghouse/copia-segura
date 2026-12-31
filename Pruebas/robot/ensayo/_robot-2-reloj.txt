@@ -1,0 +1,17 @@
+# El permiso sale en español, el aviso queda programado y llega al adelantar el reloj.
+abre
+toca Programar aviso
+espera Permitir
+captura permiso
+toca Permitir
+espera Aviso puesto
+programado Aviso de ensayo
+sistema com.apple.Preferences
+hora 22:29
+captura llega
+llegado Aviso de ensayo
+vuelve
+toca Mirar fecha
+dias 2
+toca Mirar fecha
+captura dos dias despues

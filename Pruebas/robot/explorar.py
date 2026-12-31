@@ -46,7 +46,7 @@ class Explorador:
             return self.actual
         titulo = next((n.label for n in nodos if n.rol == "heading" and n.y < 200 and n.label), "") or \
             next((n.label for n in nodos if n.y > 48 and n.label), "pantalla")
-        p = {"firma": f, "titulo": titulo[:60], "camino": list(camino), "hechas": set(), "foto": self.s.foto(titulo),
+        p = {"firma": f, "titulo": titulo[:60], "camino": list(camino), "hechas": set(), "foto": self.s.foto(titulo, nodos),
              "defectos": sorted(set(defectos(self.s, nodos, self.idioma) + ([] if self.bajado or de_ios(nodos) else solapes(self.s, nodos))))}
         self.pantallas.append(p)
         print(f"-- pantalla {len(self.pantallas)}: {titulo[:60]}" + "".join(f"\n     {a}: {b}" for a, b in p["defectos"]), flush=True)

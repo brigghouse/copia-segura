@@ -79,3 +79,12 @@ def defectos(sim, nodos, idioma):
             if idioma.startswith("es") and len(INGLES.findall(t)) >= 2 and not ESPANOL.search(t): d.append(("texto en inglés", t[:80]))
             if idioma.startswith("en") and len(ESPANOL.findall(t)) >= 2 and not INGLES.search(t): d.append(("texto en español", t[:80]))
     return d
+
+
+def cortos(sim, nodos):
+    """Botones de menos de 44 puntos: se aciertan, pero peor. Los de menos de 28 ya salen en `defectos`."""
+    if de_ios(nodos): return []
+    tope = teclado(nodos)
+    return defectos(sim, nodos, "") + [("zona de toque de menos de 44 puntos", f"{n.nombre[:40]} {n.w:.0f}x{n.h:.0f}") for n in nodos
+            if n.tipo in ("Button", "Link") and n.activo and n.nombre and sim.visible(n) and 48 < n.y + n.h and n.y < tope and n.id != "breadcrumb"
+            and not DE_IOS.match(n.label) and min(n.w, n.h) < 43.5 and not (min(n.w, n.h) < 28 and n.w * n.h < 44 * 44)]
