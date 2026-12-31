@@ -1,5 +1,5 @@
 """Un iPhone simulado que se maneja con órdenes sencillas (serve-sim + simctl)."""
-import hashlib, json, os, re, subprocess, time, urllib.request
+import hashlib, json, os, re, subprocess, time, unicodedata, urllib.request
 from pathlib import Path
 
 LENTO = float(os.environ.get("LENTO", "1"))
@@ -193,6 +193,7 @@ class Sim:
         h = hashlib.md5(f.read_bytes()).hexdigest(); f.unlink(); return h
 
     def foto(self, nombre):
+        nombre = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode()      # una «ñ» en el nombre se rompe al pasar por zip a Windows
         nombre = re.sub(r"[^\w-]+", "-", nombre)[:60].strip("-")
         f = self.salida / f"{len(self.fotos):03}-{nombre}.jpg"
         self.simctl("io", self.u, "screenshot", "--type=jpeg", str(f))

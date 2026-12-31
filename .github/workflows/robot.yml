@@ -106,6 +106,8 @@ jobs:
           xcrun simctl bootstatus "$U" -b >/dev/null
           xcrun simctl spawn "$U" defaults write -g AppleLanguages -array "$IDIOMA"
           xcrun simctl spawn "$U" defaults write -g AppleLocale -string "${IDIOMA/-/_}"
+          # La pantalla de inicio ya arrancó en inglés, y es ella quien pide los permisos: se reinicia para que lea el idioma.
+          xcrun simctl spawn "$U" launchctl stop com.apple.SpringBoard; sleep $((8 * LENTO)); xcrun simctl bootstatus "$U" >/dev/null
           xcrun simctl ui "$U" appearance "$ASPECTO"; xcrun simctl ui "$U" content_size "$LETRA"
           xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100
           # Con el teclado del Mac conectado, el del iPhone no sale en pantalla.
